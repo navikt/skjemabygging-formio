@@ -105,21 +105,48 @@ class ResponseError extends Error {
    * @param message       Internal english error message for logging and debugging, but it is visible in error response.
    * @param correlationId Send inn correlation id.
    * @param userMessage   Message intended for the end user and to be used in the translate() function.
+   * @param options       Standard Error options, e.g. `{ cause }`.
    */
-  constructor(errorCode: ErrorCode, message: string, correlationId?: string, userMessage?: string) {
-    super(message);
+  constructor(
+    errorCode: ErrorCode,
+    message: string,
+    correlationId?: string,
+    userMessage?: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
     this.errorCode = errorCode;
     this.correlationId = correlationId;
     this.userMessage = userMessage;
+  }
+
+  toJSON() {
+    return {
+      stack: this.stack,
+      message: this.message,
+      errorCode: this.errorCode,
+      correlationId: this.correlationId,
+      userMessage: this.userMessage,
+    };
   }
 }
 
 class HttpResponseError extends ResponseError {
   public readonly body: any;
+  public readonly dependency: string | undefined;
 
-  constructor(errorCode: ErrorCode, message: string, correlationId?: string, body?: any, userMessage?: string) {
-    super(errorCode, message, correlationId, userMessage);
+  constructor(
+    errorCode: ErrorCode,
+    message: string,
+    correlationId?: string,
+    body?: any,
+    userMessage?: string,
+    dependency?: string,
+    options?: ErrorOptions,
+  ) {
+    super(errorCode, message, correlationId, userMessage, options);
     this.body = body;
+    this.dependency = dependency;
   }
 }
 

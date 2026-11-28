@@ -3,6 +3,7 @@ import { Request } from 'express';
 import { mockRequest } from '../test/testHelpers';
 import { HttpError } from '../utils/errors/HttpError';
 import legacyErrorToResponseError from './legacyErrorToResponseError';
+import { CorsError } from './types';
 
 describe('legacyErrorToResponseError', () => {
   it('preserves ResponseError status and correlation id fallback', () => {
@@ -22,6 +23,7 @@ describe('legacyErrorToResponseError', () => {
       correlationId: 'test-correlation-id',
       userMessage: undefined,
     });
+    expect(forwardedError.cause).toBe(error);
   });
 
   it('normalizes functional HttpError into ResponseError for the shared handler', () => {
@@ -38,6 +40,7 @@ describe('legacyErrorToResponseError', () => {
       correlationId: 'test-correlation-id',
       userMessage: 'Feil ved generering av førsteside',
     });
+    expect(next.mock.calls[0][0].cause).toBe(error);
   });
 
   it('masks plain errors until routes are migrated to ResponseError', () => {
@@ -53,6 +56,7 @@ describe('legacyErrorToResponseError', () => {
       correlationId: 'test-correlation-id',
       userMessage: 'Det oppstod en feil',
     });
+    expect(next.mock.calls[0][0].cause).toBe(error);
   });
 
   describe('client aborts', () => {
@@ -73,6 +77,7 @@ describe('legacyErrorToResponseError', () => {
         message: 'Request aborted by client.',
         errorCode: 'BAD_REQUEST',
       });
+      expect(next.mock.calls[0][0].cause).toBeUndefined();
     });
 
     it.each([
@@ -106,4 +111,17 @@ describe('legacyErrorToResponseError', () => {
       expect(next.mock.calls[0][0]).toBe(error);
     },
   );
+
+  it('preserves cause for CorsError and non-Error thrown values', () => {
+    const corsError = new CorsError('https://evil.example');
+    const corsNext = vi.fn();
+    legacyErrorToResponseError(corsError, mockRequest({}), {} as any, corsNext);
+    expect(corsNext.mock.calls[0][0]).toMatchObject({ errorCode: 'FORBIDDEN', message: corsError.message });
+    expect(corsNext.mock.calls[0][0].cause).toBe(corsError);
+
+    const nonErrorNext = vi.fn();
+    legacyErrorToResponseError('raw-failure', mockRequest({}), {} as any, nonErrorNext);
+    expect(nonErrorNext.mock.calls[0][0]).toMatchObject({ errorCode: 'INTERNAL_SERVER_ERROR' });
+    expect(nonErrorNext.mock.calls[0][0].cause).toBe('raw-failure');
+  });
 });
