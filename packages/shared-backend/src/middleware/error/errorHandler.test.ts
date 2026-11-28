@@ -1,5 +1,5 @@
 import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
-import type { Request, Response as ExpressResponse } from 'express';
+import type { Response as ExpressResponse, Request } from 'express';
 import { createApplicationService } from '../../services/application/applicationService';
 import http from '../../shared/http/http';
 import { logger } from '../../shared/logger/logger';
