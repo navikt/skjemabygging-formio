@@ -205,7 +205,10 @@ describe('createApplicationPdfService', () => {
         accessToken: 'token',
         pdfFormData: createPdfFormData(),
       }),
-    ).rejects.toThrow(error);
+    ).rejects.toMatchObject({
+      message: 'pdf failed',
+      cause: error,
+    });
 
     expect(teamLogger.error).toHaveBeenCalledWith(
       'Could not create pdf',

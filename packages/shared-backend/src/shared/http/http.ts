@@ -27,6 +27,27 @@ interface PutHttpOptions extends HttpOptions {
   retryOnSocketError?: boolean;
 }
 
+class HttpRequestError extends Error {
+  public readonly dependency: string | undefined;
+
+  constructor(cause: unknown, dependency?: string) {
+    super(cause instanceof Error ? cause.message : 'Http request failed', { cause });
+    this.name = 'HttpRequestError';
+    this.dependency = dependency;
+    if (cause instanceof Error && cause.stack) {
+      this.stack = cause.stack;
+    }
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      stack: this.stack,
+    };
+  }
+}
+
 const RETRYABLE_SOCKET_ERROR_CODES = new Set(['UND_ERR_SOCKET', 'ECONNRESET']);
 
 const parseUrlForLog = (url: string): URL | undefined => {
@@ -77,6 +98,22 @@ const fetchWithOptionalSocketRetry = async (
   }
 };
 
+const executeRequest = async <T>(
+  url: string,
+  init: RequestInit,
+  options?: HttpOptions,
+  retryOnSocketError = false,
+): Promise<T | HttpMetadataResponse<T> | HttpStreamResponse> => {
+  let response: Response;
+  try {
+    response = await fetchWithOptionalSocketRetry(url, init, retryOnSocketError);
+  } catch (error) {
+    throw new HttpRequestError(error, parseUrlForLog(url)?.hostname);
+  }
+
+  return await handleResponse<T>(response, url, options);
+};
+
 type HttpMetadataResponse<T> = {
   status: number;
   headers: Record<string, string>;
@@ -94,7 +131,7 @@ function get<T>(url: string, options: HttpOptions & { responseType: 'metadata' }
 function get<T>(url: string, options?: HttpOptions): Promise<T>;
 async function get<T>(url: string, options?: HttpOptions): Promise<T | HttpMetadataResponse<T> | HttpStreamResponse> {
   if (!options?.suppressTransportLogs) logger.debug(`GET request to ${url}`);
-  const response = await fetchWithOptionalSocketRetry(
+  return await executeRequest<T>(
     url,
     {
       method: 'GET',
@@ -102,10 +139,9 @@ async function get<T>(url: string, options?: HttpOptions): Promise<T | HttpMetad
       redirect: options?.redirect,
       signal: options?.signal,
     },
+    options,
     true,
   );
-
-  return handleResponse<T>(response, url, options);
 }
 
 function post<T>(
@@ -116,15 +152,18 @@ function post<T>(
 function post<T>(url: string, body?: object, options?: HttpOptions): Promise<T>;
 async function post<T>(url: string, body?: object, options?: HttpOptions): Promise<T | HttpMetadataResponse<T>> {
   if (!options?.suppressTransportLogs) logger.debug(`POST request to ${url}`);
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: createHeaders(defaultOptions(options)),
-    body: createBody(body, defaultOptions(options)),
-    redirect: options?.redirect,
-    signal: options?.signal,
-  });
-
-  return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
+  const resolvedOptions = defaultOptions(options);
+  return (await executeRequest<T>(
+    url,
+    {
+      method: 'POST',
+      headers: createHeaders(resolvedOptions),
+      body: createBody(body, resolvedOptions),
+      redirect: options?.redirect,
+      signal: options?.signal,
+    },
+    options,
+  )) as T | HttpMetadataResponse<T>;
 }
 
 function put<T>(
@@ -136,7 +175,7 @@ function put<T>(url: string, body?: object, options?: PutHttpOptions): Promise<T
 async function put<T>(url: string, body?: object, options?: PutHttpOptions): Promise<T | HttpMetadataResponse<T>> {
   if (!options?.suppressTransportLogs) logger.debug(`PUT request to ${url}`);
   const resolvedOptions = defaultOptions(options);
-  const response = await fetchWithOptionalSocketRetry(
+  return (await executeRequest<T>(
     url,
     {
       method: 'PUT',
@@ -145,10 +184,9 @@ async function put<T>(url: string, body?: object, options?: PutHttpOptions): Pro
       redirect: options?.redirect,
       signal: options?.signal,
     },
+    options,
     options?.retryOnSocketError === true,
-  );
-
-  return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
+  )) as T | HttpMetadataResponse<T>;
 }
 
 function httpDelete<T>(
@@ -159,15 +197,18 @@ function httpDelete<T>(
 function httpDelete<T>(url: string, body?: object, options?: HttpOptions): Promise<T>;
 async function httpDelete<T>(url: string, body?: object, options?: HttpOptions): Promise<T | HttpMetadataResponse<T>> {
   if (!options?.suppressTransportLogs) logger.debug(`DELETE request to ${url}`);
-  const response = await fetch(url, {
-    method: 'DELETE',
-    headers: createHeaders(defaultOptions(options)),
-    body: createBody(body, defaultOptions(options)),
-    redirect: options?.redirect,
-    signal: options?.signal,
-  });
-
-  return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
+  const resolvedOptions = defaultOptions(options);
+  return (await executeRequest<T>(
+    url,
+    {
+      method: 'DELETE',
+      headers: createHeaders(resolvedOptions),
+      body: createBody(body, resolvedOptions),
+      redirect: options?.redirect,
+      signal: options?.signal,
+    },
+    options,
+  )) as T | HttpMetadataResponse<T>;
 }
 
 function postMultipart<T>(
@@ -184,15 +225,17 @@ async function postMultipart<T>(
   if (!options?.suppressTransportLogs) logger.debug(`POST multipart request to ${url}`);
   const multipartOptions = defaultOptions(options);
   const { contentType: _contentType, ...optionsWithoutContentType } = multipartOptions;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: createHeaders(optionsWithoutContentType),
-    body,
-    redirect: options?.redirect,
-    signal: options?.signal,
-  });
-
-  return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
+  return (await executeRequest<T>(
+    url,
+    {
+      method: 'POST',
+      headers: createHeaders(optionsWithoutContentType),
+      body,
+      redirect: options?.redirect,
+      signal: options?.signal,
+    },
+    options,
+  )) as T | HttpMetadataResponse<T>;
 }
 
 const createHeaders = (options?: HttpOptions): HeadersInit => {
@@ -293,7 +336,14 @@ const handleResponse = async <T>(
         errorBody?.correlation_id ??
         response.headers.get('x-correlation-id') ??
         undefined);
-  const error = new HttpResponseError(getErrorCodeFromStatus(response.status), message, correlationId, errorBody);
+  const error = new HttpResponseError(
+    getErrorCodeFromStatus(response.status),
+    message,
+    correlationId,
+    errorBody,
+    undefined,
+    responseUrl.hostname,
+  );
   const upstreamErrorCode = errorBody?.errorCode;
 
   if (!options?.suppressTransportLogs)
@@ -321,5 +371,5 @@ const http = {
 };
 
 export default http;
-export { isAuthenticationError };
+export { HttpRequestError, isAuthenticationError };
 export type { HttpMetadataResponse, HttpStreamResponse };
