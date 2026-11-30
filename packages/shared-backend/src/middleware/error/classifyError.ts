@@ -1,5 +1,5 @@
 import { HttpResponseError } from '@navikt/skjemadigitalisering-shared-domain';
-import { HttpRequestError } from '../../shared/http/http';
+import { HttpRequestError } from '../../shared/http/executeRequest';
 
 type DependencyErrorType = 'TIMEOUT' | 'ERROR_RESPONSE' | 'NETWORK_ERROR';
 
