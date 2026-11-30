@@ -8,6 +8,7 @@ describe('validatorUtils.ts', () => {
       'Æøå ÁáČčĐđŊŋŠšŦŧŽž',
       'e\u0301',
       'First line\r\nSecond line\twith\u00a0spaces',
+      'Manual line break from Word\u000bnext line',
       'Anne-Lise \u2013 Hansen',
       '\u2022 First item',
       'Ґанна Їжак',

@@ -1,9 +1,11 @@
 // Characters that familie-pdf can render with its font (Source Sans Pro Regular and SemiBold) in a PDF/A document.
 // Generated from the font cmap in navikt/familie-pdf (src/main/resources/fonts, commit 04ed642), plus tab, line breaks
 // and invisible spaces, zero-width characters and direction marks that iText skips without failing.
+// Vertical tab (U+000B) is allowed because getPdfSubmissionValue replaces it with a line break. Word uses it for
+// manual line breaks in copied text.
 // Any other character makes familie-pdf fail with a PdfAConformanceException.
 const pdfFontCharacterRanges = [
-  '\\u{0009}-\\u{000A}\\u{000D}\\u{0020}-\\u{007E}\\u{00A0}-\\u{017E}',
+  '\\u{0009}-\\u{000B}\\u{000D}\\u{0020}-\\u{007E}\\u{00A0}-\\u{017E}',
   '\\u{0180}\\u{018F}\\u{0192}-\\u{0193}\\u{01A0}-\\u{01A1}\\u{01AF}-\\u{01B0}\\u{01C2}',
   '\\u{01CD}-\\u{01DC}\\u{01E2}-\\u{01E3}\\u{01E6}-\\u{01E7}\\u{01EA}-\\u{01EB}\\u{01F4}-\\u{01F5}',
   '\\u{01F8}-\\u{01F9}\\u{01FC}-\\u{01FD}',
