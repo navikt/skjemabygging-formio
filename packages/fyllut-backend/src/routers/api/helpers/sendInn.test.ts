@@ -1,8 +1,6 @@
 import { Form, Submission } from '@navikt/skjemadigitalisering-shared-domain';
 import { base64Decode, base64EncodeByteArray } from '../../../utils/base64';
 import {
-  Attachment,
-  SendInnSoknadBody,
   assembleSendInnSoknadBody,
   byteArrayToObject,
   objectToByteArray,
@@ -19,38 +17,13 @@ const defaultForm = {
   components: [],
   properties: defaultFormProperties,
 } as unknown as Form;
-const fyllutUrl = 'https://www.nav.test.dev.no/fyllut';
-
 const defaultRequestBody = {
   form: defaultForm,
   submission: { q: 'a' } as unknown as Submission,
   language: 'nb' as const,
 };
 
-const attachment1 = {
-  vedleggsnr: '1',
-  tittel: 'Vedlegg 1',
-  label: 'Vedlegg 1',
-  beskrivelse: 'Beskrivelse',
-} as Attachment;
-
-const attachment2 = {
-  vedleggsnr: '2',
-  tittel: 'Vedlegg 2',
-  label: 'Vedlegg 2',
-  beskrivelse: 'Beskrivelse',
-  vedleggskjema: 'nav123456',
-} as Attachment;
-
-const requestBodyWithAttachments = {
-  ...defaultRequestBody,
-  attachments: [attachment1, attachment2],
-  otherDocumentation: true,
-};
-
 const idPortenPid = '123456789';
-const submissionPdfAsByteArray = [123, 234, 56];
-const submissionPdfAsBase64 = base64EncodeByteArray(submissionPdfAsByteArray);
 
 const expectedSubmissionAsBase64 = base64EncodeByteArray(
   objectToByteArray({
@@ -98,123 +71,63 @@ describe('sendInn API helper', () => {
   });
 
   describe('assembleSendInnSoknadBody', () => {
-    describe('Without attachments', () => {
-      let body: SendInnSoknadBody;
+    const body = assembleSendInnSoknadBody(defaultRequestBody, idPortenPid);
 
-      beforeEach(() => {
-        body = assembleSendInnSoknadBody(defaultRequestBody, idPortenPid, fyllutUrl, submissionPdfAsByteArray);
-      });
-
-      it('adds the pid and form meta data', () => {
-        expect(body).toEqual(
-          expect.objectContaining({
-            brukerId: idPortenPid,
-            skjemanr: defaultFormProperties.skjemanummer,
-            tema: defaultFormProperties.tema,
-            tittel: defaultForm.title,
-            spraak: defaultRequestBody.language,
-          }),
-        );
-      });
-
-      it('creates hovedDokument with vedleggsnr, tittel and document', () => {
-        expect(body.hoveddokument).toEqual(
-          expect.objectContaining({
-            vedleggsnr: defaultFormProperties.skjemanummer,
-            tittel: defaultForm.title,
-            mimetype: 'application/pdf',
-            document: submissionPdfAsBase64,
-          }),
-        );
-      });
-
-      it('creates hovedDokumentVariant with vedleggsnr, tittel and document', () => {
-        expect(body.hoveddokumentVariant).toEqual(
-          expect.objectContaining({
-            vedleggsnr: defaultFormProperties.skjemanummer,
-            tittel: defaultForm.title,
-            mimetype: 'application/json',
-            document: expectedSubmissionAsBase64,
-          }),
-        );
-      });
-
-      it('adds ettersendelsesfrist as number', () => {
-        expect(body.fristForEttersendelse).toBe(14);
-      });
-
-      it('does not add vedleggsListe or kanLasteOppAnnet', () => {
-        expect(body.vedleggsListe).toBeUndefined();
-        expect(body.kanLasteOppAnnet).toBeUndefined();
+    it('adds the pid and form metadata', () => {
+      expect(body).toMatchObject({
+        brukerId: idPortenPid,
+        skjemanr: defaultFormProperties.skjemanummer,
+        tema: defaultFormProperties.tema,
+        tittel: defaultForm.title,
+        spraak: defaultRequestBody.language,
       });
     });
 
-    describe('With attachments', () => {
-      let body: SendInnSoknadBody;
-
-      beforeEach(() => {
-        body = assembleSendInnSoknadBody(requestBodyWithAttachments, idPortenPid, fyllutUrl, submissionPdfAsByteArray);
-      });
-
-      it('adds kanLasteOppAnnet and vedleggsliste including vedleggsurl if applicable', () => {
-        expect(body.kanLasteOppAnnet).toBe(true);
-        expect(body.vedleggsListe).toEqual([
-          attachment1,
-          { ...attachment2, vedleggsurl: `${fyllutUrl}/${attachment2.vedleggskjema}?sub=papernocoverpage` },
-        ]);
+    it('creates hoveddokument without a PDF for drafts', () => {
+      expect(body.hoveddokument).toMatchObject({
+        vedleggsnr: defaultFormProperties.skjemanummer,
+        tittel: defaultForm.title,
+        mimetype: 'application/pdf',
+        document: null,
       });
     });
 
-    describe('With translations', () => {
-      const requestBodyWithTranslation = {
-        ...requestBodyWithAttachments,
-        language: 'en' as const,
-        translations: {
-          'Standard skjema': { en: 'Form' },
-          'Vedlegg 1': { en: 'Attachment 1' },
-          'Vedlegg 2': { en: 'Attachment 2' },
-          Beskrivelse: { en: 'Description' },
-        },
+    it('creates hoveddokumentVariant with the encoded draft data', () => {
+      expect(body.hoveddokumentVariant).toMatchObject({
+        vedleggsnr: defaultFormProperties.skjemanummer,
+        tittel: defaultForm.title,
+        mimetype: 'application/json',
+        document: expectedSubmissionAsBase64,
+      });
+    });
+
+    it('adds ettersendelsesfrist as a number', () => {
+      expect(body.fristForEttersendelse).toBe(14);
+    });
+
+    it('does not send attachments or other documentation with a draft', () => {
+      const requestBodyWithAttachments = {
+        ...defaultRequestBody,
+        attachments: [{ vedleggsnr: '1' }],
+        otherDocumentation: true,
       };
+      const draftBody = assembleSendInnSoknadBody(requestBodyWithAttachments, idPortenPid);
 
-      it('translates form metadata', () => {
-        const body = assembleSendInnSoknadBody(
-          requestBodyWithTranslation,
-          idPortenPid,
-          fyllutUrl,
-          submissionPdfAsByteArray,
-        );
-        expect(body).toEqual(
-          expect.objectContaining({
-            spraak: 'en',
-            tittel: 'Form',
-          }),
-        );
-        expect(body.hoveddokument).toEqual(expect.objectContaining({ label: 'Form', tittel: 'Form' }));
-        expect(body.hoveddokumentVariant).toEqual(expect.objectContaining({ label: 'Form', tittel: 'Form' }));
-      });
+      expect(draftBody).not.toHaveProperty('vedleggsListe');
+      expect(draftBody).not.toHaveProperty('kanLasteOppAnnet');
+    });
 
-      it('translates vedlegg metadata', () => {
-        const body = assembleSendInnSoknadBody(
-          requestBodyWithTranslation,
-          idPortenPid,
-          fyllutUrl,
-          submissionPdfAsByteArray,
-        );
-        expect(body.vedleggsListe).toHaveLength(2);
-        expect(body.vedleggsListe).toEqual([
-          expect.objectContaining({
-            label: 'Attachment 1',
-            tittel: 'Attachment 1',
-            beskrivelse: 'Description',
-          }),
-          expect.objectContaining({
-            label: 'Attachment 2',
-            tittel: 'Attachment 2',
-            beskrivelse: 'Description',
-          }),
-        ]);
-      });
+    it('translates form metadata', () => {
+      const requestBodyWithTranslation = {
+        ...defaultRequestBody,
+        language: 'en' as const,
+        translations: { 'Standard skjema': { en: 'Form' } },
+      };
+      const draftBody = assembleSendInnSoknadBody(requestBodyWithTranslation, idPortenPid);
+
+      expect(draftBody).toMatchObject({ spraak: 'en', tittel: 'Form' });
+      expect(draftBody.hoveddokument).toMatchObject({ label: 'Form', tittel: 'Form' });
+      expect(draftBody.hoveddokumentVariant).toMatchObject({ label: 'Form', tittel: 'Form' });
     });
   });
 

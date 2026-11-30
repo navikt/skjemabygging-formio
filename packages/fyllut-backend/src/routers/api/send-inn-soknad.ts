@@ -4,7 +4,6 @@ import { logger } from '../../logger';
 import { getIdportenPid, getTokenxAccessToken } from '../../security/tokenHelper';
 import { applicationService, formService, translationService } from '../../services';
 import { base64Decode } from '../../utils/base64';
-import { getFyllutUrl } from '../../utils/url';
 import {
   assembleSendInnSoknadBody,
   byteArrayToObject,
@@ -47,7 +46,6 @@ const sendInnSoknad = {
             document: byteArrayToObject(base64Decode(json.hoveddokumentVariant.document)),
           }),
         },
-        ...shouldUploadAttachmentsInFyllut(json),
       };
       res.json(response);
     } catch (error) {
@@ -58,14 +56,13 @@ const sendInnSoknad = {
     try {
       const idportenPid = getIdportenPid(req);
       const tokenxAccessToken = getTokenxAccessToken(req);
-      const fyllutUrl = getFyllutUrl(req);
       const forceMellomlagring = requestUtil.getStringQuery(req, 'forceMellomlagring', true);
       const requestBody = req.body;
       const formPath = requestUtil.getBodyValue<string>(req, 'formPath');
       const form = await getDraftForm(formPath);
       const translations = await translationService.getTranslations({ formPath });
 
-      const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid, fyllutUrl, null);
+      const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid);
       const envQualifier = req.getEnvQualifier();
       const response = await applicationService.createApplication<SendInnSoknadBody>({
         accessToken: tokenxAccessToken,
@@ -78,10 +75,7 @@ const sendInnSoknad = {
 
       logger.debug(status === 200 ? 'User has active tasks' : 'Successfylly posted data to SendInn');
       res.status(status);
-      res.json({
-        ...shouldUploadAttachmentsInFyllut(application),
-        ...application,
-      });
+      res.json(application);
     } catch (error) {
       next(error);
     }
@@ -91,7 +85,6 @@ const sendInnSoknad = {
     try {
       const idportenPid = getIdportenPid(req);
       const tokenxAccessToken = getTokenxAccessToken(req);
-      const fyllutUrl = getFyllutUrl(req);
       const requestBody = req.body;
       const innsendingsId = requestUtil.getBodyValue<string>(req, 'innsendingsId');
       const formPath = requestUtil.getBodyValue<string>(req, 'formPath');
@@ -106,7 +99,7 @@ const sendInnSoknad = {
       const form = await getDraftForm(formPath);
       const translations = await translationService.getTranslations({ formPath });
 
-      const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid, fyllutUrl, null);
+      const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid);
 
       const response = await applicationService.updateApplication<SendInnSoknadBody>({
         accessToken: tokenxAccessToken,
@@ -144,20 +137,6 @@ const sendInnSoknad = {
       next(error);
     }
   },
-};
-
-const shouldUploadAttachmentsInFyllut = (soknad: SendInnSoknadBody) => {
-  const shouldUploadAttachmentsInFyllut = (soknad.vedleggsListe?.length || 0) === 0;
-  if (!shouldUploadAttachmentsInFyllut) {
-    logger.info(`${soknad.innsendingsId}: Attachment upload in Fyllut disabled, send-inn-frontend will be used`, {
-      skjemanummer: soknad.skjemanr,
-      attachmentsCount: soknad.vedleggsListe?.length,
-      formPath: soknad.skjemaPath,
-    });
-  }
-  return {
-    shouldUploadAttachmentsInFyllut,
-  };
 };
 
 export default sendInnSoknad;

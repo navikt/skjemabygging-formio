@@ -34,7 +34,7 @@ export const FillInFormPage = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const { panelSlug } = useParams<{ panelSlug?: string }>();
-  const { attachmentPageEnabled, submissionMethod, logger } = useAppConfig();
+  const { submissionMethod, logger } = useAppConfig();
   const [formForRendering, setFormForRendering] = useState<NavFormType>();
   const [formIsReady, setFormIsReady] = useState<boolean>(false);
   const { mellomlagringError, isMellomlagringAvailable, isMellomlagringReady } = useSendInn();
@@ -47,10 +47,9 @@ export const FillInFormPage = () => {
   const { hash } = useLocation();
 
   const exitUrl = urlUtils.getExitUrl(window.location.href);
-  const formNavigationFinalStep =
-    navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form)) && attachmentPageEnabled
-      ? 'vedlegg'
-      : 'oppsummering';
+  const formNavigationFinalStep = navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form))
+    ? 'vedlegg'
+    : 'oppsummering';
 
   const focusOnComponent = useCallback<(id: KeyOrFocusComponentId) => void>(
     (id: KeyOrFocusComponentId) => fyllutEvents.emit('focusOnComponent', id),

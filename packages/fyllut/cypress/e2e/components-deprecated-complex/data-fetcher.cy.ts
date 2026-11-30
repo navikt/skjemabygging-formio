@@ -267,7 +267,6 @@ describe('Data fetcher', () => {
 
       it('includes aktivitetsvelger in pdfFormData on submit', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc20');
-        cy.intercept('PUT', '/fyllut/api/send-inn/utfyltsoknad').as('submitMellomlagring');
         cy.findByRole('link', { name: 'Vedlegg' }).click();
         cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
         cy.findByLabelText('Annen dokumentasjon')

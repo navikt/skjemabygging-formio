@@ -1,4 +1,4 @@
-import { attachment, panel } from '../../../form-builder/components';
+import { attachment, nationalIdentityNumber, panel } from '../../../form-builder/components';
 import form from '../../../form-builder/form/form';
 import formProperties from '../../../form-builder/form/formProperties';
 import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
@@ -13,7 +13,7 @@ const summaryPageAttachmentDownloadForm = () => {
     components: [
       panel({
         title: 'Visning',
-        components: [],
+        components: [nationalIdentityNumber({ key: 'fodselsnummerDNummerSoker', validate: { required: false } })],
       }),
       panel({
         title: 'Vedlegg',
