@@ -37,11 +37,11 @@ const FormActionsProvider = ({ children, save: saveHandler, submit: submitHandle
   const submitInFlight = useRef(false);
 
   const saveDraft = useCallback(async () => {
-    if (!saveHandler) return false;
+    if (!saveHandler || submitInFlight.current) return false;
 
     if (!saveLoopRef.current) {
       saveLoopRef.current = (async () => {
-        setStatus((current) => (current === 'submitting' ? current : 'saving'));
+        setStatus('saving');
         setError(undefined);
 
         try {
@@ -81,8 +81,7 @@ const FormActionsProvider = ({ children, save: saveHandler, submit: submitHandle
       setError(e);
     } finally {
       submitInFlight.current = false;
-      const draftStatus = saveLoopRef.current ? 'saving' : 'idle';
-      setStatus(submitted ? 'submitted' : draftStatus);
+      setStatus(submitted ? 'submitted' : 'idle');
     }
   }, [getLatestSubmission, hasPendingOperations, submitHandler]);
 

@@ -165,6 +165,32 @@ describe('Edits during draft saving', () => {
     cy.get('@submit.all').should('have.length', 2);
   });
 
+  it('blocks draft saves while submitting and enables saving after failure', { defaultCommandTimeout: 30000 }, () => {
+    const submit = deferred();
+    cy.intercept({ method: 'POST', url: `/fyllut/api/send-inn/digital-application/${draftId}`, times: 1 }, (request) =>
+      submit.promise.then(() => request.reply({ statusCode: 503 })),
+    ).as('submit');
+    cy.intercept('PUT', '/fyllut/api/send-inn/soknad', (request) =>
+      request.reply(draftResponse(request.body.submission)),
+    ).as('saveDraft');
+
+    cy.clickShowAllSteps();
+    cy.findByRole('link', { name: 'Oppsummering' }).click();
+    cy.clickSendNav();
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.disabled');
+    cy.clickPreviousStep();
+    cy.clickSaveAndContinue();
+
+    cy.then(() => submit.resolve());
+    cy.wait('@submit').its('response.statusCode').should('eq', 503);
+    cy.findByText(TEXTS.statiske.error.serverErrorTitle).should('be.visible');
+    cy.get('@saveDraft.all').should('have.length', 0);
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.enabled');
+    cy.clickSaveAndContinue();
+    cy.wait('@saveDraft').its('response.statusCode').should('eq', 200);
+    cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
+  });
+
   it('requires the self-declaration if it is unchecked while the introduction is saving', () => {
     const declarationError = 'Du må bekrefte at du vil svare så riktig som du kan.';
     const first = deferred();
