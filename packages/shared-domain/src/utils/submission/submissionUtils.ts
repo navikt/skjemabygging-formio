@@ -105,17 +105,6 @@ const noChildValues = (parentSubmissionPath: string, components?: Component[], s
   });
 };
 
-const noChildValuesForDataGrid = (parentSubmissionPath: string, components: Component[], submission?: Submission) => {
-  const dataGridValues = submissionUtils.getSubmissionValue(parentSubmissionPath, submission);
-  if (!submission || !components || !dataGridValues || !Array.isArray(dataGridValues) || dataGridValues.length === 0) {
-    return true;
-  }
-
-  return dataGridValues.every((_, index: number) =>
-    noChildValues(`${parentSubmissionPath}[${index}]`, components, submission),
-  );
-};
-
 const getComponentSubmissionPath = (component: Component, parentSubmissionPath: string) => {
   const { key, input, tree } = component;
   return tree || input ? (parentSubmissionPath ? `${parentSubmissionPath}.${key}` : key) : (parentSubmissionPath ?? '');
@@ -156,7 +145,6 @@ const submissionUtils = {
   getSubmissionValue,
   getPdfSubmissionValue,
   noChildValues,
-  noChildValuesForDataGrid,
   showsTextOutsideForm,
   getComponentSubmissionPath,
   flattenComponentsWithPath,

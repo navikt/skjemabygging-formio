@@ -291,3 +291,61 @@ describe('renderApplicationPdf submission method conditionals', () => {
     expect(labels('paper')).not.toContain('On behalf of myself');
   });
 });
+
+describe('renderApplicationPdf data grid row conditionals', () => {
+  const livesWithYou: Component = {
+    key: 'livesWithYou',
+    label: 'Lives with you?',
+    type: 'radiopanel',
+    navId: 'lives-with-you-nav-id',
+    input: true,
+    values: [
+      { label: 'Yes', value: 'yes' },
+      { label: 'No', value: 'no' },
+    ],
+  };
+  const notEntitledText: Component = {
+    key: 'notEntitled',
+    label: 'Not entitled',
+    type: 'alertstripe',
+    navId: 'not-entitled-nav-id',
+    input: false,
+    textDisplay: 'formPdf',
+    content: '<p>Not entitled when the child lives elsewhere</p>',
+    conditional: { show: true, when: 'children.livesWithYou', eq: 'no' },
+  };
+
+  it('shows row text only in rows where its conditional is met', () => {
+    const pdf = render([createGrid('children', [livesWithYou, notEntitledText])], {
+      data: { children: [{ livesWithYou: 'yes' }, { livesWithYou: 'no' }] },
+    });
+    const rows = JSON.parse(JSON.stringify(pdf)).verdiliste;
+
+    expect(JSON.stringify(rows[0])).not.toContain('Not entitled when the child lives elsewhere');
+    expect(JSON.stringify(rows[1])).toContain('Not entitled when the child lives elsewhere');
+  });
+
+  it('keeps row answers whose conditional points at a field outside the grid', () => {
+    const personalia: Component = {
+      key: 'personalia',
+      label: 'Personalia',
+      type: 'container',
+      input: true,
+      tree: true,
+      components: [{ ...livesWithYou, key: 'hasIdNumber', navId: 'has-id-number-nav-id' }],
+    };
+    const birthDate: Component = {
+      key: 'birthDate',
+      label: 'Birth date',
+      type: 'textfield',
+      navId: 'birth-date-nav-id',
+      input: true,
+      conditional: { show: true, when: 'personalia.hasIdNumber', eq: 'no' },
+    };
+    const pdf = render([personalia, createGrid('children', [birthDate])], {
+      data: { personalia: { hasIdNumber: 'no' }, children: [{ birthDate: '01.01.2020' }] },
+    });
+
+    expect(JSON.stringify(pdf)).toContain('01.01.2020');
+  });
+});

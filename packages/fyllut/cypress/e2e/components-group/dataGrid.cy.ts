@@ -191,5 +191,27 @@ describe('DataGrid', () => {
       cy.findByText('Gruppe med tekst i rad').should('exist');
       cy.findByText('Tekst som vises i oppsummeringen').should('exist');
     });
+
+    it('should show row text only in rows where its conditional is met', () => {
+      cy.visit('/fyllut/datagrid/betingelserirad?sub=paper');
+      cy.defaultWaits();
+      cy.findByRole('textbox', { name: 'Barnets navn' }).type('Ola');
+      cy.findByRole('radio', { name: 'Ja' }).click();
+      cy.findByRole('button', { name: /Legg til/ }).click();
+      cy.findAllByRole('textbox', { name: 'Barnets navn' }).last().type('Kari');
+      cy.findAllByRole('radio', { name: 'Nei' }).last().click();
+      cy.findAllByText('Barnet bor ikke hos deg').should('have.length', 1);
+      cy.clickNextStep();
+      cy.findByRole('textbox', { name: 'Navn i rad' }).type('Per');
+      cy.clickNextStep();
+
+      cy.url().should('include', '/oppsummering');
+      cy.findAllByText('Barnet bor ikke hos deg').should('have.length', 1);
+      cy.findByText('Kari')
+        .closest('dl')
+        .within(() => {
+          cy.findByText('Barnet bor ikke hos deg').should('exist');
+        });
+    });
   });
 });

@@ -116,31 +116,6 @@ describe('submissionUtils', () => {
     });
   });
 
-  describe('noChildValuesForDataGrid', () => {
-    const submission: Submission = {
-      data: {
-        grid: [{ child1: 'a' }, { child1: '' }],
-      },
-    } as Submission;
-
-    const components: Component[] = [{ key: 'child1', input: true } as Component];
-
-    it('returns false if any row has child value', () => {
-      expect(submissionUtils.noChildValuesForDataGrid('grid', components, submission)).toBe(false);
-    });
-
-    it('returns true if all rows have no child values', () => {
-      const emptySubmission: Submission = { data: { grid: [{}, {}] } } as Submission;
-      expect(submissionUtils.noChildValuesForDataGrid('grid', components, emptySubmission)).toBe(true);
-    });
-
-    it('returns true if grid is empty or missing', () => {
-      const emptySubmission: Submission = { data: { grid: [] } } as Submission;
-      expect(submissionUtils.noChildValuesForDataGrid('grid', components, emptySubmission)).toBe(true);
-      expect(submissionUtils.noChildValuesForDataGrid('grid', components, undefined)).toBe(true);
-    });
-  });
-
   describe('getComponentSubmissionPath', () => {
     it('returns correct path for input/tree', () => {
       const component: Component = { key: 'child', input: true } as Component;

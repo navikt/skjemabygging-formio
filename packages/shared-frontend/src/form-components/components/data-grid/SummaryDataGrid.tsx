@@ -1,5 +1,5 @@
 import { FormSummary } from '@navikt/ds-react';
-import { submissionUtils as formComponentUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { dataGridRowUtils, submissionUtils as formComponentUtils } from '@navikt/skjemadigitalisering-shared-domain';
 import { DataGridDefinition } from '../../component-types';
 import RenderComponent from '../../RenderComponent';
 import FormSummaryAnswersNested from '../../shared/FormSummaryAnswersNested';
@@ -7,14 +7,19 @@ import DefaultLabel from '../../shared/SummaryDefaultLabel';
 import { FormComponentProps } from '../../types';
 
 const SummaryDataGrid = (props: FormComponentProps<DataGridDefinition>) => {
-  const { submission, submissionPath, component } = props;
+  const { submission, submissionPath, component, form, rendererConfig } = props;
   const { components, navId } = component;
-  const dataGridValues = formComponentUtils.getSubmissionValue(submissionPath, submission);
+  const rows = dataGridRowUtils.getActiveDataGridRows(
+    component,
+    submissionPath,
+    form,
+    submission,
+    rendererConfig.submissionMethod,
+  );
 
   if (
     !components ||
-    dataGridValues === undefined ||
-    formComponentUtils.noChildValuesForDataGrid(submissionPath, components, submission)
+    rows.every((row) => formComponentUtils.noChildValues(row.submissionPath, row.components, submission))
   ) {
     return null;
   }
@@ -23,27 +28,18 @@ const SummaryDataGrid = (props: FormComponentProps<DataGridDefinition>) => {
     <FormSummary.Answer>
       <DefaultLabel {...props} />
       <FormSummary.Value>
-        {dataGridValues?.map((_, index: number) => {
-          return (
-            <FormSummaryAnswersNested key={index}>
-              {components?.map((component) => {
-                const componentSubmissionPath = formComponentUtils.getComponentSubmissionPath(
-                  component,
-                  `${submissionPath}[${index}]`,
-                );
-
-                return (
-                  <RenderComponent
-                    {...props}
-                    key={`${component.key}-${navId}-${index}`}
-                    component={component}
-                    submissionPath={componentSubmissionPath}
-                  />
-                );
-              })}
-            </FormSummaryAnswersNested>
-          );
-        })}
+        {rows.map((row, index: number) => (
+          <FormSummaryAnswersNested key={index}>
+            {row.components.map((rowComponent) => (
+              <RenderComponent
+                {...props}
+                key={`${rowComponent.key}-${navId}-${index}`}
+                component={rowComponent}
+                submissionPath={formComponentUtils.getComponentSubmissionPath(rowComponent, row.submissionPath)}
+              />
+            ))}
+          </FormSummaryAnswersNested>
+        ))}
       </FormSummary.Value>
     </FormSummary.Answer>
   );

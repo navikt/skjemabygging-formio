@@ -1,4 +1,4 @@
-import { Component, Submission, SubmissionAttachment, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { Component, Form, Submission, SubmissionAttachment, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { PdfComponentProps } from '../../types';
 import PdfAttachment from './PdfAttachment';
 import { component as attachmentOtherOld } from './testdata/attachment-old-other';
@@ -12,6 +12,7 @@ const createProps = (
   submissionMethod: PdfComponentProps['submissionMethod'] = 'digital',
 ): PdfComponentProps => ({
   submission: submission as Submission,
+  form: {} as Form,
   translate: (textOrKey?: string) => textOrKey!,
   component,
   submissionPath: '',

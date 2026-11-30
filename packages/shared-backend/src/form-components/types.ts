@@ -1,5 +1,6 @@
 import {
   Component,
+  Form,
   PdfData,
   Submission,
   SubmissionMethod,
@@ -11,6 +12,7 @@ interface PdfComponentProps {
   submissionPath: string;
   componentRegistry: PdfComponentRegistry;
   submission: Submission;
+  form: Form;
   translate: TranslateFunction;
   currentLanguage: string;
   submissionMethod?: SubmissionMethod;

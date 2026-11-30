@@ -68,6 +68,31 @@ const dataGridForm = () => {
         ],
       }),
       panel({
+        title: 'Betingelser i rad',
+        components: [
+          dataGrid({
+            label: 'Barn',
+            key: 'datagrid5',
+            components: [
+              textField({ label: 'Barnets navn', key: 'barnetsNavn' }),
+              radio({
+                label: 'Skal barnet bo hos deg?',
+                key: 'skalBarnetBoHosDeg',
+                values: [
+                  { value: 'ja', label: 'Ja' },
+                  { value: 'nei', label: 'Nei' },
+                ],
+              }),
+              htmlElement({
+                content: '<p>Barnet bor ikke hos deg</p>',
+                textDisplay: 'formPdf',
+                conditional: { show: true, when: 'datagrid5.skalBarnetBoHosDeg', eq: 'nei' },
+              }),
+            ],
+          }),
+        ],
+      }),
+      panel({
         title: 'Tom gruppe i rad',
         components: [
           dataGrid({

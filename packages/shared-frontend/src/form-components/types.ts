@@ -1,7 +1,7 @@
 import {
   Component,
+  Form,
   FormComponentType,
-  FormPropertiesType,
   PanelValidation,
   Submission,
   SubmissionMethod,
@@ -55,7 +55,7 @@ interface FormComponentProps<T extends Component = Component> {
   submission: Submission;
   translate: TranslateFunction;
   currentLanguage: string;
-  formProperties: FormPropertiesType;
+  form: Form;
   rendererConfig: ResolvedSummaryRendererConfig;
   handleDownloadFile?: HandleAttachmentDownloadFile;
 }

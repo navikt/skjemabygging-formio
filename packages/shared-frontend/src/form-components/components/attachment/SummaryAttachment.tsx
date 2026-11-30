@@ -10,8 +10,7 @@ import { AttachmentDefinition } from '../../component-types';
 import { FormComponentProps } from '../../types';
 
 const SummaryAttachment = (props: FormComponentProps<AttachmentDefinition>) => {
-  const { component, submissionPath, submission, translate, formProperties, rendererConfig, handleDownloadFile } =
-    props;
+  const { component, submissionPath, submission, translate, form, rendererConfig, handleDownloadFile } = props;
   const { submissionMethod } = rendererConfig;
   const canDownloadAttachment = enableAttachmentDownload(submissionMethod) && !!handleDownloadFile;
   const { attachments, source } = attachmentUtils.resolveAttachmentsAtPath(component, submissionPath, submission);
@@ -61,10 +60,10 @@ const SummaryAttachment = (props: FormComponentProps<AttachmentDefinition>) => {
                 {attachment.value === 'leggerVedNaa' && attachment.title && <Label>{attachment.title}</Label>}
                 {translate(attachmentUtils.getAttachmentLabel(attachment.value!, submissionMethod, component.values))}
                 {attachment.additionalDocumentation && <div>{translate(attachment.additionalDocumentation)}</div>}
-                {showDeadline(attachment) && formProperties?.ettersendelsesfrist && (
+                {showDeadline(attachment) && form.properties?.ettersendelsesfrist && (
                   <Alert variant="warning" inline>
                     {translate(TEXTS.statiske.attachment.deadline, {
-                      deadline: formProperties.ettersendelsesfrist,
+                      deadline: form.properties.ettersendelsesfrist,
                     })}
                   </Alert>
                 )}

@@ -146,6 +146,7 @@ const renderPdfForm = ({
             submissionPath: '',
             componentRegistry,
             submission,
+            form,
             translate,
             currentLanguage,
             submissionMethod,

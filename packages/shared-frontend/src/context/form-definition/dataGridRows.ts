@@ -1,6 +1,6 @@
 import {
+  dataGridRowUtils,
   Form,
-  scriptEvaluationUtils,
   Submission,
   SubmissionData,
   SubmissionMethod,
@@ -35,23 +35,6 @@ interface DataGridScopeArgs {
   includeImplicitRows?: boolean;
 }
 
-const shouldScopeChildRow = (component: ComponentDefinition) =>
-  Boolean(component.key && (('tree' in component && component.tree) || component.input));
-
-const getChildRow = (component: ComponentDefinition, row: object | undefined) => {
-  if (!shouldScopeChildRow(component) || !isObjectRecord(row)) {
-    return row;
-  }
-
-  const childRow = row[component.key];
-  return isObjectRecord(childRow) ? childRow : {};
-};
-
-/**
- * Row conditionals are evaluated against the row itself, not only the root submission data, so
- * repeated rows show and hide fields independently. Nested data grids retain their child
- * templates here: their conditionals must instead be evaluated against each nested row.
- */
 const getActiveRowComponents = (
   components: ComponentDefinition[],
   row: object | undefined,
@@ -60,35 +43,11 @@ const getActiveRowComponents = (
   submissionMethod?: SubmissionMethod,
   submission?: Submission,
 ): ComponentDefinition[] =>
-  components
-    .filter((component) =>
-      scriptEvaluationUtils.checkCondition(
-        component,
-        row,
-        data,
-        form,
-        getConditionInstance(component, form, submissionMethod),
-        submission,
-        { submissionMethod },
-      ),
-    )
-    .map((component) => {
-      if (component.type === 'datagrid' || !component.components?.length) {
-        return component;
-      }
-
-      return {
-        ...component,
-        components: getActiveRowComponents(
-          component.components,
-          getChildRow(component, row),
-          data,
-          form,
-          submissionMethod,
-          submission,
-        ),
-      };
-    });
+  dataGridRowUtils.getActiveRowComponents(components, row, data, form, {
+    submission,
+    submissionMethod,
+    getConditionInstance: (component) => getConditionInstance(component, form, submissionMethod),
+  });
 
 const getDataGridRows = (component: ComponentDefinition, submission?: Submission): object[] => {
   const rows = submissionUtils.getSubmissionValue(getResolvedSubmissionPath(component), submission);
@@ -177,7 +136,6 @@ export {
   collectDataGridRowScopes,
   collectInputSubmissionPathsInCurrentScope,
   getActiveRowComponents,
-  getChildRow,
   getDataGridRows,
   getRenderedDataGridRows,
   isObjectRecord,
