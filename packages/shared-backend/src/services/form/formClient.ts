@@ -5,11 +5,15 @@ import { logger } from '../../shared/logger/logger';
 const formsUrl = 'v1/forms';
 
 const withSearchParams = (url: string, select?: string, revision?: number) => {
-  if (!select && !revision) {
-    return url;
+  const searchParams = new URLSearchParams();
+  if (select) searchParams.set('select', select);
+  if (revision) searchParams.set('revision', revision.toString());
+
+  if (searchParams.size > 0) {
+    return `${url}?${searchParams}`;
   }
 
-  return `${url}?${select ? new URLSearchParams({ select }).toString() : ''}${revision ? '&' + new URLSearchParams({ revision: revision.toString() }).toString() : ''}`;
+  return url;
 };
 
 interface GetFormsProps {

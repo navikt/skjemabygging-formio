@@ -149,4 +149,11 @@ describe('initializeRenderForm', () => {
 
     await expect(initialize()).resolves.toEqual(redirect);
   });
+
+  it('include revision when provided', async () => {
+    const { bootstrapService, initialize } = setup();
+    await initialize({ revision: 3 });
+
+    expect(bootstrapService.load).toHaveBeenCalledWith(form.path, 3);
+  });
 });
