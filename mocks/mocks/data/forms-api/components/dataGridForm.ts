@@ -1,4 +1,4 @@
-import { dataGrid, panel, textField } from '../../../form-builder/components';
+import { dataGrid, formGroup, htmlElement, panel, textField } from '../../../form-builder/components';
 import form from '../../../form-builder/form/form';
 import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
 
@@ -34,6 +34,48 @@ const dataGridForm = () => {
             removeAnother: 'Fjern periode',
             validate: { maxLength: 3 },
             components: [textField({ label: 'Periode' })],
+          }),
+        ],
+      }),
+      panel({
+        title: 'Tom gruppe i rad',
+        components: [
+          dataGrid({
+            label: 'Personer',
+            key: 'datagrid4',
+            components: [
+              textField({ label: 'Navn i rad', key: 'navnIRad' }),
+              formGroup({
+                label: 'Gruppe i rad',
+                key: 'gruppeIRad',
+                components: [
+                  htmlElement({ content: '<p>Tekst som bare vises i skjemaet</p>', textDisplay: 'form' }),
+                  formGroup({
+                    label: 'Nestet gruppe i rad',
+                    key: 'nestetGruppeIRad',
+                    components: [
+                      textField({
+                        label: 'Valgfritt felt i nestet gruppe',
+                        key: 'valgfrittFeltINestetGruppe',
+                        validate: { required: false },
+                      }),
+                    ],
+                  }),
+                ],
+              }),
+              formGroup({
+                label: 'Gruppe med tekst i rad',
+                key: 'gruppeMedTekstIRad',
+                components: [
+                  textField({
+                    label: 'Valgfritt felt i gruppe med tekst',
+                    key: 'valgfrittFeltIGruppeMedTekst',
+                    validate: { required: false },
+                  }),
+                  htmlElement({ content: '<p>Tekst som vises i oppsummeringen</p>', textDisplay: 'formPdf' }),
+                ],
+              }),
+            ],
           }),
         ],
       }),

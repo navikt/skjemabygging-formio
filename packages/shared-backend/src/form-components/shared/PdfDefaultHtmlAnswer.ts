@@ -1,11 +1,11 @@
-import { PdfData } from '@navikt/skjemadigitalisering-shared-domain';
+import { PdfData, submissionUtils } from '@navikt/skjemadigitalisering-shared-domain';
 import { PdfComponentProps } from '../types';
 
 const DefaultHtmlAnswer = (props: PdfComponentProps): PdfData | null => {
   const { component, translate } = props;
-  const { textDisplay, content } = component;
+  const { content } = component;
 
-  if (!content || textDisplay === undefined || textDisplay === 'form') {
+  if (!submissionUtils.showsTextOutsideForm(component)) {
     return null;
   }
 

@@ -1,4 +1,5 @@
 import { FormSummary } from '@navikt/ds-react';
+import { submissionUtils } from '@navikt/skjemadigitalisering-shared-domain';
 import DOMPurify from 'dompurify';
 import { FormComponentProps } from '../types';
 
@@ -11,9 +12,9 @@ const sanitize = (content: string) => DOMPurify.sanitize(DOMPurify.sanitize(cont
 
 const DefaultHtmlAnswer = (props: FormComponentProps) => {
   const { component, translate } = props;
-  const { textDisplay, content } = component;
+  const { content } = component;
 
-  if (!content || textDisplay === undefined || textDisplay === 'form') {
+  if (!submissionUtils.showsTextOutsideForm(component)) {
     return null;
   }
 

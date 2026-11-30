@@ -90,6 +90,30 @@ describe('submissionUtils', () => {
     it('returns true if submission is missing', () => {
       expect(submissionUtils.noChildValues('parent', components, undefined)).toBe(true);
     });
+
+    it('checks children of layout components instead of the parent value', () => {
+      const rowSubmission: Submission = { data: { grid: [{ name: 'value' }] } } as Submission;
+      const layoutComponents: Component[] = [
+        { key: 'group', input: false, components: [{ key: 'child', input: true } as Component] } as Component,
+        { key: 'html', input: false, textDisplay: 'form', content: '<p>Form text</p>' } as Component,
+      ];
+
+      expect(submissionUtils.noChildValues('grid[0]', layoutComponents, rowSubmission)).toBe(true);
+      expect(
+        submissionUtils.noChildValues('grid[0]', layoutComponents, {
+          data: { grid: [{ name: 'value', child: 'answer' }] },
+        } as Submission),
+      ).toBe(false);
+    });
+
+    it('counts text shown in the summary as content', () => {
+      const textComponents: Component[] = [
+        { key: 'child', input: true } as Component,
+        { key: 'html', input: false, textDisplay: 'formPdf', content: '<p>Summary text</p>' } as Component,
+      ];
+
+      expect(submissionUtils.noChildValues('parent', textComponents, { data: {} } as Submission)).toBe(false);
+    });
   });
 
   describe('noChildValuesForDataGrid', () => {

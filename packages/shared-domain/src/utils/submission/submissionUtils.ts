@@ -81,13 +81,26 @@ const keyToArray = (key: string): { key: string; index: number } | undefined => 
  * @param components
  * @param submission
  */
+// Text blocks with textDisplay 'formPdf' or 'pdf' are shown in the summary and the PDF.
+const showsTextOutsideForm = (component: Component) => {
+  const { textDisplay, content } = component;
+  return !!content && textDisplay !== undefined && textDisplay !== 'form';
+};
+
 const noChildValues = (parentSubmissionPath: string, components?: Component[], submission?: Submission) => {
   if (!submission || !components || !Array.isArray(components) || components.length === 0) {
     return true;
   }
 
   return components.every((component) => {
+    if (showsTextOutsideForm(component)) {
+      return false;
+    }
     const submissionPath = submissionUtils.getComponentSubmissionPath(component, parentSubmissionPath);
+    // Layout components share the parent's submission path, so only their children can hold values.
+    if (!component.input && !component.tree) {
+      return noChildValues(submissionPath, component.components, submission);
+    }
     return getSubmissionValue(submissionPath, submission) === undefined;
   });
 };
@@ -144,6 +157,7 @@ const submissionUtils = {
   getPdfSubmissionValue,
   noChildValues,
   noChildValuesForDataGrid,
+  showsTextOutsideForm,
   getComponentSubmissionPath,
   flattenComponentsWithPath,
   getValidSubmissionId,

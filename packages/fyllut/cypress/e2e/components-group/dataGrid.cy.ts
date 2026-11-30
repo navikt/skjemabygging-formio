@@ -156,4 +156,28 @@ describe('DataGrid', () => {
       cy.findAllByRole('textbox', { name: 'Navn (en)' }).first().should('exist');
     });
   });
+
+  describe('Summary', () => {
+    it('should hide a form group in a row when its nested group has no values', () => {
+      cy.visit('/fyllut/datagrid/tomgruppeirad?sub=paper');
+      cy.defaultWaits();
+      cy.findByRole('textbox', { name: 'Navn i rad' }).type('Ola');
+      cy.clickNextStep();
+
+      cy.url().should('include', '/oppsummering');
+      cy.findByText('Ola').should('exist');
+      cy.findByText('Gruppe i rad').should('not.exist');
+    });
+
+    it('should show a form group in a row when it has text for the summary', () => {
+      cy.visit('/fyllut/datagrid/tomgruppeirad?sub=paper');
+      cy.defaultWaits();
+      cy.findByRole('textbox', { name: 'Navn i rad' }).type('Ola');
+      cy.clickNextStep();
+
+      cy.url().should('include', '/oppsummering');
+      cy.findByText('Gruppe med tekst i rad').should('exist');
+      cy.findByText('Tekst som vises i oppsummeringen').should('exist');
+    });
+  });
 });
