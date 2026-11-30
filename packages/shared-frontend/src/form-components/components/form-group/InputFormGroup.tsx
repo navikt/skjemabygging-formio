@@ -16,10 +16,14 @@ const InputFormGroup = ({ component, componentRegistry }: InputFormGroupProps) =
     return null;
   }
 
+  const isNavGroup = type === 'navSkjemagruppe';
+  // Older nav groups lack backgroundColor. Like the legacy renderer, only an explicit false removes it.
+  const hasBackground = isNavGroup ? backgroundColor !== false : !!backgroundColor;
+
   const contentClassName = [
     styles.content,
-    backgroundColor ? styles.background : undefined,
-    backgroundColor && type === 'navSkjemagruppe' ? styles.backgroundNavGroup : undefined,
+    hasBackground ? styles.background : undefined,
+    hasBackground && isNavGroup ? styles.backgroundNavGroup : undefined,
   ]
     .filter(Boolean)
     .join(' ');
