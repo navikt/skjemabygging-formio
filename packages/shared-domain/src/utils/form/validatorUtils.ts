@@ -26,14 +26,7 @@ const isValidCoverPageValue = (value: string) => {
   return validCharactersRegex.test(value);
 };
 
-// Extended_Pictographic: pictographs, including emoji and symbols such as copyright/trademark.
-// Regional_Indicator: flag letters; Emoji_Modifier: skin tones; U+20E3: combining keycap.
-// Do not use \p{Emoji}, which also matches ordinary digits, # and *.
-const emojiRegex = /[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u20E3]/u;
-const containsEmoji = (value: string) => emojiRegex.test(value);
-
-// Allow only characters the PDF font can render, and reject emoji even when the font has a glyph (© ™).
-const hasSupportedCharacters = (value: string) => !containsEmoji(value) && pdfFontCharactersRegex.test(value);
+const hasSupportedCharacters = (value: string) => pdfFontCharactersRegex.test(value);
 
 const isOrganizationNumber = (organizationNumber: string) => {
   organizationNumber = removeSpaces(organizationNumber);
@@ -94,7 +87,6 @@ const validatorUtils = {
   isAccountNumber,
   isNationalIdentityNumber,
   isValidCoverPageValue,
-  containsEmoji,
   hasSupportedCharacters,
   isValidUuid,
   isValidFormPath,
