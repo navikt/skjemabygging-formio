@@ -25,9 +25,9 @@ interface FormDataService {
 
 interface DraftRequest {
   formPath: string;
+  revision?: number;
   submission: Submission;
   language: TranslationLang;
-  revision?: number;
   submissionMethod?: SubmissionMethod;
 }
 
@@ -84,17 +84,17 @@ interface SubmissionService {
   submit: (request: {
     application: SubmissionApplication;
     formPath: string;
+    revision?: number;
     submission: Submission;
     language: TranslationLang;
-    revision?: number;
     submissionMethod?: SubmissionMethod;
   }) => Promise<{ pdfBase64: string; receipt: ReceiptSummary }>;
   createDocument: (request: {
     documentType: 'application' | 'application-with-cover-page';
     formPath: string;
+    revision?: number;
     submission: Submission;
     language: TranslationLang;
-    revision?: number;
     submissionMethod?: SubmissionMethod;
     navUnitNumber?: string;
   }) => Promise<Blob>;
