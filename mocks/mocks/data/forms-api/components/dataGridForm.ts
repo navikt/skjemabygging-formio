@@ -1,4 +1,4 @@
-import { dataGrid, formGroup, htmlElement, panel, textField } from '../../../form-builder/components';
+import { container, dataGrid, formGroup, htmlElement, panel, radio, textField } from '../../../form-builder/components';
 import form from '../../../form-builder/form/form';
 import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
 
@@ -34,6 +34,36 @@ const dataGridForm = () => {
             removeAnother: 'Fjern periode',
             validate: { maxLength: 3 },
             components: [textField({ label: 'Periode' })],
+          }),
+        ],
+      }),
+      panel({
+        title: 'Betingelse utenfor rad',
+        components: [
+          container({
+            label: 'Utenfor rad',
+            key: 'utenforRad',
+            components: [
+              radio({
+                label: 'Vis felt i rad?',
+                key: 'visFeltIRad',
+                values: [
+                  { value: 'ja', label: 'Ja' },
+                  { value: 'nei', label: 'Nei' },
+                ],
+              }),
+            ],
+          }),
+          dataGrid({
+            label: 'Rader',
+            key: 'datagrid6',
+            components: [
+              textField({
+                label: 'Felt i rad',
+                key: 'feltIRad',
+                conditional: { show: true, when: 'utenforRad.visFeltIRad', eq: 'ja' },
+              }),
+            ],
           }),
         ],
       }),

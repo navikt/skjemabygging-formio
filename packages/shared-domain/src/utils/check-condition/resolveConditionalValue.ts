@@ -129,18 +129,32 @@ const findComponentDataPathsByKey = (
   return paths;
 };
 
-const hasDatagridAncestor = (instance?: ConditionComponent) => {
+const getDatagridAncestorKeys = (instance?: ConditionComponent) => {
+  const keys: string[] = [];
   let current = instance?.parent;
 
   while (current) {
-    if (current.type === 'datagrid') {
-      return true;
+    if (current.type === 'datagrid' && current.key) {
+      keys.push(current.key);
     }
 
     current = current.parent;
   }
 
-  return false;
+  return keys;
+};
+
+const hasDatagridAncestor = (instance?: ConditionComponent) => getDatagridAncestorKeys(instance).length > 0;
+
+// A root data lookup of a bare key or a path through an ancestor datagrid can match values in other rows.
+const canPathReachDatagridRows = (componentPath: string, instance?: ConditionComponent) => {
+  const datagridKeys = getDatagridAncestorKeys(instance);
+  if (datagridKeys.length === 0) {
+    return false;
+  }
+
+  const pathSegments = componentPath.split('.');
+  return pathSegments.length === 1 || pathSegments.some((segment) => datagridKeys.includes(segment));
 };
 
 interface ValueCandidate {
@@ -178,7 +192,7 @@ const getComponentActualValue = (
 
   // Avoid the unscoped whole-submission fallback when it could resolve through
   // another datagrid row's value instead of this row's own (possibly unanswered) one.
-  const canLeakAcrossRows = hasDatagridAncestor(instance) && rowSources.length > 0;
+  const canLeakAcrossRows = canPathReachDatagridRows(componentPath, instance) && rowSources.length > 0;
   if (!canLeakAcrossRows && !isNil(data)) {
     candidates.push({ source: data, path: componentPath });
   }

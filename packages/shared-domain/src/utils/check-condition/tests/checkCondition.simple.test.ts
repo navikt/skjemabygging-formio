@@ -431,5 +431,24 @@ describe('checkCondition simple conditionals', () => {
       expect(checkCondition(textfield, { visTeksfelt1: false }, data, form)).toBe(false);
       expect(checkCondition(textfield, { visTeksfelt1: true }, data, form)).toBe(true);
     });
+
+    it('resolves a row field conditional on a field in a container outside the datagrid', () => {
+      const textfield = createComponent({
+        key: 'tekstfelt',
+        conditional: { show: true, when: 'personalia.harFnr', eq: 'ja' },
+      });
+      const form = createForm([
+        createComponent({
+          key: 'personalia',
+          type: 'container',
+          components: [createComponent({ key: 'harFnr', type: 'radiopanel' })],
+        }),
+        createComponent({ key: 'datagrid', type: 'datagrid', components: [textfield] }),
+      ]);
+      const row = { tekstfelt: 'svar' };
+
+      expect(checkCondition(textfield, row, { personalia: { harFnr: 'ja' }, datagrid: [row] }, form)).toBe(true);
+      expect(checkCondition(textfield, row, { personalia: { harFnr: 'nei' }, datagrid: [row] }, form)).toBe(false);
+    });
   });
 });

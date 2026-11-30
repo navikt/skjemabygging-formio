@@ -157,6 +157,18 @@ describe('DataGrid', () => {
     });
   });
 
+  describe('Conditionals', () => {
+    it('should show a row field when its conditional points at a field outside the grid', () => {
+      cy.visit('/fyllut/datagrid/betingelseutenforrad?sub=paper');
+      cy.defaultWaits();
+      cy.findByRole('textbox', { name: 'Felt i rad' }).should('not.exist');
+      cy.findByRole('radio', { name: 'Ja' }).click();
+      cy.findByRole('textbox', { name: 'Felt i rad' }).should('exist');
+      cy.findByRole('radio', { name: 'Nei' }).click();
+      cy.findByRole('textbox', { name: 'Felt i rad' }).should('not.exist');
+    });
+  });
+
   describe('Summary', () => {
     it('should hide a form group in a row when its nested group has no values', () => {
       cy.visit('/fyllut/datagrid/tomgruppeirad?sub=paper');
