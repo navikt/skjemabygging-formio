@@ -9,6 +9,7 @@ describe('validatorUtils.ts', () => {
       'e\u0301',
       'First line\r\nSecond line\twith\u00a0spaces',
       'Anne-Lise \u2013 Hansen',
+      '\u2022 First item',
     ])('accepts ordinary text: %j', (value) => {
       expect(validatorUtils.hasSupportedCharacters(value)).toBe(true);
       expect(validatorUtils.containsEmoji(value)).toBe(false);
@@ -22,13 +23,24 @@ describe('validatorUtils.ts', () => {
       },
     );
 
-    it.each(['\uFE0E', '\uFE0F', '\u2010', '\u2011', '\u2028', '\u2029', '\uF0B7', '\uE000', '\uF8FF', '\uFFFD'])(
-      'rejects pasted special characters independently of emoji: %j',
-      (character) => {
-        expect(validatorUtils.containsEmoji(character)).toBe(false);
-        expect(validatorUtils.hasSupportedCharacters(`Text${character}text`)).toBe(false);
-      },
-    );
+    it.each([
+      '\uFE0E',
+      '\uFE0F',
+      '\u2010',
+      '\u2011',
+      '\u2028',
+      '\u2029',
+      '\u25A0',
+      '\u25CF',
+      '\u25FF',
+      '\uF0B7',
+      '\uE000',
+      '\uF8FF',
+      '\uFFFD',
+    ])('rejects pasted special characters independently of emoji: %j', (character) => {
+      expect(validatorUtils.containsEmoji(character)).toBe(false);
+      expect(validatorUtils.hasSupportedCharacters(`Text${character}text`)).toBe(false);
+    });
   });
 
   describe('validatorUtils.isOrganizationNumber', () => {

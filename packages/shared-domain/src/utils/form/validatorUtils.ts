@@ -35,7 +35,8 @@ const containsEmoji = (value: string) => emojiRegex.test(value);
 // U+E000-F8FF: private-use characters, including pasted Word bullets (U+F0B7).
 // U+FFFD: replacement character from broken text encoding.
 // U+2010/2011: hyphen and non-breaking hyphen, missing from the familie-pdf font (SourceSansPro).
-const unsupportedCharactersRegex = /[\uFE0E\uFE0F\u2010\u2011\u2028\u2029\uE000-\uF8FF\uFFFD]/u;
+// U+25A0-25FF: Geometric Shapes, such as pasted bullets (●, ○, ▪). The font lacks most of the block.
+const unsupportedCharactersRegex = /[\uFE0E\uFE0F\u2010\u2011\u2028\u2029\u25A0-\u25FF\uE000-\uF8FF\uFFFD]/u;
 
 // Reject common pasted characters that cause PDF problems, not every unsupported font glyph.
 const hasSupportedCharacters = (value: string) => !containsEmoji(value) && !unsupportedCharactersRegex.test(value);
