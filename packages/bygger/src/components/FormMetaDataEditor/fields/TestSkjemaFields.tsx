@@ -30,6 +30,10 @@ const TestSkjemaFields = ({ onChange, form }: TestSkjemaFieldsProps) => {
   const styles = useStyles();
   const { config } = useAppConfig();
 
+  const formUrl = config?.isProdGcp
+    ? `${config.skjemadelingslenkeUrl}/test/login?formPath=${path}`
+    : `${config?.skjemadelingslenkeUrl}/${path}`;
+
   return (
     <HStack justify={'space-between'} align={'start'} paddingBlock={'space-0 space-16'}>
       <Checkbox
@@ -46,7 +50,7 @@ const TestSkjemaFields = ({ onChange, form }: TestSkjemaFieldsProps) => {
         <span className={styles.copyLink}>
           Skjemadelingslenke
           <Button
-            onClick={() => copy(`${config!.skjemadelingslenkeUrl}/test/login?formPath=${path}`)}
+            onClick={() => copy(formUrl)}
             icon={<FilesIcon aria-hidden />}
             title="Kopier skjemadelingslenke"
             variant="tertiary"

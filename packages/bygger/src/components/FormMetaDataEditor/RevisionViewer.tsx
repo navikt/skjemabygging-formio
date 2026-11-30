@@ -46,28 +46,27 @@ export const RevisionViewer = ({ formPath }: RevisionViewerProps) => {
       <ActionMenu.Content>
         {revisions
           ?.sort((a, b) => b.revision - a.revision)
-          .map((revision) => (
-            <ActionMenu.Item key={'revision-' + revision.revision}>
-              <HStack align={'center'} gap={'space-8'}>
-                <Link
-                  href={`${config!.skjemadelingslenkeUrl}/${formPath}?revision=${revision.revision}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Timestamp timestamp={revision.createdAt} />
-                </Link>
-                {revision.publishedAt ? (
-                  <FormStatusIndicator status={'PUBLISHED'} size={'small'} />
-                ) : (
-                  <FormStatusIndicator status={'UNPUBLISHED'} size={'small'} />
-                )}
-                <CopyButton
-                  size={'small'}
-                  copyText={`${config!.skjemadelingslenkeUrl}/${formPath}?revision=${revision.revision}`}
-                />
-              </HStack>
-            </ActionMenu.Item>
-          ))}
+          .map((revision) => {
+            const formRevisionUrl = config?.isProdGcp
+              ? `${config.skjemadelingslenkeUrl}/test/login?formPath=${formPath}&revision=${revision.revision}`
+              : `${config?.skjemadelingslenkeUrl}/${formPath}?revision=${revision.revision}`;
+
+            return (
+              <ActionMenu.Item key={'revision-' + revision.revision}>
+                <HStack align={'center'} gap={'space-8'}>
+                  <Link href={formRevisionUrl} target="_blank" rel="noopener noreferrer">
+                    <Timestamp timestamp={revision.createdAt} />
+                  </Link>
+                  {revision.publishedAt ? (
+                    <FormStatusIndicator status={'PUBLISHED'} size={'small'} />
+                  ) : (
+                    <FormStatusIndicator status={'UNPUBLISHED'} size={'small'} />
+                  )}
+                  <CopyButton size={'small'} copyText={formRevisionUrl} />
+                </HStack>
+              </ActionMenu.Item>
+            );
+          })}
       </ActionMenu.Content>
     </ActionMenu>
   );
