@@ -87,7 +87,9 @@ const forstesideRequest = async (req: Request, body?: BodyInit) => {
     return response.text();
   }
 
-  await response.body?.cancel();
+  await response.body?.cancel().catch(() => {
+    // A failed response stream must not override the received HTTP status.
+  });
   const errorCode = response.status === 400 ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR';
   const message = 'Feil ved generering av førsteside';
   throw new ResponseError(errorCode, message, correlator.getId(), message);

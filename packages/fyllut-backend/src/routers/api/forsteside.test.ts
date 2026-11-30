@@ -84,6 +84,22 @@ describe('[endpoint] forsteside', () => {
     });
   });
 
+  it('preserves BAD_REQUEST when the HTTP 400 response body stream has errored', async () => {
+    const body = new ReadableStream({
+      start: (controller) => controller.error(new Error('Response body stream failed')),
+    });
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(body, { status: 400 }));
+    const next = mockNext();
+    const req = mockRequest({
+      headers: { AzureAccessToken: '' },
+      body: { ...foerstesideBody },
+    });
+
+    await forsteside.post(req, mockResponse(), next);
+
+    expect(next).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ errorCode: 'BAD_REQUEST' }));
+  });
+
   it.each([500, 503])(
     'forwards INTERNAL_SERVER_ERROR ResponseError when the proxy responds with HTTP %i',
     async (status) => {
