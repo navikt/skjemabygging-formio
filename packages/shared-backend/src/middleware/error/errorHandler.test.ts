@@ -1,6 +1,7 @@
 import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import type { Request, Response } from 'express';
 import { createApplicationService } from '../../services/application/applicationService';
+import { createMergeFileService } from '../../services/merge-file/mergeFileService';
 import http from '../../shared/http/http';
 import { logger } from '../../shared/logger/logger';
 import errorHandler from './errorHandler';
@@ -161,6 +162,39 @@ describe('errorHandler', () => {
       errorType: 'ERROR_RESPONSE',
     });
     expect(loggedPayload).not.toHaveProperty('causeCode');
+  });
+
+  it('classifies a PDF merge HTTP failure without retaining private upstream details', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify({ message: 'private-upstream-message', document: 'private-document' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json', 'x-correlation-id': 'corr-merge' },
+      }),
+    );
+    const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger);
+    const service = createMergeFileService({ baseUrl: 'https://merge-pdf.test' });
+    const res = createResponse();
+
+    const caughtError = await service
+      .mergeFiles({ accessToken: 'test-token', body: { title: 'Test', language: 'nb', files: [] } })
+      .catch((error: unknown) => error);
+    errorHandler(caughtError, {} as Request, res, vi.fn());
+
+    const clientError = {
+      errorCode: 'INTERNAL_SERVER_ERROR',
+      message: 'PDF merge request failed',
+      correlationId: 'corr-merge',
+      userMessage: expect.any(String),
+    };
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ ...clientError, dependency: 'merge-pdf.test', errorType: 'ERROR_RESPONSE' }),
+    );
+    expect(caughtError).toHaveProperty('cause.message', clientError.message);
+    expect(caughtError).toHaveProperty('cause.body', undefined);
+    expect(caughtError).not.toHaveProperty('cause.cause');
+    expect(JSON.stringify(errorSpy.mock.calls)).not.toContain('private-');
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.send).toHaveBeenCalledWith(clientError);
   });
 
   it('extracts dependency from DNS EAI_AGAIN, AggregateError, and legacy http_url without http.ts', () => {
