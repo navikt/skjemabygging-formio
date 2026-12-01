@@ -1,4 +1,5 @@
 import { idnr } from '@navikt/fnrvalidator';
+import { pdfFontCharactersRegex } from './pdfFontCharacters';
 
 const NATIONAL_IDENTITY_PROD_TYPES = ['fnr', 'dnr'];
 const NATIONAL_IDENTITY_TEST_TYPES = ['fnr', 'dnr', 'hnr', 'tnr', 'dnr-and-hnr'];
@@ -24,6 +25,8 @@ const isValidCoverPageValue = (value: string) => {
   const validCharactersRegex = /^[\p{L}\p{N}\p{Zs}\n\t\-./;()":,–_'?&+’%#•@»«§]*$/gu;
   return validCharactersRegex.test(value);
 };
+
+const hasSupportedCharacters = (value: string) => pdfFontCharactersRegex.test(value);
 
 const isOrganizationNumber = (organizationNumber: string) => {
   organizationNumber = removeSpaces(organizationNumber);
@@ -84,6 +87,7 @@ const validatorUtils = {
   isAccountNumber,
   isNationalIdentityNumber,
   isValidCoverPageValue,
+  hasSupportedCharacters,
   isValidUuid,
   isValidFormPath,
   isValidAttachmentId,

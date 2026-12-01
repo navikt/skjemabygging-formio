@@ -2,6 +2,7 @@ import { HttpResponseError, ResponseError, getErrorCodeFromStatus } from '@navik
 import crypto from 'crypto';
 import correlator from 'express-correlation-id';
 import { logger } from '../logger/logger';
+import { fetchWithOptionalSocketRetry } from './socketRetry';
 
 type MimeType =
   | 'application/x-www-form-urlencoded'
@@ -25,6 +26,10 @@ interface HttpOptions {
   suppressTransportLogs?: boolean;
 }
 
+interface PutHttpOptions extends HttpOptions {
+  retryOnSocketError?: boolean;
+}
+
 type HttpMetadataResponse<T> = {
   status: number;
   headers: Record<string, string>;
@@ -45,12 +50,16 @@ function get<T>(url: string, options: HttpOptions & { responseType: 'metadata' }
 function get<T>(url: string, options?: HttpOptions): Promise<T>;
 async function get<T>(url: string, options?: HttpOptions): Promise<T | HttpMetadataResponse<T> | HttpStreamResponse> {
   if (!options?.suppressTransportLogs) logger.debug(`GET request to ${url}`);
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: createHeaders(defaultOptions(options)),
-    redirect: options?.redirect,
-    signal: requestSignal(options),
-  });
+  const response = await fetchWithOptionalSocketRetry(
+    url,
+    {
+      method: 'GET',
+      headers: createHeaders(defaultOptions(options)),
+      redirect: options?.redirect,
+      signal: requestSignal(options),
+    },
+    true,
+  );
 
   return handleResponse<T>(response, url, options);
 }
@@ -77,18 +86,23 @@ async function post<T>(url: string, body?: object, options?: HttpOptions): Promi
 function put<T>(
   url: string,
   body: object | undefined,
-  options: HttpOptions & { responseType: 'metadata' },
+  options: PutHttpOptions & { responseType: 'metadata' },
 ): Promise<HttpMetadataResponse<T>>;
-function put<T>(url: string, body?: object, options?: HttpOptions): Promise<T>;
-async function put<T>(url: string, body?: object, options?: HttpOptions): Promise<T | HttpMetadataResponse<T>> {
+function put<T>(url: string, body?: object, options?: PutHttpOptions): Promise<T>;
+async function put<T>(url: string, body?: object, options?: PutHttpOptions): Promise<T | HttpMetadataResponse<T>> {
   if (!options?.suppressTransportLogs) logger.debug(`PUT request to ${url}`);
-  const response = await fetch(url, {
-    method: 'PUT',
-    headers: createHeaders(defaultOptions(options)),
-    body: createBody(body, defaultOptions(options)),
-    redirect: options?.redirect,
-    signal: requestSignal(options),
-  });
+  const resolvedOptions = defaultOptions(options);
+  const response = await fetchWithOptionalSocketRetry(
+    url,
+    {
+      method: 'PUT',
+      headers: createHeaders(resolvedOptions),
+      body: createBody(body, resolvedOptions),
+      redirect: options?.redirect,
+      signal: requestSignal(options),
+    },
+    options?.retryOnSocketError === true,
+  );
 
   return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
 }
