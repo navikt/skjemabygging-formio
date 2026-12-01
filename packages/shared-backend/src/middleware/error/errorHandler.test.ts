@@ -66,6 +66,20 @@ describe('errorHandler', () => {
     expect(sentBody).not.toHaveProperty('causeCode');
   });
 
+  it('does not classify a rejected request with an invalid URL as a dependency error', async () => {
+    const errorSpy = vi.spyOn(logger, 'error').mockImplementation(() => logger);
+    const caughtError = await http.get('invalid-url').catch((error: unknown) => error);
+
+    expect(caughtError).toHaveProperty('name', 'HttpRequestError');
+    errorHandler(caughtError, {} as Request, createResponse(), vi.fn());
+
+    expect(errorSpy).toHaveBeenCalledOnce();
+    const [loggedError] = errorSpy.mock.calls[0];
+    expect(loggedError).not.toHaveProperty('errorType');
+    expect(loggedError).not.toHaveProperty('dependency');
+    expect(loggedError).not.toHaveProperty('causeCode');
+  });
+
   it('logs TIMEOUT with dependency when applicationService.updateApplication hits a connect timeout', async () => {
     const connectTimeoutError = new TypeError('fetch failed', {
       cause: Object.assign(new Error('Connect Timeout Error'), { code: 'UND_ERR_CONNECT_TIMEOUT' }),

@@ -136,17 +136,11 @@ const getDependencyLogFields = (error: unknown): DependencyLogFields => {
   }
 
   const networkCode = chain.map((node) => getStringProp(node, 'code')).find((code) => code && NETWORK_CODES.has(code));
-  const isNetworkError =
-    Boolean(networkCode) ||
-    chain.some(
-      (node) => (node instanceof TypeError && node.message === 'fetch failed') || node instanceof HttpRequestError,
-    );
-  if (isNetworkError) {
-    const causeCode = networkCode ?? chain.map((node) => getStringProp(node, 'code')).find(Boolean);
+  if (networkCode) {
     return {
       ...(dependency ? { dependency } : {}),
       errorType: 'NETWORK_ERROR',
-      ...(causeCode ? { causeCode } : {}),
+      causeCode: networkCode,
     };
   }
 
