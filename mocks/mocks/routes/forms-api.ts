@@ -160,6 +160,19 @@ export default [
         })),
       ),
       {
+        id: 'sendinn-recipient',
+        type: 'middleware',
+        options: {
+          middleware: (_req, res) => {
+            const form = sendinnJourneyForm();
+            res.status(200).json({
+              ...form,
+              properties: { ...form.properties, mottaksadresseId: 'sendinn-recipient' },
+            });
+          },
+        },
+      },
+      {
         id: 'sendinn-nynorsk',
         type: 'middleware',
         options: {
@@ -211,6 +224,28 @@ export default [
           middleware: (_req, res) => {
             const translations = getMockTranslationsFromForm(sendinnJourneyForm(), 'nn').data.i18n;
             res.status(200).json(Object.entries(translations).map(([key, nn]) => ({ key, nn })));
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: 'get-recipient',
+    url: '/forms-api/v1/recipients/:recipientId',
+    method: 'GET',
+    variants: [
+      {
+        id: 'success',
+        type: 'middleware',
+        options: {
+          middleware: (req, res) => {
+            res.status(200).json({
+              recipientId: req.params.recipientId,
+              name: 'Nav Familie- og pensjonsytelser',
+              poBoxAddress: 'Postboks 6600 Etterstad',
+              postalCode: '0607',
+              postalName: 'Oslo',
+            });
           },
         },
       },
