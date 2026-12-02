@@ -64,12 +64,6 @@ const sendinnTranslations = [
     en: 'Person without a national identity number',
   },
   {
-    key: 'Flere personer / Nav-enhet',
-    nb: 'Flere personer / Nav-enhet',
-    nn: 'Fleire personar / Nav-eining',
-    en: 'Multiple people / Nav unit',
-  },
-  {
     key: 'Har du vært i kontakt med Nav om saken?',
     nb: 'Har du vært i kontakt med Nav om saken?',
     nn: 'Har du vore i kontakt med Nav om saka?',
