@@ -149,9 +149,13 @@ test.describe('Generated paper journey', () => {
     await expect(title).toHaveValue('Additional evidence');
   });
 
-  test('filters across configured unit types and summarizes the selected unit name', async ({ readyPage: page }) => {
+  test('filters across configured unit types and summarizes the selected unit name', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await useRouteVariant('get-form:sendinn-forced-unit');
     await page.goto('/sendinn/sendinnjourney');
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
+    await expect(page.getByRole('radio')).toHaveCount(0);
     await expect(unitSelect(page).getByRole('option')).toHaveText(['Velg enhet', 'Nav Alpha', 'Nav Beta']);
     await nextStep(page);
     await expect(errorSummary(page).getByRole('heading')).toBeFocused();
@@ -173,12 +177,6 @@ test.describe('Generated paper journey', () => {
     await previousStep(page);
     await previousStep(page);
     await expect(unitSelect(page)).toHaveValue('0202');
-    await page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }).check();
-    await identity(page).fill('03876399856');
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
-    await expect(unitSelect(page)).toHaveValue('');
-    await page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }).check();
-    await expect(identity(page)).toHaveValue('');
   });
 
   test('falls back to all supported units and never turns a lookup failure into success', async ({
@@ -208,9 +206,10 @@ test.describe('Generated paper journey', () => {
 
   test('retains answers and the canonical filter when changing language during navigation', async ({
     readyPage: page,
+    useRouteVariant,
   }) => {
+    await useRouteVariant('get-form:sendinn-forced-unit');
     await page.goto('/sendinn/sendinnjourney?filter=N1');
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
     await unitSelect(page).selectOption('0101');
     await selectDecoratorLanguage(page, 'en');
     const englishUnit = page.getByRole('combobox', {
@@ -218,7 +217,6 @@ test.describe('Generated paper journey', () => {
       exact: true,
     });
     await expect(englishUnit).toHaveValue('0101');
-    await expect(page.getByRole('radio', { name: 'Multiple people / Nav unit', exact: true })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await nextStep(page);
     await expect(page.getByRole('group', { name: /Evidence document \(en\)/ })).toBeVisible();
@@ -289,11 +287,11 @@ test.describe('Generated paper journey', () => {
     await expect(userTypeSummary).toContainText('Nav Alpha');
     await previousStep(page);
     await previousStep(page);
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
-    await unitSelect(page).selectOption('0202');
+    await page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }).check();
+    await identity(page).fill('03876399856');
     await nextStep(page);
     await nextStep(page);
-    await expect(userTypeSummary).toContainText('Nav Beta');
+    await expect(userTypeSummary).toContainText('038763');
     await expect(userTypeSummary).not.toContainText('Alex');
     await expect(userTypeSummary).not.toContainText('Example street');
     await expect(userTypeSummary).not.toContainText('Nav Alpha');

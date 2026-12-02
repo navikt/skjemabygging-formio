@@ -93,7 +93,6 @@ describe('Sendinn generated journey validation', () => {
   it('validates only the active user type branch, including conditional Nav contact', () => {
     const form = createForm();
     expect(invalidUserTypePaths(form, {})).toEqual(['userType']);
-    expect(invalidUserTypePaths(form, { userType: 'multiple-people' })).toEqual(['navUnit']);
     expect(invalidUserTypePaths(form, { userType: 'identified-person' })).toEqual([
       'dineOpplysninger.identitet.identitetsnummer',
     ]);
@@ -111,18 +110,17 @@ describe('Sendinn generated journey validation', () => {
       form,
       {
         data: {
-          userType: 'multiple-people',
+          userType: 'identified-person',
           dineOpplysninger: { identitet: { identitetsnummer: '03876399856' }, fornavn: 'Test' },
           hasNavContact: 'ja',
           navContactUnit: '0202',
-          navUnit: '0101',
         },
       },
       'nb',
       { submissionMethod: 'paper' },
     );
-    expect(result?.data).toMatchObject({ userType: 'multiple-people', navUnit: '0101' });
-    expect(result?.data).not.toHaveProperty('dineOpplysninger');
+    expect(result?.data).toMatchObject({ userType: 'identified-person' });
+    expect(result?.data.dineOpplysninger).toEqual({ identitet: { identitetsnummer: '03876399856' } });
     expect(result?.data).not.toHaveProperty('hasNavContact');
     expect(result?.data).not.toHaveProperty('navContactUnit');
   });

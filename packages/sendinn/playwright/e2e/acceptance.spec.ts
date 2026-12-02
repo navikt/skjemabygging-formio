@@ -3,7 +3,6 @@ import { Page } from '@playwright/test';
 import { expect, skipUnlessBuilt, test } from '../fixtures/test';
 import { expectPdf } from '../helpers/download';
 import { nextStep, previousStep, unitSelect } from '../helpers/form';
-import { selectDecoratorLanguage } from '../helpers/language';
 
 const scanPage = async (page: Page) => {
   await expect
@@ -140,21 +139,33 @@ test.describe('Paper acceptance through the real backend', () => {
     await previousStep(page);
     await previousStep(page);
     await previousStep(page);
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
-    await unitSelect(page).selectOption('0101');
+    await page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }).check();
+    await page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true }).fill('03876399856');
     await nextStep(page);
     await expect(page.getByRole('checkbox')).toBeChecked();
     await nextStep(page);
-    await expect(summary).toContainText('Nav Alpha');
+    await expect(summary).toContainText('038763');
     await expect(summary).not.toContainText('Nav Beta');
     await expect(summary).not.toContainText('Alex');
-    await useRouteVariant('foersteside:success-tc08e-sendinn');
-    await selectDecoratorLanguage(page, 'en');
-    await page.getByRole('button', { name: 'Submission instructions', exact: true }).click();
-    const multiple = await download(page);
-    expect(multiple.userType).toBe('multiple-people');
-    expect(multiple).not.toHaveProperty('dineOpplysninger');
-    expect(multiple).not.toHaveProperty('hasNavContact');
-    expect(multiple).not.toHaveProperty('navContactUnit');
+    await useRouteVariant('foersteside:success-tc08j-sendinn-switched-identified');
+    await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
+    const switched = await download(page);
+    expect(switched.userType).toBe('identified-person');
+    expect(switched.dineOpplysninger).toEqual({ identitet: { identitetsnummer: '03876399856' } });
+    expect(switched).not.toHaveProperty('hasNavContact');
+    expect(switched).not.toHaveProperty('navContactUnit');
+  });
+
+  test('addresses the cover page to the form recipient', async ({ readyPage: page, useRouteVariant }) => {
+    await useRouteVariant('get-form:sendinn-recipient');
+    await useRouteVariant('foersteside:success-tc08k-sendinn-recipient');
+    await page.goto('/sendinn/sendinnjourney?filter=N1');
+    await page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }).check();
+    await page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true }).fill('03876399856');
+    await nextStep(page);
+    await page.getByRole('checkbox').check();
+    await nextStep(page);
+    await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
+    expect((await download(page)).userType).toBe('identified-person');
   });
 });

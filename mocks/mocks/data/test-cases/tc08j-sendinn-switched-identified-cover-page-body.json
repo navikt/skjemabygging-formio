@@ -1,0 +1,15 @@
+{
+  "foerstesidetype": "ETTERSENDELSE",
+  "navSkjemaId": "NAV test",
+  "spraakkode": "NB",
+  "overskriftstittel": "Ettersending til NAV test Sendinn journey",
+  "arkivtittel": "Ettersending til NAV test Sendinn journey",
+  "tema": "HJE",
+  "vedleggsliste": ["Evidence document"],
+  "dokumentlisteFoersteside": ["Evidence document"],
+  "bruker": {
+    "brukerId": "03876399856",
+    "brukerType": "PERSON"
+  },
+  "netsPostboks": "1400"
+}
