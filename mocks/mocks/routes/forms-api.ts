@@ -134,11 +134,7 @@ export default [
             const form = sendinnJourneyForm();
             res.status(200).json({
               ...form,
-              properties: {
-                ...form.properties,
-                enhetMaVelgesVedPapirInnsending: true,
-                hideUserTypes: true,
-              },
+              properties: { ...form.properties, hideUserTypes: true },
             });
           },
         },

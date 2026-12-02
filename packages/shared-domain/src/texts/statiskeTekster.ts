@@ -402,7 +402,6 @@ export const statiske = {
     reviewAnswers: 'Kontroller opplysningene',
     noMatchingDocuments: 'Ingen dokumenter passer med denne lenken. Gå tilbake og kontroller lenken du brukte.',
     userType: {
-      multiplePeople: 'Flere personer / Nav-enhet',
       hasNavContact: 'Har du vært i kontakt med Nav om saken?',
     },
     journey: {
