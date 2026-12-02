@@ -2,6 +2,7 @@ import {
   convertToSendinnPaperForm,
   CoverPageDownloadType,
   Form,
+  Recipient,
   Submission,
   SubmissionAddress,
   SubmissionAttachment,
@@ -79,6 +80,13 @@ const unidentified = (): PersonSubmission => ({
     sendinnAttachment1: { first: attachment() },
   },
 });
+const formRecipient: Recipient = {
+  recipientId: 'recipient-id',
+  name: 'Nav Pension',
+  poBoxAddress: 'Postboks 6600 Etterstad',
+  postalCode: '0607',
+  postalName: 'Oslo',
+};
 const assemble = async (
   submission: Submission,
   properties: Partial<Form['properties']> = {},
@@ -104,6 +112,9 @@ const assemble = async (
         data = props.data;
         return 'pdf';
       },
+    },
+    recipientService: {
+      getRecipient: async ({ recipientId }) => (recipientId === formRecipient.recipientId ? formRecipient : undefined),
     },
     getAccessToken: async () => 'token',
   });
@@ -159,21 +170,28 @@ describe('createSendinnCoverPageService', () => {
     expect(result.recipient).toEqual({ navUnit: '0101' });
   });
 
-  it('sends to the chosen Nav unit even when the form has a recipient', async () => {
-    const result = await assemble(
-      { data: { navUnit: '0101' } },
-      { enhetMaVelgesVedPapirInnsending: true, mottaksadresseId: 'recipient-id' },
-    );
-    expect(result.recipient).toEqual({ navUnit: '0101' });
+  it('sends to the form recipient instead of a chosen Nav contact unit, as Fyllut does', async () => {
+    const submission = unidentified();
+    Object.assign(submission.data, { hasNavContact: 'ja', navContactUnit: '0101' });
+    const result = await assemble(submission, { mottaksadresseId: formRecipient.recipientId });
+    expect(result.recipient).toEqual({
+      name: 'Nav Pension',
+      postOfficeBox: 'Postboks 6600 Etterstad',
+      postalCode: '0607',
+      postalName: 'Oslo',
+    });
+    const body = coverPageMapper.createRequestBodyFromDownloadData(result);
+    expect(body).not.toHaveProperty('enhetsnummer');
+    expect(body.adresse).toMatchObject({ adresselinje1: 'Nav Pension', postnummer: '0607', poststed: 'Oslo' });
   });
 
   it.each([
     ['hidden user types', { hideUserTypes: true }, {}, undefined],
     ['forced Nav unit', { enhetMaVelgesVedPapirInnsending: true }, { navUnit: '0101' }, '0101'],
     [
-      'multiple people with cleared user information',
-      {},
-      { userType: 'multiple-people', navUnit: '0101', dineOpplysninger: {} },
+      'forced Nav unit with hidden user types',
+      { enhetMaVelgesVedPapirInnsending: true, hideUserTypes: true },
+      { navUnit: '0101' },
       '0101',
     ],
   ] as const)('sends no user for %s', async (_, properties, data, unit) => {
