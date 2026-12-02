@@ -88,8 +88,7 @@ const convert = (source = createSource(), filter?: string | readonly string[]) =
   convertToSendinnPaperForm(source, { attachmentFilter: normalizeAttachmentCodeFilter(filter) });
 
 const getAttachments = (form: Form) => flattenComponents(form.components).filter(({ type }) => type === 'attachment');
-const getUserTypeComponents = (form: Form) =>
-  form.components.find(({ key }) => key === 'innsender')?.components ?? [];
+const getUserTypeComponents = (form: Form) => form.components.find(({ key }) => key === 'innsender')?.components ?? [];
 const getActiveForm = (form: Form, data: Submission['data']): Form => ({
   ...form,
   components: navFormUtils.getAllActivePanelsFromForm(form, { data }, { submissionMethod: 'paper' }),
@@ -229,9 +228,7 @@ describe('convertToSendinnPaperForm', () => {
       'userType',
     ]);
     const filtered = convert(source, 'N6');
-    expect(filtered.components.find(({ key }) => key === 'vedlegg')?.components?.[0].key).toBe(
-      'sendinnAttachment2',
-    );
+    expect(filtered.components.find(({ key }) => key === 'vedlegg')?.components?.[0].key).toBe('sendinnAttachment2');
     expect(
       attachmentUtils.collectAttachmentsFromData(filtered.components, submission).map(({ navId }) => navId),
     ).toEqual(['other-document-id']);
@@ -243,38 +240,37 @@ describe('convertToSendinnPaperForm', () => {
     { hideUserTypes: false, override: undefined },
     { hideUserTypes: false, override: false },
   ])(
-    'offers all three branches with hideUserTypes=$hideUserTypes and override=$override',
+    'offers both person branches with hideUserTypes=$hideUserTypes and override=$override',
     ({ hideUserTypes, override }) => {
       const form = convert(createSource({ hideUserTypes, enhetMaVelgesVedPapirInnsending: override }));
       const choice = getUserTypeComponents(form).find(({ key }) => key === 'userType');
-      expect(choice?.values?.map(({ value }) => value)).toEqual([
-        'identified-person',
-        'unidentified-person',
-        'multiple-people',
-      ]);
+      expect(choice?.values?.map(({ value }) => value)).toEqual(['identified-person', 'unidentified-person']);
       expect(choice?.validate).toEqual({ required: true, onlyAvailableItems: true });
       expect(choice?.defaultValue).toBeUndefined();
     },
   );
 
-  it.each([undefined, false])('collects only a required unit when forced and hideUserTypes is %s', (hideUserTypes) => {
-    const form = convert(createSource({ hideUserTypes, enhetMaVelgesVedPapirInnsending: true }));
-    expect(getUserTypeComponents(form)).toEqual([
-      {
-        type: 'navUnitSelect',
-        key: 'navUnit',
-        label: TEXTS.statiske.navUnit.choose,
-        description: 'Source routing description',
-        input: true,
-        clearOnHide: true,
-        validate: { required: true },
-        unitTypes: ['LOKAL', 'ALS'],
-      },
-    ]);
-    expect(resolveParty(form, { data: { navUnit: '1234' } })).toBeUndefined();
-  });
+  it.each([undefined, false, true])(
+    'collects only a required unit when forced and hideUserTypes is %s',
+    (hideUserTypes) => {
+      const form = convert(createSource({ hideUserTypes, enhetMaVelgesVedPapirInnsending: true }));
+      expect(getUserTypeComponents(form)).toEqual([
+        {
+          type: 'navUnitSelect',
+          key: 'navUnit',
+          label: TEXTS.statiske.navUnit.choose,
+          description: 'Source routing description',
+          input: true,
+          clearOnHide: true,
+          validate: { required: true },
+          unitTypes: ['LOKAL', 'ALS'],
+        },
+      ]);
+      expect(resolveParty(form, { data: { navUnit: '1234' } })).toBeUndefined();
+    },
+  );
 
-  it.each([undefined, false, true])('hides all user type fields regardless of unit override %s', (override) => {
+  it.each([undefined, false])('hides all user type fields when the unit override is %s', (override) => {
     const form = convert(createSource({ hideUserTypes: true, enhetMaVelgesVedPapirInnsending: override }));
     expect(form.components.map(({ key }) => key)).toEqual(['vedlegg']);
     expect(form.firstPanelSlug).toBe('vedlegg');
@@ -295,13 +291,8 @@ describe('convertToSendinnPaperForm', () => {
     expect(unidentified).not.toContain('navContactUnit');
     expect(unidentified).not.toContain('navUnit');
     expect(activeKeys(form, { userType: 'unidentified-person', hasNavContact: 'ja' })).toContain('navContactUnit');
-    const multiple = activeKeys(form, { userType: 'multiple-people', hasNavContact: 'ja' });
-    expect(multiple).toContain('navUnit');
-    expect(multiple).not.toContain('dineOpplysninger');
-    expect(multiple).not.toContain('hasNavContact');
-    expect(multiple).not.toContain('navContactUnit');
     const units = flattenComponents(form.components).filter(({ type }) => type === 'navUnitSelect');
-    expect(units).toHaveLength(2);
+    expect(units.map(({ key }) => key)).toEqual(['navContactUnit']);
     units.forEach((unit) => expect(unit).toMatchObject({ validate: { required: true }, clearOnHide: true }));
   });
 
@@ -329,8 +320,6 @@ describe('convertToSendinnPaperForm', () => {
     const form = convert();
     const data = { userType, dineOpplysninger: information };
     expect(resolveParty(getActiveForm(form, data), { data })).toMatchObject({ onBehalfOf: 'self', user: expected });
-    const multipleData = { ...data, userType: 'multiple-people', navUnit: '1234' };
-    expect(resolveParty(getActiveForm(form, multipleData), { data: multipleData })).toBeUndefined();
   });
 
   it('does not mutate or share source metadata, and produces identical definitions on both server paths', () => {
