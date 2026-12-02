@@ -332,9 +332,10 @@ test.describe('Generated paper journey', () => {
 
   test('accepts a later document without requiring the first and keeps title errors after the aggregate clears', async ({
     readyPage: page,
+    useRouteVariant,
   }) => {
+    await useRouteVariant('get-form:sendinn-forced-unit');
     await page.goto('/sendinn/sendinnjourney?lang=en');
-    await page.getByRole('radio', { name: 'Multiple people / Nav unit', exact: true }).check();
     await page.getByRole('combobox').selectOption('0101');
     await nextStep(page);
     await expect(page.getByText('Choose at least one attachment', { exact: true })).toHaveCount(0);

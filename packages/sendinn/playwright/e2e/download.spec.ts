@@ -301,7 +301,7 @@ test.describe('Paper cover-page download', () => {
     useRouteVariant,
   }) => {
     await useRouteVariant('foersteside:success-tc08e-sendinn');
-    await reachPaperSubmission(page);
+    await reachPaperSubmission(page, useRouteVariant);
     let requests = 0;
     page.on('request', (request) => {
       if (request.url().endsWith('/api/cover-page')) requests += 1;
