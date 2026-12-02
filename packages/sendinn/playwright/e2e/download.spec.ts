@@ -11,9 +11,9 @@ const goToPaperSubmission = async (page: Page) => {
 const downloadButton = (page: Page) =>
   page.getByRole('button', { name: /^(Last ned førsteside|Download cover page)$/ });
 
-const reachPaperSubmission = async (page: Page) => {
+const reachPaperSubmission = async (page: Page, useRouteVariant: (id: string) => Promise<void>) => {
+  await useRouteVariant('get-form:sendinn-forced-unit');
   await page.goto('/sendinn/sendinnjourney?filter=N1');
-  await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
   await unitSelect(page).selectOption('0101');
   await nextStep(page);
   await page.getByRole('checkbox').check();
@@ -40,9 +40,9 @@ test.describe('Paper cover-page download', () => {
     readyPage: page,
     useRouteVariant,
   }) => {
+    await useRouteVariant('get-form:sendinn-forced-unit');
     await useRouteVariant('foersteside:success-tc08e-sendinn');
     await page.goto('/sendinn/sendinnjourney?lang=en&filter=%20N1,%20&filter=N1&sub=digital');
-    await page.getByRole('radio', { name: 'Multiple people / Nav unit', exact: true }).check();
     await page.getByRole('combobox').selectOption('0101');
     await nextStep(page);
     await page.getByRole('checkbox').check();
@@ -71,7 +71,6 @@ test.describe('Paper cover-page download', () => {
       attachmentFilter: ['N1', 'N1'],
       submission: {
         data: {
-          userType: 'multiple-people',
           navUnit: '0101',
           sendinnAttachment1: {
             evidence: {
@@ -84,6 +83,7 @@ test.describe('Paper cover-page download', () => {
       },
     });
     expect(body.submission.data).not.toHaveProperty('sendinnAttachment2');
+    expect(body.submission.data).not.toHaveProperty('userType');
     await expectPdf(await downloadPromise);
     await expect(page.getByText('The download is complete.')).toBeVisible();
     await expect(page).toHaveURL(
@@ -120,7 +120,7 @@ test.describe('Paper cover-page download', () => {
     readyPage: page,
     useRouteVariant,
   }) => {
-    await reachPaperSubmission(page);
+    await reachPaperSubmission(page, useRouteVariant);
     await useRouteVariant('foersteside:failure');
     const failure = page.waitForResponse('**/sendinn/api/cover-page');
     await downloadButton(page).click();
@@ -185,8 +185,11 @@ test.describe('Paper cover-page download', () => {
     await expectPdf(await download);
   });
 
-  test('starts over on a full reload without storing answers in the route', async ({ readyPage: page }) => {
-    await reachPaperSubmission(page);
+  test('starts over on a full reload without storing answers in the route', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await reachPaperSubmission(page, useRouteVariant);
     await expect(page).toHaveURL(
       (url) =>
         url.pathname === '/sendinn/sendinnjourney/send-i-posten' && [...url.searchParams.keys()].join(',') === 'filter',
@@ -195,16 +198,16 @@ test.describe('Paper cover-page download', () => {
     await expect(page.getByTestId('error-summary').getByRole('heading')).toBeFocused();
     await expect(downloadButton(page)).toHaveCount(0);
     await page.getByTestId('error-summary').getByRole('link').click();
-    await expect(page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true })).not.toBeChecked();
-    await page.getByRole('radio', { name: 'Flere personer / Nav-enhet', exact: true }).check();
+    await expect(unitSelect(page)).toBeFocused();
     await expect(unitSelect(page)).toHaveValue('');
   });
 
   for (const moveFocus of [false, true]) {
     test(`disables download while pending and ${moveFocus ? 'preserves moved focus' : 'restores lost button focus'}`, async ({
       readyPage: page,
+      useRouteVariant,
     }) => {
-      await reachPaperSubmission(page);
+      await reachPaperSubmission(page, useRouteVariant);
       let release!: () => void;
       const pending = new Promise<void>((resolve) => {
         release = resolve;
@@ -241,8 +244,11 @@ test.describe('Paper cover-page download', () => {
     });
   }
 
-  test('reports browser download failure and retries without losing the form', async ({ readyPage: page }) => {
-    await reachPaperSubmission(page);
+  test('reports browser download failure and retries without losing the form', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await reachPaperSubmission(page, useRouteVariant);
     await page.evaluate(() => {
       const createObjectURL = URL.createObjectURL;
       URL.createObjectURL = () => {
