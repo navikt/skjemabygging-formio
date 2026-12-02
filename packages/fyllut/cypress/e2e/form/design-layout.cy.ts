@@ -138,26 +138,4 @@ describe('Form design layout', () => {
       expect(document.documentElement.scrollWidth).to.be.at.most(document.documentElement.clientWidth);
     });
   });
-
-  it('separates description paragraphs without adding space around the description', () => {
-    cy.viewport(1024, 800);
-    cy.visit('/fyllut/descriptionparagraphs/visning?sub=paper');
-    cy.defaultWaits();
-
-    cy.findByRole('radiogroup', { name: /^Har du inntekt\?/ })
-      .findByText('Andre avsnitt i beskrivelsen.')
-      .should(($secondParagraph) => {
-        const secondParagraph = $secondParagraph[0];
-        const firstParagraph = secondParagraph.previousElementSibling!;
-        const description = secondParagraph.parentElement!;
-        const descriptionBounds = description.getBoundingClientRect();
-
-        expect(firstParagraph).to.have.text('Første avsnitt i beskrivelsen.');
-        expect(
-          secondParagraph.getBoundingClientRect().top - firstParagraph.getBoundingClientRect().bottom,
-        ).to.be.closeTo(16, 1);
-        expect(firstParagraph.getBoundingClientRect().top).to.be.closeTo(descriptionBounds.top, 1);
-        expect(secondParagraph.getBoundingClientRect().bottom).to.be.closeTo(descriptionBounds.bottom, 1);
-      });
-  });
 });

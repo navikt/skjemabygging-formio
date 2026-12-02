@@ -159,10 +159,6 @@ import {
   datePickerDeprecatedForm,
   datePickerDeprecatedTranslations,
 } from '../data/forms-api/date-picker/datePickerDeprecatedForm';
-import {
-  descriptionParagraphsForm,
-  descriptionParagraphsTranslations,
-} from '../data/forms-api/design-layout/descriptionParagraphsForm';
 import { rowForm, rowTranslations } from '../data/forms-api/design-layout/rowForm';
 import {
   digitalnologinAttachmentPanelForm,
@@ -449,7 +445,6 @@ const allForms = [
   { form: phoneNumberForm(), translations: phoneNumberTranslations() },
   { form: radioPanelForm(), translations: radioPanelTranslations() },
   { form: rowForm(), translations: rowTranslations() },
-  { form: descriptionParagraphsForm(), translations: descriptionParagraphsTranslations() },
   { form: selectBoxesComponentForm(), translations: selectBoxesTranslations() },
   { form: selectForm(), translations: selectTranslations() },
   { form: senderForm(), translations: senderTranslations() },
