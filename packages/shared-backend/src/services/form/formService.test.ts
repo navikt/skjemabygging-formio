@@ -150,6 +150,16 @@ describe('createFormService', () => {
       expectGetRequest(fetchSpy, `${baseUrl}/v1/forms/nav123456`);
     });
 
+    it('include revision when provided', async () => {
+      const fetchSpy = mockFetchResponse(JSON.stringify(apiForm), 200, 'application/json');
+      const service = createService({ formsApiStaging: true });
+
+      await expect(service.getForm({ formPath: 'nav123456', select: ['title'], revision: 4 })).resolves.toEqual(
+        apiForm,
+      );
+      expectGetRequest(fetchSpy, `${baseUrl}/v1/forms/nav123456?select=title&revision=4`);
+    });
+
     it('maps a form from disk when neither staging nor mocks are enabled', async () => {
       const formsLocation = writeFormsToTempDir(navForm);
       const fetchSpy = vi.spyOn(global, 'fetch');
