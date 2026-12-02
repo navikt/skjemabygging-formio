@@ -10,7 +10,7 @@ import {
 import { Component, ComponentConditional, Enhetstype, FormPropertiesType } from '../../models';
 import { TEXTS } from '../../texts';
 
-type SendinnUserType = 'identified-person' | 'unidentified-person' | 'multiple-people';
+type SendinnUserType = 'identified-person' | 'unidentified-person';
 
 interface NavUnitSelectComponent extends Component {
   type: 'navUnitSelect';
@@ -18,10 +18,10 @@ interface NavUnitSelectComponent extends Component {
   unitTypes?: Enhetstype[];
 }
 
-const userTypeCondition = (type: SendinnUserType, show = true): ComponentConditional => ({
+const userTypeCondition = (type: SendinnUserType): ComponentConditional => ({
   when: 'userType',
   eq: type,
-  show,
+  show: true,
 });
 
 const createNavUnitField = (key: string, properties: FormPropertiesType): NavUnitSelectComponent => ({
@@ -36,12 +36,12 @@ const createNavUnitField = (key: string, properties: FormPropertiesType): NavUni
 });
 
 const createSendinnUserTypeComponents = (properties: FormPropertiesType): Component[] => {
-  if (properties.hideUserTypes === true) {
-    return [];
-  }
-
   if (properties.enhetMaVelgesVedPapirInnsending === true) {
     return [createNavUnitField('navUnit', properties)];
+  }
+
+  if (properties.hideUserTypes === true) {
+    return [];
   }
 
   return [
@@ -52,14 +52,12 @@ const createSendinnUserTypeComponents = (properties: FormPropertiesType): Compon
       values: [
         { value: 'identified-person', label: TEXTS.statiske.identity.personIdentityNumber },
         { value: 'unidentified-person', label: TEXTS.statiske.identity.personNoIdentityNumber },
-        { value: 'multiple-people', label: TEXTS.statiske.sendinn.userType.multiplePeople },
       ],
     }),
     createContainer({
       key: 'dineOpplysninger',
       label: 'Dine opplysninger',
       yourInformation: true,
-      conditional: userTypeCondition('multiple-people', false),
       components: [
         createContainer({
           key: 'identitet',
@@ -91,10 +89,6 @@ const createSendinnUserTypeComponents = (properties: FormPropertiesType): Compon
         },
       ],
     }),
-    {
-      ...createNavUnitField('navUnit', properties),
-      conditional: userTypeCondition('multiple-people'),
-    },
   ];
 };
 

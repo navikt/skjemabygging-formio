@@ -399,7 +399,6 @@ export const statiske = {
   loading: 'Laster',
   sendinn: {
     userType: {
-      multiplePeople: 'Flere personer / Nav-enhet',
       hasNavContact: 'Har du vært i kontakt med Nav om saken?',
     },
     journey: {
