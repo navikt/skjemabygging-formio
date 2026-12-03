@@ -23,6 +23,7 @@ const test = base.extend<Fixtures, WorkerFixtures>({
         repoRoot: resolve(import.meta.dirname, '../../../..'),
         mode: readPlaywrightMode('fyllut'),
         logFile: resolve(workerInfo.project.outputDir, '../servers', `worker-${workerInfo.workerIndex}.log`),
+        parallelIndex: workerInfo.parallelIndex,
         createServerConfig: createFyllutServerConfig,
       });
       await use(environment);

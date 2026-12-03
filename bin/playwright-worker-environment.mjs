@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { closeSync, mkdirSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname } from 'node:path';
 
@@ -8,16 +8,40 @@ const STARTUP_TIMEOUT_MS = 60000;
 const STOP_TIMEOUT_MS = 5000;
 const LOG_TAIL_LINES = 40;
 
-const allocatePort = async () => {
-  const server = createServer();
-  await new Promise((done, fail) => {
-    server.once('error', fail);
-    server.listen(0, '127.0.0.1', done);
+// Below the ephemeral port ranges (Linux from 32768, macOS and Windows from 49152), so the OS never
+// gives these ports to outgoing connections or to other programs that ask for port 0.
+const PORT_RANGE_START = 20000;
+const PORT_RANGE_END = 32768;
+const PORTS_PER_WORKER = 16;
+const PORT_BLOCKS = Math.floor((PORT_RANGE_END - PORT_RANGE_START) / PORTS_PER_WORKER);
+
+const canListen = (port, host) =>
+  new Promise((done) => {
+    const server = createServer();
+    server.once('error', () => done(false));
+    server.listen(port, host, () => server.close(() => done(true)));
   });
-  const address = server.address();
-  await new Promise((done, fail) => server.close((error) => (error ? fail(error) : done())));
-  if (!address || typeof address === 'string') throw new Error('Could not allocate a test server port');
-  return address.port;
+
+// The servers listen on 127.0.0.1 or on all interfaces, so the port must be free on both.
+const isPortFree = async (port) => (await canListen(port, '127.0.0.1')) && (await canListen(port));
+
+/**
+ * Picks free ports from a block that no other worker in the run uses.
+ * The workers in a run share the runner as parent. Its pid times 64 puts runs with nearby pids far apart,
+ * which makes it unlikely that two concurrent runs pick the same block.
+ * @param {number} count
+ * @param {number} parallelIndex
+ */
+const allocatePorts = async (count, parallelIndex) => {
+  const start = PORT_RANGE_START + ((process.ppid * 64 + parallelIndex) % PORT_BLOCKS) * PORTS_PER_WORKER;
+  const ports = [];
+  for (let port = start; port < start + PORTS_PER_WORKER && ports.length < count; port++) {
+    if (await isPortFree(port)) ports.push(port);
+  }
+  if (ports.length < count) {
+    throw new Error(`Found ${ports.length} of ${count} free ports in ${start}-${start + PORTS_PER_WORKER - 1}`);
+  }
+  return ports;
 };
 
 const readLogTail = (logFile) => {
@@ -44,6 +68,7 @@ const isReady = async (url) => {
  */
 const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => {
   const log = openSync(logFile, 'a');
+  const logStart = statSync(logFile).size;
   // A process group lets stop() reach children such as Vite's esbuild service.
   const child = spawn(command, args, {
     cwd,
@@ -58,14 +83,21 @@ const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => 
     child.once('error', (error) => done((exitCode = error.message)));
   });
 
+  // The mock server keeps running when one of its ports is taken, so look for the error in its log.
+  const portTaken = () => readFileSync(logFile).subarray(logStart).includes('EADDRINUSE');
+
   const waitUntilReady = async () => {
     const deadline = Date.now() + STARTUP_TIMEOUT_MS;
     for (const url of readyURLs) {
       while (!(await isReady(url))) {
-        if (exitCode !== undefined || Date.now() > deadline) {
+        const taken = portTaken();
+        if (taken || exitCode !== undefined || Date.now() > deadline) {
           signalGroup(child, 'SIGKILL');
-          const reason =
-            exitCode !== undefined ? `exited with ${exitCode}` : `was not ready within ${STARTUP_TIMEOUT_MS} ms`;
+          const reason = taken
+            ? 'could not listen because a port is in use'
+            : exitCode !== undefined
+              ? `exited with ${exitCode}`
+              : `was not ready within ${STARTUP_TIMEOUT_MS} ms`;
           throw new Error(`${name} ${reason} (${url}). Log ${logFile}:\n${readLogTail(logFile)}`);
         }
         await new Promise((done) => setTimeout(done, 100));
@@ -103,13 +135,13 @@ const signalGroup = (child, signal) => {
 /**
  * Starts the mock server and the app backend, plus the Vite frontend in dev mode, for one Playwright worker.
  * Each worker gets its own ports, so mock route variants and backend caches never reach other workers.
- * @param {{repoRoot: string, mode: 'dev' | 'built', logFile: string,
+ * @param {{repoRoot: string, mode: 'dev' | 'built', logFile: string, parallelIndex: number,
  *   createServerConfig: (options: {repoRoot: string, ports: number[], mode: 'dev' | 'built', testMode: boolean})
  *     => ReturnType<typeof import('./app-server-config.mjs').createAppServerConfig>}} options
  */
-const startWorkerEnvironment = async ({ repoRoot, mode, logFile, createServerConfig }) => {
+const startWorkerEnvironment = async ({ repoRoot, mode, logFile, parallelIndex, createServerConfig }) => {
   mkdirSync(dirname(logFile), { recursive: true });
-  const ports = await Promise.all(Array.from({ length: 4 }, allocatePort));
+  const ports = await allocatePorts(4, parallelIndex);
   const plan = createServerConfig({ repoRoot, ports, mode, testMode: true });
   const [mocks, backend, frontend] = plan.commands.map(([command, args, env, cwd], index) => ({
     name: ['Mocks', 'Backend', 'Frontend'][index],

@@ -238,9 +238,12 @@ starts two Vite servers. If Vite exits with `EMFILE`, add
 The `appEnvironment` worker fixture in `playwright/fixtures/test.ts` starts
 the servers through `bin/playwright-worker-environment.mjs`. It takes the
 commands from `bin/<app>-server-config.mjs`, the same commands that
-`pnpm start:<app>:mocks` uses. Each worker gets free ports from the OS. A
-server that does not answer its health URL within 60 seconds fails the
-worker's tests, and the error shows the end of the server log.
+`pnpm start:<app>:mocks` uses. Each worker takes free ports from its own
+block between 20000 and 32767. That range is below the ports the OS gives
+to outgoing connections, so another worker or a browser connection cannot
+take a port before the server listens. A server that does not answer its
+health URL within 60 seconds, or that logs `EADDRINUSE`, fails the worker's
+tests, and the error shows the end of the server log.
 
 Each run writes to `packages/<app>/.runtime/playwright/<run>/`:
 
