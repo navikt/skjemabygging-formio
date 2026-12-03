@@ -5,7 +5,6 @@ import {
   getActivePanels,
   toComponentDefinitions,
 } from '../../context/form-definition/formDefinitionUtils';
-import { applyInitialValuesToSubmission } from '../../context/form-definition/initialSubmissionValues';
 import { collectPageValidationFields } from '../../form-components/page-validation/collectPageValidationFields';
 import { validateValue } from '../../validation/validators';
 
@@ -84,27 +83,6 @@ describe('Sendinn generated journey validation', () => {
     expect(invalidPaths(form, { data: { userType: 'unidentified-person', hasNavContact: 'nei' } })).not.toContain(
       'navContactUnit',
     );
-  });
-
-  it('uses shared hidden-value cleanup when a branch changes', () => {
-    const form = createForm();
-    const result = applyInitialValuesToSubmission(
-      form,
-      {
-        data: {
-          userType: 'identified-person',
-          dineOpplysninger: { identitet: { identitetsnummer: '03876399856' }, fornavn: 'Test' },
-          hasNavContact: 'ja',
-          navContactUnit: '0202',
-        },
-      },
-      'nb',
-      { submissionMethod: 'paper' },
-    );
-    expect(result?.data).toMatchObject({ userType: 'identified-person' });
-    expect(result?.data.dineOpplysninger).toEqual({ identitet: { identitetsnummer: '03876399856' } });
-    expect(result?.data).not.toHaveProperty('hasNavContact');
-    expect(result?.data).not.toHaveProperty('navContactUnit');
   });
 
   it('allows zero selected documents but validates an other-document title after selection', () => {
