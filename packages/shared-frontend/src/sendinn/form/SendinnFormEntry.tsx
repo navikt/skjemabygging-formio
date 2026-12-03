@@ -12,9 +12,9 @@ import { FormDefinitionProvider } from '../../context/form-definition/FormDefini
 import { SendinnRuntimeServices } from '../../context/runtime-services/RuntimeServices';
 import { RuntimeServicesProvider } from '../../context/runtime-services/RuntimeServicesContext';
 import { SubmissionStateProvider } from '../../context/state/SubmissionStateContext';
+import FormValidationProvider from '../../form-components/page-validation/FormValidationProvider';
 import { SendinnFormRouter } from '../journey/SendinnFormRouter';
 import { LoadSendinnForm } from '../SendinnServices';
-import SendinnValidationProvider from '../validation/SendinnValidationProvider';
 import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
 
 interface Props {
@@ -28,9 +28,9 @@ const LoadedForm = () => {
   const { form } = useSendinnForm();
   return (
     <FormDefinitionProvider form={form} submissionMethod="paper">
-      <SendinnValidationProvider>
+      <FormValidationProvider>
         <SendinnFormRouter />
-      </SendinnValidationProvider>
+      </FormValidationProvider>
     </FormDefinitionProvider>
   );
 };

@@ -49,7 +49,11 @@ test.describe('Generated paper journey', () => {
     await nextStep(page);
     await nextStep(page);
     await expect(errorSummary(page).getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
-    await expect(page.getByRole('group').getByText('Du må velge minst ett vedlegg', { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole('group', { name: 'Velg hvilken dokumentasjon du skal legge ved', exact: true })
+        .getByText('Du må velge minst ett vedlegg', { exact: true }),
+    ).toBeVisible();
     await errorSummary(page).getByRole('link').click();
     await expect(page.getByRole('checkbox')).toBeFocused();
     await page.keyboard.press('Space');
@@ -109,7 +113,7 @@ test.describe('Generated paper journey', () => {
     await errorSummary(page).getByRole('link').click();
     await expect(choice).toBeFocused();
     await expect(choice).toHaveAttribute('aria-describedby', /.+/);
-    await expect(page.locator('#input-sendinnAttachment2-other-value')).toContainText('Du må velge minst ett vedlegg');
+    await expect(page.locator('#input-sendinnAttachments')).toContainText('Du må velge minst ett vedlegg');
     await choice.check();
     await expect(page.getByText('Du må velge minst ett vedlegg', { exact: true })).toHaveCount(0);
     const title = page.getByRole('textbox');
@@ -345,7 +349,10 @@ test.describe('Generated paper journey', () => {
     await expect(summary.getByRole('link')).toHaveText('Choose at least one attachment');
     const first = page.getByRole('group', { name: /Evidence document/ });
     const later = page.getByRole('group', { name: /Other document/ }).getByRole('checkbox');
-    await expect(first.getByText('Choose at least one attachment', { exact: true })).toBeVisible();
+    await expect(
+      page.locator('#input-sendinnAttachments').getByText('Choose at least one attachment', { exact: true }),
+    ).toHaveCount(1);
+    await expect(later).toHaveAccessibleDescription(/Choose at least one attachment/);
     await summary.getByRole('link').focus();
     await page.keyboard.press('Enter');
     await expect(first.getByRole('checkbox')).toBeFocused();

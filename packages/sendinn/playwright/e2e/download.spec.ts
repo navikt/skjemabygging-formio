@@ -168,6 +168,13 @@ test.describe('Paper cover-page download', () => {
     await expect(page.getByRole('checkbox')).toHaveCount(2);
     await nextStep(page);
     await expect(page.getByTestId('error-summary').getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
+    const attachmentGroup = page.locator('#input-sendinnAttachments');
+    await expect(attachmentGroup.getByText('Du må velge minst ett vedlegg', { exact: true })).toHaveCount(1);
+    for (const checkbox of await page.getByRole('checkbox').all()) {
+      await expect(checkbox).toHaveAccessibleDescription(/Du må velge minst ett vedlegg/);
+    }
+    await page.getByTestId('error-summary').getByRole('link').click();
+    await expect(page.getByRole('checkbox').first()).toBeFocused();
     expect(requests).toBe(0);
     await page
       .getByRole('group', { name: /Other document/ })
@@ -287,7 +294,7 @@ test.describe('Paper cover-page download', () => {
     await expect(downloadButton(page)).toHaveCount(0);
     await errors.getByRole('link').click();
     await expect(page.getByRole('checkbox')).toBeFocused();
-    await expect(page.locator('#input-sendinnAttachment2-other-value')).toContainText('Du må velge minst ett vedlegg');
+    await expect(page.locator('#input-sendinnAttachments')).toContainText('Du må velge minst ett vedlegg');
     await page.goto('/sendinn/sendinnjourney/send-i-posten?filter=unknown');
     await expect(
       page.getByText('Ingen dokumenter passer med denne lenken. Gå tilbake og kontroller lenken du brukte.'),

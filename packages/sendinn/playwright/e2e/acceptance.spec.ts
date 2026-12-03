@@ -66,7 +66,10 @@ test.describe('Paper acceptance through the real backend', () => {
     await page.keyboard.press('Space');
     await page.getByRole('textbox').fill('03876399856');
     await nextStep(page);
-    await expect(page.getByRole('group')).toHaveText([/Evidence document \(en\)/, /Other document \(en\)/]);
+    await expect(page.locator('#input-sendinnAttachments').getByRole('group')).toHaveText([
+      /Evidence document \(en\)/,
+      /Other document \(en\)/,
+    ]);
     const choices = page.getByRole('checkbox');
     await expect(choices.nth(0)).not.toBeChecked();
     await expect(choices.nth(1)).not.toBeChecked();

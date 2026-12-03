@@ -1,10 +1,4 @@
-import {
-  convertToSendinnPaperForm,
-  Form,
-  SENDINN_ATTACHMENTS_KEY,
-  Submission,
-  TEXTS,
-} from '@navikt/skjemadigitalisering-shared-domain';
+import { convertToSendinnPaperForm, Form, Submission, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { toNavUnitValidation } from '../../components/nav-unit-select/navUnitValidation';
 import {
   enrichFormWithBaseSubmissionPath,
@@ -14,7 +8,6 @@ import {
 import { applyInitialValuesToSubmission } from '../../context/form-definition/initialSubmissionValues';
 import { collectPageValidationFields } from '../../form-components/page-validation/collectPageValidationFields';
 import { validateValue } from '../../validation/validators';
-import { collectSendinnAttachmentValidationFields } from '../validation/sendinnAttachmentValidation';
 
 const source: Form = {
   title: 'Journey validation',
@@ -53,15 +46,13 @@ const createForm = (properties: Partial<Form['properties']> = {}) =>
   );
 const fields = (form: Form, submission: Submission) =>
   getActivePanels(form, submission, { submissionMethod: 'paper' }).flatMap((panel) =>
-    panel.key === SENDINN_ATTACHMENTS_KEY
-      ? collectSendinnAttachmentValidationFields({ form, submission, currentLanguage: 'nb' })
-      : collectPageValidationFields({
-          components: toComponentDefinitions(panel.components),
-          form,
-          submission,
-          submissionMethod: 'paper',
-          currentLanguage: 'nb',
-        }),
+    collectPageValidationFields({
+      components: toComponentDefinitions(panel.components),
+      form,
+      submission,
+      submissionMethod: 'paper',
+      currentLanguage: 'nb',
+    }),
   );
 const invalidPaths = (form: Form, submission: Submission) =>
   fields(form, submission)
@@ -127,8 +118,8 @@ describe('Sendinn generated journey validation', () => {
 
   it('requires a selection on an unvisited page and retains other-document title validation without duplicate paths', () => {
     const form = createForm({ hideUserTypes: true });
-    expect(invalidPaths(form, { data: {} })).toEqual(['sendinnAttachment1.other.value']);
-    const empty = fields(form, { data: {} })[0];
+    expect(invalidPaths(form, { data: {} })).toEqual(['sendinnAttachments']);
+    const empty = fields(form, { data: {} }).find(({ statePath }) => statePath === 'sendinnAttachments')!;
     expect(validateValue(empty.value, empty.field, empty.rules)).toMatchObject({
       textKey: TEXTS.statiske.sendinn.selectAttachment,
     });
@@ -155,7 +146,7 @@ describe('Sendinn generated journey validation', () => {
     expect(invalidPaths(form, selected)).toEqual(['sendinnAttachment1.other.other.title']);
   });
 
-  it('anchors to the first available choice after filtering and ignores stale selections from the former definition', () => {
+  it('validates the attachment group after filtering and ignores stale selections from the former definition', () => {
     const form = enrichFormWithBaseSubmissionPath(
       convertToSendinnPaperForm(
         {
@@ -173,14 +164,10 @@ describe('Sendinn generated journey validation', () => {
     const submission: Submission = {
       data: { sendinnAttachment1: { first: { attachmentId: 'first', navId: 'first', value: 'leggerVedNaa' } } },
     };
-    expect(invalidPaths(form, submission)).toEqual(['sendinnAttachment2.second.value']);
+    expect(invalidPaths(form, submission)).toEqual(['sendinnAttachments']);
     submission.data.sendinnAttachment3 = {
       third: { attachmentId: 'third', navId: 'third', value: 'leggerVedNaa' },
     };
     expect(invalidPaths(form, submission)).toEqual([]);
-    const emptyForm = { ...form, components: [] };
-    expect(collectSendinnAttachmentValidationFields({ form: emptyForm, submission, currentLanguage: 'nb' })).toEqual(
-      [],
-    );
   });
 });
