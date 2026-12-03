@@ -9,7 +9,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Display', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/datepicker/visning?sub=paper');
+      await visitForm(page, '/fyllut/componentsdatepicker/visning?sub=paper');
     });
 
     test('should be visible and interactable', async ({ readyPage: page }) => {
@@ -61,7 +61,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Validation', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/datepicker/validering?sub=paper');
+      await visitForm(page, '/fyllut/componentsdatepicker/validering?sub=paper');
     });
 
     test('should validate required', async ({ readyPage: page }) => {
@@ -106,7 +106,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Translation', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/datepicker/visning?sub=paper&lang=en');
+      await visitForm(page, '/fyllut/componentsdatepicker/visning?sub=paper&lang=en');
     });
 
     test('should translate label', async ({ readyPage: page }) => {

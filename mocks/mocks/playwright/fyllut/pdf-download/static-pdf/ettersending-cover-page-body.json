@@ -1,0 +1,15 @@
+{
+  "bruker": {
+    "brukerId": "22015614475",
+    "brukerType": "PERSON"
+  },
+  "foerstesidetype": "ETTERSENDELSE",
+  "navSkjemaId": "pdfdownloadstaticpdfettersending",
+  "spraakkode": "NB",
+  "overskriftstittel": "Ettersending til pdfdownloadstaticpdfettersending Static PDF",
+  "arkivtittel": "Ettersending til pdfdownloadstaticpdfettersending Static PDF",
+  "tema": "HJE",
+  "vedleggsliste": ["Vedlegg 1"],
+  "dokumentlisteFoersteside": ["Vedlegg 1"],
+  "netsPostboks": "1400"
+}

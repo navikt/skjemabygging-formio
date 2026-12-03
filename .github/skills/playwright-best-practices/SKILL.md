@@ -86,19 +86,73 @@ collection in `mocks/mocks/collections.json`. The collection sets the default
 response for each route. Routes and their variants are in
 `mocks/mocks/routes/`.
 
-- To get a different response, call the `useRouteVariant` fixture with a
-  variant ID, `<route-id>:<variant-id>`, before the action that triggers the
-  call. Example: `await useRouteVariant('get-register-data-activities:success-empty')`.
+- Each spec keeps the mock data it owns in its own folder. See
+  [Mock data folders](#mock-data-folders).
+- A spec selects a variant only for a call that carries no value its folder
+  can own, such as kodeverk, tokens, prefill data or register data
+  activities. Never select a variant for a form, a saved draft or an expected
+  request body.
+- To select a variant, call the `useRouteVariant` fixture with a variant ID,
+  `<route-id>:<variant-id>`, before the action that triggers the call.
+  Example: `await useRouteVariant('get-register-data-activities:success-empty')`.
 - An automatic fixture resets all variants before each test. A test does not
   clean up its own variants.
 - Add a variant in `mocks/mocks/routes/` when no existing variant gives the
-  response the test needs. Use `mock-forms-and-test-cases` for new mock forms
-  and request body fixtures.
+  response the test needs.
 - Use `page.route` only to change a response between the browser and the
   app's own backend that no variant can produce, such as an error status.
-- A route can also pick its response from the request data, such as the form
-  path, an ID or a token. Use this when the request data tells the tests
-  apart. The test then needs no variant.
+
+## Mock data folders
+
+Each spec has one folder in `mocks/mocks/playwright/<app>/` with the mock data
+it owns. The folder path mirrors the spec path. The data for
+`packages/fyllut/playwright/e2e/components/bank-account.spec.ts` is in
+`mocks/mocks/playwright/fyllut/components/bank-account/`.
+
+The folder's `index.ts` exports the data. Each entry has a key that only this
+folder owns, and the mock server picks the entry from that key in the
+request:
+
+| Data                         | Key in the request                                     |
+| ---------------------------- | ------------------------------------------------------ |
+| Forms and their translations | Form path                                              |
+| Saved drafts                 | `innsendingsId`                                        |
+| Expected cover page bodies   | `navSkjemaId`, the form number of a form in the folder |
+
+Rules for the data:
+
+- A form path starts with the folder path below the app, without separators,
+  such as `componentsbankaccount`. Form paths allow only `a-z` and `0-9`. Use
+  the form path as the form number.
+- A form path must not start with `static`. In dev mode, Vite serves
+  `/fyllut/static*` as files, so the form does not load. Choose a flow folder
+  name that does not start with `static`.
+- Give each saved draft a new `innsendingsId`. The draft's `skjemanr` is the
+  form number of a form in the folder.
+- A folder never uses data from another folder or from `mocks/mocks/data`.
+  When two specs need the same form, each folder has its own copy with its own
+  key. When a test moves from Cypress, copy its data to the folder with new
+  keys. The Cypress tests keep the shared data.
+- An expected body applies to every request with its key. When only one test
+  in a spec sends that body, give the test its own form. See
+  `pdf-download/static-pdf/`.
+- When a spec moves or is deleted, move or delete its folder and rename the
+  keys.
+- Follow `mock-forms-and-test-cases` for how to build a mock form.
+
+The routes in `mocks/mocks/routes/playwright-spec-data.ts` come first in the
+collection. They answer for keys that a folder owns and pass other requests on
+to the shared routes. A test therefore needs no variant for its folder data,
+and a variant on a shared route does not change it. A request body that does
+not match the expected body gets status 400 with the fields that differ.
+
+The mock server does not start when two folders claim the same key, or when a
+folder claims a key from `mocks/mocks/data`. The error names both owners. To
+key another response on request data, add the key in
+`mocks/mocks/playwright/registry.ts` and a route in `playwright-spec-data.ts`.
+
+Sendinn specs have no folders yet. The calls they make carry no value that a
+folder can own.
 
 ## Parallel tests
 

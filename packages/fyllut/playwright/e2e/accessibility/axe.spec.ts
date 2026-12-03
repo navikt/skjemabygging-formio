@@ -27,7 +27,7 @@ const steps = [
 test.describe('Axe: Accessibility testing', () => {
   test.describe('Test on the intro page', () => {
     test('Static intro page', async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/cypressaxe');
+      await visitForm(page, '/fyllut/accessibilityaxe');
       await expect(page.getByText('Axe testing i Cypress')).toBeVisible();
       await expectNoAxeViolations(page);
     });
@@ -35,7 +35,7 @@ test.describe('Axe: Accessibility testing', () => {
 
   test.describe('Simple test for all tabs in one run', () => {
     test('Person', async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/cypressaxe/veiledning?sub=paper');
+      await visitForm(page, '/fyllut/accessibilityaxe/veiledning?sub=paper');
       await expect(page.getByRole('heading', { name: 'Person', exact: true })).toBeVisible();
       await expectNoAxeViolations(page);
     });
@@ -43,7 +43,7 @@ test.describe('Axe: Accessibility testing', () => {
     for (const { title, key } of steps) {
       // Shows all steps because Cypress scanned each step after opening it from the step list.
       test(title, async ({ readyPage: page }) => {
-        await visitForm(page, `/fyllut/cypressaxe/${key}?sub=paper`);
+        await visitForm(page, `/fyllut/accessibilityaxe/${key}?sub=paper`);
         await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
         await showAllSteps(page);
         await expectNoAxeViolations(page);

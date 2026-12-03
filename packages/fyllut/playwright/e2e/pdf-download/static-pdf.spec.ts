@@ -2,13 +2,16 @@ import type { Page } from '@playwright/test';
 import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
 import { visitForm } from '../../helpers/form';
 
-const visitStaticPdfPage = async (page: Page, search = '') => {
+const formPath = 'pdfdownloadstaticpdf';
+const ettersendingFormPath = 'pdfdownloadstaticpdfettersending';
+
+const visitStaticPdfPage = async (page: Page, search = '', path = formPath) => {
   const staticPdf = page.waitForResponse(
     (response) =>
-      /\/fyllut\/api\/forms\/pdfstatic\/static-pdfs(?:\?|$)/.test(response.url()) &&
+      new URL(response.url()).pathname === `/fyllut/api/forms/${path}/static-pdfs` &&
       response.request().method() === 'GET',
   );
-  await visitForm(page, `/fyllut/pdfstatic/pdf${search}`);
+  await visitForm(page, `/fyllut/${path}/pdf${search}`);
   const response = await staticPdf;
   expect(response.status(), 'STATIC_PDF_LIST_REQUIRED').toBe(200);
   expect(await response.finished(), 'STATIC_PDF_LIST_COMPLETE').toBeNull();
@@ -18,7 +21,7 @@ const downloadStaticPdf = async (page: Page) => {
   const download = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' &&
-      /\/fyllut\/api\/forms\/pdfstatic\/static-pdfs\/[^/?]+(?:\?|$)/.test(response.url()),
+      /\/fyllut\/api\/forms\/[^/]+\/static-pdfs\/[^/?]+(?:\?|$)/.test(response.url()),
   );
   await page.getByRole('button', { name: /Last ned skjema/ }).click();
   const response = await download;
@@ -33,7 +36,7 @@ test.describe('Static PDF backend routing', () => {
   test.beforeEach(skipUnlessBuilt);
 
   test('returns 404 for normal fill-in routes when the form only supports static pdf', async ({ request }) => {
-    const response = await request.get('/fyllut/pdfstatic');
+    const response = await request.get(`/fyllut/${formPath}`);
     expect(response.status()).toBe(404);
   });
 });
@@ -137,9 +140,8 @@ test.describe('Static PDF', () => {
     expect(request).toMatchObject({ user: { nationalIdentityNumber: '22015614475' } });
   });
 
-  test('supports ettersending after selecting an attachment', async ({ readyPage: page, useRouteVariant }) => {
-    await useRouteVariant('foersteside:success-tc08c-static-pdf-ettersending');
-    await visitStaticPdfPage(page, '?type=ettersending');
+  test('supports ettersending after selecting an attachment', async ({ readyPage: page }) => {
+    await visitStaticPdfPage(page, '?type=ettersending', ettersendingFormPath);
     await expect(page.getByRole('heading', { name: 'Ettersend dokumentasjon', level: 2 })).toBeVisible();
     await page.getByRole('textbox', { name: /Fødselsnummer eller d-nummer/ }).fill('22015614475');
     await page.getByRole('link', { name: /Fortsett/ }).click();

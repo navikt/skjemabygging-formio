@@ -4,7 +4,7 @@ import { downloadApplication, expectSummaryGroup, nextStep, visitForm } from '..
 test.describe('BankAccount', () => {
   test.describe('Display', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/bankaccount/visning?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount/visning?sub=paper');
     });
 
     test('should be visible and interactable', async ({ readyPage: page }) => {
@@ -29,7 +29,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Validation', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/bankaccount/validering?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount/validering?sub=paper');
     });
 
     test('should validate with required', async ({ readyPage: page }) => {
@@ -65,7 +65,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Form', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/bankaccount?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount?sub=paper');
     });
 
     test('should test filling out a full form', async ({ readyPage: page }) => {
@@ -99,7 +99,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Translation', () => {
     test.beforeEach(async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/bankaccount/visning?sub=paper&lang=en');
+      await visitForm(page, '/fyllut/componentsbankaccount/visning?sub=paper&lang=en');
     });
 
     test('should have english label and description', async ({ readyPage: page }) => {

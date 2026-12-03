@@ -72,3 +72,5 @@ export default [
     ],
   },
 ];
+
+export { onSuccess as coverPageSuccess };

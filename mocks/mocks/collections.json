@@ -2,6 +2,11 @@
   {
     "id": "fyllut-base",
     "routes": [
+      "spec-data-get-form:default",
+      "spec-data-get-form-translations:default",
+      "spec-data-get-formio-translations:default",
+      "spec-data-get-soknad:default",
+      "spec-data-foersteside:default",
       "get-form-deprecated:success",
       "get-translations-deprecated:success",
       "get-global-translations:success",

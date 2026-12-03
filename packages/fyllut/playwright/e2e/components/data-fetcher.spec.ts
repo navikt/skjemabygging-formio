@@ -11,7 +11,7 @@ test.describe('Data fetcher', () => {
             response.request().method() === 'GET' &&
             /\/fyllut\/api\/register-data\/activities(?:\?|$)/.test(response.url()),
         );
-        await visitForm(page, '/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');
+        await visitForm(page, '/fyllut/componentsdatafetcher/arbeidsrettetaktivitet?sub=digital');
         const response = await activities;
         expect(response.status()).toBe(200);
         expect(await response.json()).toEqual([]);

@@ -16,6 +16,11 @@ accidentally coupling unrelated Cypress suites together.
 Use this skill when a Cypress test needs a dedicated mocked form or a mock route
 must verify an expected request body.
 
+Playwright specs keep their forms, drafts and expected bodies in
+`mocks/mocks/playwright/<app>/`, not in `mocks/mocks/data/`. See "Mock data
+folders" in the `playwright-best-practices` skill. The form-building advice
+below applies to them too.
+
 ## Workflow
 
 ### Prefer dedicated mock forms for scenario-specific tests
