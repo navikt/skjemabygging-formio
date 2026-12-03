@@ -5,11 +5,16 @@ import { logger } from '../../shared/logger/logger';
 const formsUrl = 'v1/forms';
 const formPublicationsUrl = 'v1/form-publications';
 
-const withQuery = (url: string, query: Record<string, string | undefined>) => {
-  const params = new URLSearchParams(
-    Object.entries(query).filter((entry): entry is [string, string] => entry[1] !== undefined),
-  ).toString();
-  return params ? `${url}?${params}` : url;
+const withSearchParams = (url: string, select?: string, revision?: number) => {
+  const searchParams = new URLSearchParams();
+  if (select) searchParams.set('select', select);
+  if (revision) searchParams.set('revision', revision.toString());
+
+  if (searchParams.size > 0) {
+    return `${url}?${searchParams}`;
+  }
+
+  return url;
 };
 
 interface GetFormsProps {
@@ -18,7 +23,7 @@ interface GetFormsProps {
 }
 const getForms = async <T = Form>(props: GetFormsProps): Promise<T[]> => {
   const { baseUrl, select } = props;
-  const targetUrl = withQuery(`${baseUrl}/${formsUrl}`, { select });
+  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}`, select);
   logger.info('Getting forms', { select, targetUrl });
 
   return await http.get<T[]>(targetUrl);
@@ -27,16 +32,13 @@ const getForms = async <T = Form>(props: GetFormsProps): Promise<T[]> => {
 interface GetFormProps {
   baseUrl: string;
   formPath: string;
-  select?: string;
   revision?: number;
+  select?: string;
   timeoutMs?: number;
 }
 const getForm = async <T = Form>(props: GetFormProps): Promise<T> => {
-  const { baseUrl, formPath, select, revision, timeoutMs } = props;
-  const targetUrl = withQuery(`${baseUrl}/${formsUrl}/${encodeURIComponent(formPath)}`, {
-    select,
-    revision: revision?.toString(),
-  });
+  const { baseUrl, formPath, revision, select, timeoutMs } = props;
+  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}/${encodeURIComponent(formPath)}`, select, revision);
   logger.info('Getting form', { formPath, select, revision, targetUrl });
 
   return await http.get<T>(targetUrl, { timeoutMs });

@@ -43,9 +43,12 @@ const DatePicker = ({
   const { datepickerProps, inputProps, setSelected, reset } = useDatepicker({
     locale: getAkselLocale(currentLanguage),
     inputFormat: dateUtils.inputFormat,
+    required,
     defaultSelected: toSelectedDate(stateValue),
+    defaultMonth: dateUtils.getDefaultDateFromRange(fromDate, toDate),
     fromDate: fromDate ? dateUtils.toJSDate(fromDate) : undefined,
     toDate: toDate ? dateUtils.toJSDate(toDate) : undefined,
+    allowTwoDigitYear: false,
     onDateChange: (date) => {
       setStateValue(
         date
@@ -73,7 +76,12 @@ const DatePicker = ({
 
   return (
     <FormElementBox fieldSize={fieldSize} marginBottom={marginBottom}>
-      <AkselDatePicker {...datepickerProps} wrapperClassName={styles.pickerRoot}>
+      <AkselDatePicker
+        {...datepickerProps}
+        dropdownCaption={!!(fromDate && toDate)}
+        fixedWeeks
+        wrapperClassName={styles.pickerRoot}
+      >
         <AkselDatePicker.Input
           {...inputProps}
           className={styles.picker}

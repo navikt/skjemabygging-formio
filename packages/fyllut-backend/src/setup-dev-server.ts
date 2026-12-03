@@ -20,16 +20,28 @@ export const setupDevServer = (expressApp: Express, fyllutRouter: Router, config
     next();
   });
 
+  const urlWithSearchParams = (url: string, sub?: QueryParamSub, revision?: string) => {
+    const searchParams = new URLSearchParams();
+    if (sub) searchParams.set('sub', sub);
+    if (revision) searchParams.set('revision', revision);
+
+    if (searchParams.size > 0) {
+      return `${url}?${searchParams}`;
+    }
+
+    return url;
+  };
+
   // Sets a cookie which will bypass the IP restriction
   fyllutRouter.get('/test/login', (req: Request, res: Response) => {
     logger.debug('Dev access requested');
     const formPath = req.query.formPath as string;
     const sub = req.query.sub as QueryParamSub;
+    const revision = req.query.revision as string;
     if (formPath) {
       if (isFormPath(formPath)) {
         res.cookie(DEV_ACCESS_COOKIE, true, { maxAge: 1000 * 3600 * 24 });
-        const queryString = sub ? `?sub=${sub}` : '';
-        res.redirect(302, `${config.fyllutPath}/${formPath}${queryString}`);
+        res.redirect(302, urlWithSearchParams(`${config.fyllutPath}/${formPath}`, sub, revision));
       } else {
         logger.warn(`Invalid formPath when requesting dev access: ${formPath}`);
         res.sendStatus(400);
