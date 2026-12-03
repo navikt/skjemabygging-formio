@@ -15,7 +15,7 @@ const SendinnFormPage = () => {
   const { translate } = useLanguage();
   const { panels, currentPanel, currentIndex, components, isFirst, isLast, goToNext } =
     useFormPageController(panelSlug);
-  const { schedulePageValidation } = useValidationActions();
+  const { schedulePageValidation, validatePages } = useValidationActions();
   const goToStep = useSendinnStepNavigation();
 
   useEffect(() => {
@@ -30,7 +30,13 @@ const SendinnFormPage = () => {
 
   const next = () => {
     if (!goToNext()) return;
-    goToStep(isLast ? SUMMARY_KEY : panels[currentIndex + 1].key);
+    if (isLast) {
+      // As in Fyllut, the summary marks every page that still has errors, also pages the user skipped.
+      validatePages(panels.map((panel) => panel.key));
+      goToStep(SUMMARY_KEY);
+      return;
+    }
+    goToStep(panels[currentIndex + 1].key);
   };
 
   return (
