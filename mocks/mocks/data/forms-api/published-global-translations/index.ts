@@ -1,5 +1,5 @@
-// Published global translations keyed by bokmål text, as served by forms-api
-// GET /v1/published-global-translations/{languageCode}.
+// Published global translations per language, keyed by bokmål text. The route wraps them as forms-api
+// GET /v1/published-global-translations?languageCodes= does.
 const en: Record<string, string> = {
   'Send dokumenter til Nav': 'Send documents to Nav',
   'Send inn dokumentasjon til skjema': 'Submit documentation for a form',
