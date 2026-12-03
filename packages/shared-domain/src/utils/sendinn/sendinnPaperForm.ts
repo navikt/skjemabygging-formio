@@ -38,6 +38,7 @@ const createSendinnAttachmentGroup = (attachments: Component[]): Component => ({
   key: SENDINN_ATTACHMENT_GROUP_KEY,
   label: TEXTS.statiske.attachment.selectAttachments,
   legend: TEXTS.statiske.attachment.selectAttachments,
+  backgroundColor: false,
   input: false,
   validate: { minAnswered: 1, minAnsweredMessage: TEXTS.statiske.sendinn.selectAttachment },
   components: attachments,
