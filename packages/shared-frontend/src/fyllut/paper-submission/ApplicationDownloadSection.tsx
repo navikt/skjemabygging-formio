@@ -70,6 +70,7 @@ const ApplicationDownloadSection = ({ documentType }: Props) => {
       documentType,
       language: currentLanguage,
       formPath: form.path,
+      revision: form.revision,
       submission,
       submissionMethod,
       navUnitNumber: selectedNavUnit || undefined,

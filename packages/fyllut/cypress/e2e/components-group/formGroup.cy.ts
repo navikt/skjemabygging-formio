@@ -52,6 +52,12 @@ describe('FormGroup', () => {
         .should('not.have.css', 'background-color', 'rgba(0, 0, 0, 0)');
     });
 
+    it('should show a background color when backgroundColor is missing', () => {
+      cy.findByRole('group', { name: 'Skjemagruppe uten bakgrunnsfarge-egenskap' })
+        .find('[data-cy="fieldset-content"]')
+        .should('not.have.css', 'background-color', 'rgba(0, 0, 0, 0)');
+    });
+
     it('should have a transparent background when backgroundColor is false', () => {
       cy.findByRole('group', { name: 'Skjemagruppe uten bakgrunnsfarge' })
         .find('[data-cy="fieldset-content"]')

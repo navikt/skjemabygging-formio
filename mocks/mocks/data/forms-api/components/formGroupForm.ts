@@ -2,6 +2,9 @@ import { formGroup, panel, textField } from '../../../form-builder/components';
 import form from '../../../form-builder/form/form';
 import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
 
+// Older published forms have form groups without the backgroundColor property.
+const withoutBackgroundColor = ({ backgroundColor, ...component }: ReturnType<typeof formGroup>) => component;
+
 const formGroupTestForm = () => {
   const formNumber = 'formgroup';
 
@@ -30,6 +33,13 @@ const formGroupTestForm = () => {
             backgroundColor: false,
             components: [textField({ label: 'Tekstfelt i gruppe uten bakgrunnsfarge' })],
           }),
+          withoutBackgroundColor(
+            formGroup({
+              label: 'Skjemagruppe uten bakgrunnsfarge-egenskap',
+              key: 'skjemagruppe4',
+              components: [textField({ label: 'Tekstfelt i gruppe uten bakgrunnsfarge-egenskap' })],
+            }),
+          ),
         ],
       }),
     ],

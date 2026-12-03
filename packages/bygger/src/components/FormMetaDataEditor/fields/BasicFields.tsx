@@ -28,6 +28,7 @@ const BasicFields = ({ onChange, diff, form, errors, usageContext }: BasicFields
   return (
     <>
       {testSkjemaFields()}
+
       <TextField
         className="mb"
         label="Skjemanummer"
