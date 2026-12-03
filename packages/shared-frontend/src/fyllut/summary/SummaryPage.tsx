@@ -1,9 +1,8 @@
-import { BodyShort, Heading } from '@navikt/ds-react';
-import { PanelValidation, submissionTypesUtils, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { BodyShort } from '@navikt/ds-react';
+import { submissionTypesUtils, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { useMemo, useState } from 'react';
 import Alert from '../../components/alert/Alert';
 import FormErrorSummary from '../../components/error-summary/FormErrorSummary';
-import ValidationExclamationIcon from '../../components/icons/ValidationExclamationIcon';
 import { useApplication } from '../../context/application/ApplicationContext';
 import { useAttachmentPendingOperations, useAttachmentUpload } from '../../context/attachment/AttachmentUploadContext';
 import {
@@ -13,9 +12,10 @@ import {
 } from '../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useSubmissionState } from '../../context/state/SubmissionStateContext';
-import { useValidationActions, useValidationErrorsForPages } from '../../context/validation/ValidationContext';
+import { useValidationActions } from '../../context/validation/ValidationContext';
 import RenderSummaryForm from '../../form-components/RenderSummaryForm';
-import { inputId } from '../../utils/inputId';
+import { SummaryValidationAlert } from '../../form-flow/summary/SummaryValidationAlert';
+import { useSummaryValidation } from '../../form-flow/summary/useSummaryValidation';
 import { useFormActions } from '../context/form-actions/FormActionsContext';
 import { APPLICATION_DOWNLOAD_KEY, INTRO_KEY, PAPER_SUBMISSION_KEY } from '../form-flow/constants';
 import { useFormNavigation } from '../form-flow/useFormNavigation';
@@ -46,15 +46,7 @@ const SummaryPage = () => {
     () => [...(form.introPage?.enabled ? [INTRO_KEY] : []), ...panels.map((panel) => panel.key)],
     [form.introPage?.enabled, panels],
   );
-  const validationErrors = useValidationErrorsForPages(validationPageKeys);
-  const panelValidationList = useMemo<PanelValidation[]>(
-    () =>
-      validationPageKeys.map((pageKey) => ({
-        key: pageKey,
-        hasValidationErrors: validationErrors.some((validationError) => validationError.pageKey === pageKey),
-      })),
-    [validationErrors, validationPageKeys],
-  );
+  const { hasValidationErrors, panelValidationList, firstErrorTarget } = useSummaryValidation(validationPageKeys);
   const primaryActionLabel =
     submissionMethod === 'paper' || isNoSubmissionFlow
       ? TEXTS.grensesnitt.navigation.instructions
@@ -86,12 +78,10 @@ const SummaryPage = () => {
     }
   };
 
-  const hasValidationErrors = validationErrors.length > 0;
   const isReadyToSubmit = !hasValidationErrors && !hasPendingAttachments;
   const navigateToFirstError = () => {
-    const firstError = validationErrors[0];
-    if (firstError) {
-      goToError(firstError.pageKey, inputId(firstError.submissionPath));
+    if (firstErrorTarget) {
+      goToError(firstErrorTarget.pageKey, firstErrorTarget.id);
     }
   };
 
@@ -102,24 +92,7 @@ const SummaryPage = () => {
   return (
     <>
       <BodyShort className={styles.description}>{translate(TEXTS.statiske.summaryPage.description)}</BodyShort>
-      {hasValidationErrors && (
-        <>
-          <Alert variant="warning">
-            <Heading spacing size="small" level="3">
-              {translate(TEXTS.statiske.summaryPage.validationTitle)}
-            </Heading>
-            {translate(TEXTS.statiske.summaryPage.validationMessage)}
-            <ValidationExclamationIcon title={translate(TEXTS.statiske.summaryPage.validationIcon)} />.
-          </Alert>
-          <div className={styles.continueEditing}>
-            <FormPrevButton
-              variant="primary"
-              label={translate(TEXTS.grensesnitt.summaryPage.editAnswers)}
-              onClick={navigateToFirstError}
-            />
-          </div>
-        </>
-      )}
+      {hasValidationErrors && <SummaryValidationAlert onEditAnswers={navigateToFirstError} />}
       <div className={styles.cards}>
         <RenderSummaryForm
           activeComponents={panels}

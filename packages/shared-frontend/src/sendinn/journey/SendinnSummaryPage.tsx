@@ -9,6 +9,8 @@ import { useValidationActions } from '../../context/validation/ValidationContext
 import RenderSummaryForm from '../../form-components/RenderSummaryForm';
 import { PAPER_SUBMISSION_KEY } from '../../form-flow/constants';
 import { FormButtonRow, FormNextButton, FormPrevButton } from '../../form-flow/layout/FormButtonRow';
+import { SummaryValidationAlert } from '../../form-flow/summary/SummaryValidationAlert';
+import { useSummaryValidation } from '../../form-flow/summary/useSummaryValidation';
 import styles from './SendinnSummaryPage.module.css';
 import { useSendinnStepNavigation } from './useSendinnStepNavigation';
 
@@ -21,9 +23,15 @@ const SendinnSummaryPage = () => {
   const { validatePages } = useValidationActions();
   const goToStep = useSendinnStepNavigation();
   const pageKeys = useMemo(() => panels.map((panel) => panel.key), [panels]);
+  const { hasValidationErrors, panelValidationList, firstErrorTarget } = useSummaryValidation(pageKeys);
 
   return (
     <>
+      {hasValidationErrors && (
+        <SummaryValidationAlert
+          onEditAnswers={() => firstErrorTarget && goToStep(firstErrorTarget.pageKey, { focusId: firstErrorTarget.id })}
+        />
+      )}
       <div className={styles.summary}>
         <RenderSummaryForm
           form={form}
@@ -31,6 +39,7 @@ const SendinnSummaryPage = () => {
           submission={submission}
           currentLanguage={currentLanguage}
           translate={translate}
+          panelValidationList={panelValidationList}
           rendererConfig={{ submissionMethod: 'paper', logger, environment }}
         />
       </div>
