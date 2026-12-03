@@ -9,9 +9,8 @@ description: >-
 # Playwright best practices
 
 Use this skill to write, migrate, review or run a Playwright spec in this
-repository. Each app with Playwright tests has a guide in
-`packages/<app>/playwright/README.md`. The guide covers setup, servers, reports
-and the rules that apply only to that app. Read it as well.
+repository. An app can have a guide in `packages/<app>/playwright/README.md`
+with the rules and helpers that apply only to that app. Read it as well.
 
 Load `fyllut-playwright-best-practices` for general Playwright practice. When
 that skill and this one differ, this skill applies.
@@ -24,9 +23,7 @@ that skill and this one differ, this skill applies.
   or a one-time check such as `expect(await locator.isVisible()).toBe(true)`.
 - To check a request, start `page.waitForRequest` or `page.waitForResponse`
   before the action that sends it, then await it.
-- Each test is independent of other tests. It passes alone, in any order and
-  beside any other test, also within the same file. It never relies on state
-  that another test left behind.
+- Each test is independent of other tests. See [Parallel tests](#parallel-tests).
 - Fixtures set up the state a test needs. Import `test` and `expect` from the
   app's `playwright/fixtures/test.ts`, not from `@playwright/test`.
 
@@ -99,8 +96,47 @@ response for each route. Routes and their variants are in
   and request body fixtures.
 - Use `page.route` only to change a response between the browser and the
   app's own backend that no variant can produce, such as an error status.
-- The app guide says whether tests run in parallel and how that affects
-  variants.
+- A route can also pick its response from the request data, such as the form
+  path, an ID or a token. Use this when the request data tells the tests
+  apart. The test then needs no variant.
+
+## Parallel tests
+
+Tests run in parallel, also tests in the same file. Each Playwright worker
+starts its own mock server and app backend, and runs one test at a time. The
+rules:
+
+1. Every test can run alone, in any order and at the same time as any other
+   test in the same app.
+2. A test never relies on another test having run first or on state that
+   another test left behind. This also applies to tests in the same file.
+3. When a test selects a mock response, only that test gets it. Tests that
+   run at the same time get the default response or the response they
+   selected themselves.
+4. When a test ends, passed or failed, the mock responses it selected no
+   longer apply.
+5. A test runs alone only when it has the `-exclusive-` lock and a comment
+   that states the reason. Other tests wait while it runs.
+
+```ts
+// Runs alone: <reason>
+test('<title>', { lock: '-exclusive-' }, async ({ readyPage: page }) => {
+```
+
+Rules 3 and 4 hold because an automatic test fixture resets the variants
+before each test, and Playwright starts a new worker with new servers after a
+failed test.
+
+Some backend calls keep their response in memory, such as Sendinn's global
+translations. When a test selects a variant for such a route, the fixture
+restarts the worker's backend after the test. The route IDs are listed in
+`routesCachedByBackend` in `bin/<app>-server-config.mjs`. Add the route ID
+there when you add a backend cache for a mocked call.
+
+CI runs several workers and retries a failed test up to two times. A test
+that passes on retry is flaky. The job passes, and the job summary lists the
+test. Fix a flaky test. Do not rely on the retry. Local runs use one worker
+and do not retry.
 
 ## Folders
 
@@ -166,11 +202,15 @@ dropped:
 
 ## Running
 
-Run these commands from the repository root. Playwright starts and stops the
-app and the mock server.
+Run these commands from the repository root. Do not start servers first.
+Install Chromium once per Playwright version:
 
 ```sh
-# Development mode
+pnpm --dir packages/<app> exec playwright install chromium
+```
+
+```sh
+# Development mode, with Vite
 pnpm playwright:<app>
 
 # Built mode, as in CI. The test command does not rebuild.
@@ -183,10 +223,36 @@ pnpm playwright:<app> playwright/e2e/components/<component>.spec.ts
 # One test
 pnpm playwright:<app> --grep "<test title>"
 
-# Check a new or changed spec for flaky tests
-pnpm playwright:<app>:built playwright/e2e/<folder> --repeat-each=3
+# Check a new or changed spec for flaky tests, in parallel as in CI
+pnpm playwright:<app>:built playwright/e2e/<folder> --repeat-each=3 --workers=4
 ```
 
 `--list`, `--headed`, `--debug` and `--ui` work as in the Playwright CLI.
 Tests that need the compiled server call `skipUnlessBuilt()` from the
-fixtures. Development mode skips them.
+fixtures. Development mode skips them. In development mode each worker also
+starts two Vite servers. If Vite exits with `EMFILE`, add
+`CHOKIDAR_USEPOLLING=true` before the command.
+
+## Servers and reports
+
+The `appEnvironment` worker fixture in `playwright/fixtures/test.ts` starts
+the servers through `bin/playwright-worker-environment.mjs`. It takes the
+commands from `bin/<app>-server-config.mjs`, the same commands that
+`pnpm start:<app>:mocks` uses. Each worker gets free ports from the OS. A
+server that does not answer its health URL within 60 seconds fails the
+worker's tests, and the error shows the end of the server log.
+
+Each run writes to `packages/<app>/.runtime/playwright/<run>/`:
+
+- `html/`, the HTML report with traces and screenshots of failed tests. Open
+  it with `pnpm --dir packages/<app> exec playwright show-report <folder>`.
+- `results.json`, the JSON report
+- `servers/worker-<n>.log`, the server output for each worker
+
+The CI workflow `.github/workflows/playwright-tests.yaml` runs each app in
+built mode. When a test fails or is flaky, it uploads these files as an
+artifact. The job summary lists failed and flaky tests with a link to the
+artifact.
+
+Runner options are in `bin/playwright-app-config.mjs`. The job summary comes
+from `bin/playwright-ci-summary.mjs`.
