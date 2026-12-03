@@ -51,13 +51,16 @@ describe('translationLoader', () => {
     });
   });
 
-  it('fetches published global translations once per language and keeps published nb', async () => {
-    const dictionaries: Record<string, Record<string, string>> = {
-      nb: { required: 'Published nb' },
-      en: { required: 'Published en', Yes: 'Yes' },
-    };
+  it('fetches published global translations for all languages in one request and keeps published nb', async () => {
     const client = createClient({
-      getPublishedGlobalTranslations: vi.fn(async ({ languageCode }) => dictionaries[languageCode]),
+      getPublishedGlobalTranslations: vi.fn().mockResolvedValue({
+        publishedAt: '2026-01-01',
+        publishedBy: 'Publisher',
+        translations: {
+          nb: { required: 'Published nb' },
+          en: { required: 'Published en', Yes: 'Yes' },
+        },
+      }),
     });
 
     const translations = await loadGlobalTranslations({
@@ -67,8 +70,13 @@ describe('translationLoader', () => {
       client,
     });
 
-    expect(client.getPublishedGlobalTranslations).toHaveBeenCalledTimes(2);
-    expect(translations).toMatchObject({
+    expect(client.getPublishedGlobalTranslations).toHaveBeenCalledOnce();
+    expect(client.getPublishedGlobalTranslations).toHaveBeenCalledWith({
+      baseUrl,
+      languageCodes: ['nb', 'en'],
+      timeoutMs: undefined,
+    });
+    expect(translations).toEqual({
       required: { nb: 'Published nb', en: 'Published en' },
       Yes: { en: 'Yes' },
     });
@@ -88,7 +96,7 @@ describe('translationLoader', () => {
   ])('returns undefined when a published $name response is missing', async ({ load }) => {
     const client = createClient({
       getPublishedFormTranslations: vi.fn().mockResolvedValue(null),
-      getPublishedGlobalTranslations: vi.fn(async ({ languageCode }) => (languageCode === 'en' ? null : {})),
+      getPublishedGlobalTranslations: vi.fn().mockResolvedValue(null),
     });
 
     await expect(load(client)).resolves.toBeUndefined();

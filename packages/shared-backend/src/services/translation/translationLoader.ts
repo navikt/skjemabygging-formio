@@ -1,14 +1,11 @@
 import {
   FormsApiTranslation,
   FormsApiTranslationMap,
+  PublishedTranslations,
   TranslationLang,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import translationClient from './translationClient';
-import {
-  convertDictionariesToFormsApiTranslations,
-  convertToFormsApiTranslationMap,
-  TranslationDictionaries,
-} from './translationMapper';
+import { convertI18nTranslationsToFormsApiTranslationMap, convertToFormsApiTranslationMap } from './translationMapper';
 
 type TranslationClient = typeof translationClient;
 
@@ -26,8 +23,9 @@ type LoadFormTranslationsProps = LoadGlobalTranslationsProps & { formPath: strin
 const mapTranslationRows = (translations?: FormsApiTranslation[]) =>
   translations ? convertToFormsApiTranslationMap(translations) : undefined;
 
-const mapTranslationDictionaries = (dictionaries: TranslationDictionaries) =>
-  convertToFormsApiTranslationMap(convertDictionariesToFormsApiTranslations(dictionaries));
+// Published translations are dictionaries per language, the same shape Fyllut reads from the static files.
+const mapPublishedTranslations = (response?: PublishedTranslations) =>
+  response ? convertI18nTranslationsToFormsApiTranslationMap(response.translations) : undefined;
 
 // Returns undefined when forms-api responds without content, so each service decides whether that is an error.
 const loadFormTranslations = async ({
@@ -39,13 +37,9 @@ const loadFormTranslations = async ({
     return mapTranslationRows(await client.getFormTranslations({ baseUrl, formPath, languageCodes, timeoutMs }));
   }
 
-  const response = await client.getPublishedFormTranslations({
-    baseUrl,
-    formPath,
-    languageCodes: props.languageCodes,
-    timeoutMs,
-  });
-  return response ? mapTranslationDictionaries(response.translations) : undefined;
+  return mapPublishedTranslations(
+    await client.getPublishedFormTranslations({ baseUrl, formPath, languageCodes: props.languageCodes, timeoutMs }),
+  );
 };
 
 const loadGlobalTranslations = async ({
@@ -57,17 +51,8 @@ const loadGlobalTranslations = async ({
     return mapTranslationRows(await client.getGlobalTranslations({ baseUrl, languageCodes, timeoutMs }));
   }
 
-  // The published endpoint accepts one language per request.
-  const responses = await Promise.all(
-    props.languageCodes.map((languageCode) =>
-      client.getPublishedGlobalTranslations({ baseUrl, languageCode, timeoutMs }),
-    ),
-  );
-  if (responses.some((response) => !response)) {
-    return undefined;
-  }
-  return mapTranslationDictionaries(
-    Object.fromEntries(props.languageCodes.map((languageCode, index) => [languageCode, responses[index]])),
+  return mapPublishedTranslations(
+    await client.getPublishedGlobalTranslations({ baseUrl, languageCodes: props.languageCodes, timeoutMs }),
   );
 };
 
