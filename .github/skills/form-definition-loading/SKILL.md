@@ -96,25 +96,30 @@ The value is required when `NODE_ENV=production`. In development and test it
 defaults to `latest`. Empty or unknown values fail startup, and `prod-gcp`
 also rejects `latest`.
 
-| Value       | Form definition                | Form translations                           | Global translations                                |
-| ----------- | ------------------------------ | ------------------------------------------- | -------------------------------------------------- |
-| `published` | `/v1/form-publications/{path}` | `/v1/form-publications/{path}/translations` | `/v1/published-global-translations/{language}`     |
-| `latest`    | `/v1/forms/{path}`             | `/v1/forms/{path}/translations`             | `/v1/global-translations?languageCodes={language}` |
+| Value       | Form definition                | Form translations                           | Global translations                                          |
+| ----------- | ------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
+| `published` | `/v1/form-publications/{path}` | `/v1/form-publications/{path}/translations` | `/v1/published-global-translations?languageCodes={language}` |
+| `latest`    | `/v1/forms/{path}`             | `/v1/forms/{path}/translations`             | `/v1/global-translations?languageCodes={language}`           |
 
 The two sources return translations in different shapes. `latest` returns
-translation rows (`[{ key, nb, nn, en }]`). Published form translations
-return `{ publishedAt, publishedBy, translations: { [language]: { [key]: text } } }`,
-with `translations: {}` when the language has no published translations.
-Published global translations return a flat `{ [key]: text }` dictionary.
+translation rows (`[{ key, nb, nn, en }]`), the model Bygger edits. Both
+published endpoints return `PublishedTranslationsDto`:
+`{ publishedAt, publishedBy, translations: { [language]: { [key]: text } } }`,
+with `translations: {}` when no requested language has published
+translations. Global translations use the multi-language endpoint that Bygger
+also uses. Do not use the per-language
+`/v1/published-global-translations/{language}` endpoint.
+
 `loadFormTranslations` and `loadGlobalTranslations` in
-`services/translation/translationLoader.ts` read both shapes for one or more
-languages. They build one row per key across the requested languages and map
-the rows with `convertToFormsApiTranslationMap`, so validation keys such as
-`required` also get an entry under their Bokmål text and an `nb` fallback for
-both sources. A published `nb` value wins over that fallback. `published`
-requires explicit `languageCodes` and fetches global translations once per
-language. A missing response returns `undefined`, so each service decides
-how to handle it.
+`services/translation/translationLoader.ts` map `latest` rows with
+`convertToFormsApiTranslationMap`. They map published responses with
+`convertI18nTranslationsToFormsApiTranslationMap`, the same mapper Fyllut uses
+for the static translation files Bygger writes at publish time. Keep one
+published mapper, so Fyllut can reuse this path when it reads published
+content from forms-api. Neither mapper adds validation defaults. `published`
+requires explicit `languageCodes` and fetches each resource in one request. A
+missing response returns `undefined`, so each service decides how to handle
+it.
 
 Both sources fetch the whole form without `select`. Sendinn never loads
 static snapshots. `latest` returns the current revision, including pending
