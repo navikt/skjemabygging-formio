@@ -24,7 +24,7 @@ interface InputFormGroupProps {
 }
 
 const InputFormGroup = ({ component, componentRegistry }: InputFormGroupProps) => {
-  const { components, hideLabel, description, backgroundColor, type } = component;
+  const { components, hideLabel, description, backgroundColor } = component;
   const form = useFormDefinitionForm();
   const submissionMethod = useFormDefinitionSubmissionMethod();
   const { submission } = useSubmissionState();
@@ -46,11 +46,8 @@ const InputFormGroup = ({ component, componentRegistry }: InputFormGroupProps) =
     return null;
   }
 
-  const contentClassName = [
-    styles.content,
-    backgroundColor ? styles.background : undefined,
-    backgroundColor && type === 'navSkjemagruppe' ? styles.backgroundNavGroup : undefined,
-  ]
+  // Older forms lack backgroundColor, so only an explicit false removes the background.
+  const contentClassName = [styles.content, backgroundColor !== false ? styles.background : undefined]
     .filter(Boolean)
     .join(' ');
 

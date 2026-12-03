@@ -41,8 +41,12 @@ describe('createContentService', () => {
         publishedBy: 'Publisher',
         translations: { en: { Attachment: 'Form attachment' } },
       },
-      globalTranslationsUrl: `${baseUrl}/v1/published-global-translations/en`,
-      globalTranslations: { Yes: 'Yes', Attachment: 'Global attachment', required: 'You must fill in: {{field}}' },
+      globalTranslationsUrl: `${baseUrl}/v1/published-global-translations?languageCodes=en`,
+      globalTranslations: {
+        publishedAt: '2026-01-01',
+        publishedBy: 'Publisher',
+        translations: { en: { Yes: 'Yes', Attachment: 'Global attachment', required: 'You must fill in: {{field}}' } },
+      },
     },
     {
       source: 'latest',
@@ -129,9 +133,10 @@ describe('createContentService', () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
       const path = String(url);
       if (path.endsWith(`/${formPath}`)) return jsonResponse({ ...form, title: `Revision ${revision}` });
-      if (path.includes('/published-global-translations/')) return jsonResponse({ Yes: `Global ${revision}` });
       const languageCode = new URL(path).searchParams.get('languageCodes') as string;
-      return jsonResponse({ translations: { [languageCode]: { Attachment: `Form ${revision}` } } });
+      const key = path.includes('/published-global-translations') ? 'Yes' : 'Attachment';
+      const text = key === 'Yes' ? `Global ${revision}` : `Form ${revision}`;
+      return jsonResponse({ translations: { [languageCode]: { [key]: text } } });
     });
     const now = vi.spyOn(Date, 'now').mockReturnValue(0);
     const service = createContentService({ baseUrl, source: 'published' });
@@ -163,7 +168,7 @@ describe('createContentService', () => {
   it.each<ContentSource>(['published', 'latest'])(
     'rejects a failed %s refresh instead of serving stale or empty translations and retries the next request',
     async (source) => {
-      const success = source === 'published' ? { Yes: 'Yes' } : [{ key: 'Yes', en: 'Yes' }];
+      const success = source === 'published' ? { translations: { en: { Yes: 'Yes' } } } : [{ key: 'Yes', en: 'Yes' }];
       vi.spyOn(global, 'fetch')
         .mockResolvedValueOnce(jsonResponse(success))
         .mockResolvedValueOnce(

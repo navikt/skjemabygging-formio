@@ -63,7 +63,16 @@ describe('Setup dev server', () => {
           .get('/fyllut/test/login?formPath=nav123456&sub=digital')
           .set('X-Forwarded-For', IP_EXTERNAL)
           .expect(302);
-        expect(res.headers['location']).toContain('/fyllut/nav123456');
+        expect(res.headers['location']).toContain('/fyllut/nav123456?sub=digital');
+        expect(res.headers['set-cookie'][0]).toContain('fyllut-dev-access=true');
+      });
+
+      it('redirects to form and keeps revision query param', async () => {
+        const res = await request(createApp(SETUP_DEV))
+          .get('/fyllut/test/login?formPath=nav123456&revision=3')
+          .set('X-Forwarded-For', IP_EXTERNAL)
+          .expect(302);
+        expect(res.headers['location']).toContain('/fyllut/nav123456?revision=3');
         expect(res.headers['set-cookie'][0]).toContain('fyllut-dev-access=true');
       });
 

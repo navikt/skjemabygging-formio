@@ -58,18 +58,15 @@ const getGlobalTranslations = async (props: GetGlobalTranslationsProps) => {
 
 interface GetPublishedGlobalTranslationsProps {
   baseUrl: string;
-  languageCode: TranslationLang;
+  languageCodes: TranslationLang[];
   timeoutMs?: number;
 }
-const getPublishedGlobalTranslations = async ({
-  baseUrl,
-  languageCode,
-  timeoutMs,
-}: GetPublishedGlobalTranslationsProps) => {
-  const targetUrl = `${baseUrl}/${publishedGlobalTranslationUrl}/${languageCode}`;
-  logger.debug('Getting published global translations', { languageCode, targetUrl });
+const getPublishedGlobalTranslations = async (props: GetPublishedGlobalTranslationsProps) => {
+  const { baseUrl, languageCodes, timeoutMs } = props;
+  const targetUrl = `${baseUrl}/${publishedGlobalTranslationUrl}${buildLanguageCodesParam(languageCodes)}`;
+  logger.debug('Getting published global translations', { languageCodes, targetUrl });
 
-  return await http.get<Record<string, string>>(targetUrl, { timeoutMs });
+  return await http.get<PublishedTranslations>(targetUrl, { timeoutMs });
 };
 
 const translationClient = {
