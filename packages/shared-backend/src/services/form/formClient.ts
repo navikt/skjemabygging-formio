@@ -4,12 +4,16 @@ import { logger } from '../../shared/logger/logger';
 
 const formsUrl = 'v1/forms';
 
-const withSelect = (url: string, select?: string) => {
-  if (!select) {
-    return url;
+const withSearchParams = (url: string, select?: string, revision?: number) => {
+  const searchParams = new URLSearchParams();
+  if (select) searchParams.set('select', select);
+  if (revision) searchParams.set('revision', revision.toString());
+
+  if (searchParams.size > 0) {
+    return `${url}?${searchParams}`;
   }
 
-  return `${url}?${new URLSearchParams({ select }).toString()}`;
+  return url;
 };
 
 interface GetFormsProps {
@@ -18,7 +22,7 @@ interface GetFormsProps {
 }
 const getForms = async <T = Form>(props: GetFormsProps): Promise<T[]> => {
   const { baseUrl, select } = props;
-  const targetUrl = withSelect(`${baseUrl}/${formsUrl}`, select);
+  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}`, select);
   logger.info('Getting forms', { select, targetUrl });
 
   return await http.get<T[]>(targetUrl);
@@ -27,11 +31,13 @@ const getForms = async <T = Form>(props: GetFormsProps): Promise<T[]> => {
 interface GetFormProps {
   baseUrl: string;
   formPath: string;
+  revision?: number;
   select?: string;
 }
 const getForm = async <T = Form>(props: GetFormProps): Promise<T> => {
-  const { baseUrl, formPath, select } = props;
-  const targetUrl = withSelect(`${baseUrl}/${formsUrl}/${formPath}`, select);
+  const { baseUrl, formPath, revision, select } = props;
+  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}/${formPath}`, select, revision);
+
   logger.info('Getting form', { formPath, select, targetUrl });
 
   return await http.get<T>(targetUrl);

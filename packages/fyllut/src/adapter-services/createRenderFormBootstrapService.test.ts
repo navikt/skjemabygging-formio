@@ -44,6 +44,15 @@ describe('createRenderFormBootstrapService', () => {
     expect(get).toHaveBeenNthCalledWith(2, '/fyllut/api/forms/testform/translations');
   });
 
+  it('loads an existing form with specified revision', async () => {
+    const { get, service } = setup();
+    get.mockResolvedValueOnce(form).mockResolvedValueOnce({});
+
+    const revision = 5;
+    await service.load(form.path, revision);
+    expect(get).toHaveBeenCalledWith(expect.stringContaining(`revision=${revision}`));
+  });
+
   it.each(['', '&', '../form', 'form?select=path', 'form#page', 'invalid-form'])(
     'returns a missing form for an invalid route without making requests: %s',
     async (formPath) => {
