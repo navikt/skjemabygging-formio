@@ -21,7 +21,7 @@ describe('Static PDF', () => {
     cy.wait('@getStaticPdf');
   });
 
-  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > should be possible to download pdf with social security number
+  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > downloads the pdf with the national identity number and the selected attachment
   it('should be possible to download pdf with social security number', () => {
     visitStaticPdfPage();
 
@@ -43,14 +43,14 @@ describe('Static PDF', () => {
     });
   });
 
-  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF backend routing > returns 404 for normal fill-in routes when the form only supports static pdf
+  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > Backend routing > returns 404 for normal fill-in routes when the form only supports static pdf
   it('returns 404 for normal fill-in routes when the form only supports static pdf', () => {
     cy.skipIfNoIncludeDistTests();
 
     cy.request({ url: '/fyllut/pdfstatic', failOnStatusCode: false }).its('status').should('eq', 404);
   });
 
-  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > should be possible to download pdf with name and address
+  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > downloads the pdf with name, address and the selected attachments
   it('should be possible to download pdf with name and address', () => {
     visitStaticPdfPage();
 
@@ -86,7 +86,7 @@ describe('Static PDF', () => {
     });
   });
 
-  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > should be possible to continue and download pdf without selecting attachments
+  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > downloads the pdf without attachments when none are selected
   it('should be possible to continue and download pdf without selecting attachments', () => {
     visitStaticPdfPage();
 
@@ -182,7 +182,7 @@ describe('Static PDF', () => {
     cy.findByText(/Fyll ut skjema. Husk å signere til slutt./).should('not.exist');
   });
 
-  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > returns 404 for ettersending when no attachment is selectable
+  // Playwright: packages/fyllut/playwright/e2e/static-pdf/static-pdf.spec.ts | Static PDF > moves ettersending to the not found page when no attachment matches the filter
   it('returns 404 for ettersending when no attachment is selectable', () => {
     visitStaticPdfPage('?type=ettersending&filter=ZZ');
 

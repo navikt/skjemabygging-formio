@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { createPlaywrightAppConfig } from '../../bin/playwright-app-config.mjs';
+import { createPlaywrightAppConfig } from '../../playwright/app-config';
 
 const config = createPlaywrightAppConfig({ app: 'fyllut', configDir: import.meta.dirname });
 

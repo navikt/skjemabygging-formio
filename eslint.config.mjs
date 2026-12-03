@@ -160,6 +160,7 @@ export default tseslint.config(
       'packages/fyllut/playwright.config.ts',
       'packages/sendinn/playwright/**/*.ts',
       'packages/sendinn/playwright.config.ts',
+      'playwright/**/*.ts',
     ],
     languageOptions: {
       parserOptions: {

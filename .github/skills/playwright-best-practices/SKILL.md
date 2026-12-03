@@ -26,6 +26,9 @@ that skill and this one differ, this skill applies.
   absence check right after a click passes before the page has reacted.
 - To check a request, start `page.waitForRequest` or `page.waitForResponse`
   before the action that sends it, then await it.
+- Check the values the test entered, not only that a value exists. A shared
+  helper returns what it read, such as a request body, and the test asserts
+  the values. `toBeTruthy` or a length above zero catches almost no bugs.
 - Each test is independent of other tests. See [Parallel tests](#parallel-tests).
 - Fixtures set up the state a test needs. Import `test` and `expect` from the
   app's `playwright/fixtures/test.ts`, not from `@playwright/test`.
@@ -123,7 +126,7 @@ rules:
 
 ```ts
 // Runs alone: <reason>
-test('<title>', { lock: '-exclusive-' }, async ({ readyPage: page }) => {
+test('<title>', { lock: '-exclusive-' }, async ({ page }) => {
 ```
 
 Rules 3 and 4 hold because an automatic test fixture resets the variants
@@ -153,6 +156,17 @@ Specs are in `packages/<app>/playwright/e2e/`.
   names the flow folders it adds in its pull request.
 - Shared helpers are in `playwright/helpers/` and fixtures in
   `playwright/fixtures/`.
+
+## Test names
+
+- The outer `describe` names the component or the flow, such as
+  `BankAccount` or `Static PDF`. Use at most one more `describe` level, to
+  group tests that share a setup, such as `Validation`.
+- A test title says what the test checks, in present tense, such as
+  `rejects an invalid account number`. Do not start it with "should".
+- The title matches the assertions. When a test changes what it checks,
+  change the title too.
+- Write new titles by these rules. Do not copy the title of a Cypress test.
 
 ## Moving tests from Cypress
 
@@ -240,9 +254,13 @@ starts two Vite servers. If Vite exits with `EMFILE`, add
 
 ## Servers and reports
 
-The `appEnvironment` worker fixture in `playwright/fixtures/test.ts` starts
-the servers through `bin/playwright-worker-environment.mjs`. It takes the
-commands from `bin/<app>-server-config.mjs`, the same commands that
+Code that both apps share is in the root `playwright/` folder. The shared
+fixtures in `playwright/fixtures.ts` start the servers, reset mock variants
+and stub the frontend log endpoint for every `page`. Each app's
+`playwright/fixtures/test.ts` adds them to `test`. The `appEnvironment`
+worker fixture starts the servers through `playwright/worker-environment.ts`.
+It takes the commands from `bin/<app>-server-config.mjs`, the same commands
+that
 `pnpm start:<app>:mocks` uses. Each worker takes free ports from its own
 block between 20000 and 32767. That range is below the ports the OS gives
 to outgoing connections, so another worker or a browser connection cannot
@@ -262,5 +280,5 @@ built mode. When a test fails or is flaky, it uploads these files as an
 artifact. The job summary lists failed and flaky tests with a link to the
 artifact.
 
-Runner options are in `bin/playwright-app-config.mjs`. The job summary comes
+Runner options are in `playwright/app-config.ts`. The job summary comes
 from `bin/playwright-ci-summary.mjs`.

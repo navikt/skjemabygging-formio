@@ -1,7 +1,9 @@
-import { spawn } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { dirname } from 'node:path';
+import type { createAppServerConfig } from '../bin/app-server-config.mjs';
+import type { PlaywrightMode } from './app-config';
 
 // Per server. The worker fixture timeout covers three servers in dev mode.
 const STARTUP_TIMEOUT_MS = 60000;
@@ -15,26 +17,24 @@ const PORT_RANGE_END = 32768;
 const PORTS_PER_WORKER = 16;
 const PORT_BLOCKS = Math.floor((PORT_RANGE_END - PORT_RANGE_START) / PORTS_PER_WORKER);
 
-const canListen = (port, host) =>
-  new Promise((done) => {
+const canListen = (port: number, host?: string) =>
+  new Promise<boolean>((done) => {
     const server = createServer();
     server.once('error', () => done(false));
     server.listen(port, host, () => server.close(() => done(true)));
   });
 
 // The servers listen on 127.0.0.1 or on all interfaces, so the port must be free on both.
-const isPortFree = async (port) => (await canListen(port, '127.0.0.1')) && (await canListen(port));
+const isPortFree = async (port: number) => (await canListen(port, '127.0.0.1')) && (await canListen(port));
 
 /**
  * Picks free ports from a block that no other worker in the run uses.
  * The workers in a run share the runner as parent. Its pid times 64 puts runs with nearby pids far apart,
  * which makes it unlikely that two concurrent runs pick the same block.
- * @param {number} count
- * @param {number} parallelIndex
  */
-const allocatePorts = async (count, parallelIndex) => {
+const allocatePorts = async (count: number, parallelIndex: number) => {
   const start = PORT_RANGE_START + ((process.ppid * 64 + parallelIndex) % PORT_BLOCKS) * PORTS_PER_WORKER;
-  const ports = [];
+  const ports: number[] = [];
   for (let port = start; port < start + PORTS_PER_WORKER && ports.length < count; port++) {
     if (await isPortFree(port)) ports.push(port);
   }
@@ -44,7 +44,7 @@ const allocatePorts = async (count, parallelIndex) => {
   return ports;
 };
 
-const readLogTail = (logFile) => {
+const readLogTail = (logFile: string) => {
   try {
     return readFileSync(logFile, 'utf-8').trimEnd().split('\n').slice(-LOG_TAIL_LINES).join('\n');
   } catch {
@@ -53,7 +53,7 @@ const readLogTail = (logFile) => {
 };
 
 // Matches Playwright's webServer readiness check.
-const isReady = async (url) => {
+const isReady = async (url: string) => {
   try {
     const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(2000) });
     return response.status < 404;
@@ -62,11 +62,26 @@ const isReady = async (url) => {
   }
 };
 
-/**
- * @param {{name: string, command: string, args: string[], env: Record<string, string>, cwd: string,
- *   readyURLs: string[], logFile: string}} options
- */
-const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => {
+type ServerOptions = {
+  name: string;
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+  cwd: string;
+  readyURLs: string[];
+  logFile: string;
+};
+
+type ServerProcess = ReturnType<typeof spawnProcess>;
+
+type ServerConfigFactory = (options: {
+  repoRoot: string;
+  ports: number[];
+  mode: PlaywrightMode;
+  testMode: boolean;
+}) => ReturnType<typeof createAppServerConfig>;
+
+const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }: ServerOptions) => {
   const log = openSync(logFile, 'a');
   const logStart = statSync(logFile).size;
   // A process group lets stop() reach children such as Vite's esbuild service.
@@ -77,10 +92,16 @@ const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => 
     stdio: ['ignore', log, log],
   });
   closeSync(log);
-  let exitCode;
-  const exited = new Promise((done) => {
-    child.once('exit', (code, signal) => done((exitCode = code ?? signal)));
-    child.once('error', (error) => done((exitCode = error.message)));
+  let exitCode: number | string | undefined;
+  const exited = new Promise<void>((done) => {
+    child.once('exit', (code, signal) => {
+      exitCode = code ?? signal ?? undefined;
+      done();
+    });
+    child.once('error', (error) => {
+      exitCode = error.message;
+      done();
+    });
   });
 
   // The mock server keeps running when one of its ports is taken, so look for the error in its log.
@@ -112,7 +133,7 @@ const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => 
       signalGroup(child, 'SIGINT');
       const stopped = await Promise.race([
         exited.then(() => true),
-        new Promise((done) => setTimeout(() => done(false), STOP_TIMEOUT_MS)),
+        new Promise<boolean>((done) => setTimeout(() => done(false), STOP_TIMEOUT_MS)),
       ]);
       if (!stopped) {
         signalGroup(child, 'SIGKILL');
@@ -123,7 +144,7 @@ const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }) => 
   };
 };
 
-const signalGroup = (child, signal) => {
+const signalGroup = (child: ChildProcess, signal: NodeJS.Signals) => {
   try {
     if (process.platform === 'win32') child.kill(signal);
     else if (child.pid) process.kill(-child.pid, signal);
@@ -135,15 +156,24 @@ const signalGroup = (child, signal) => {
 /**
  * Starts the mock server and the app backend, plus the Vite frontend in dev mode, for one Playwright worker.
  * Each worker gets its own ports, so mock route variants and backend caches never reach other workers.
- * @param {{repoRoot: string, mode: 'dev' | 'built', logFile: string, parallelIndex: number,
- *   createServerConfig: (options: {repoRoot: string, ports: number[], mode: 'dev' | 'built', testMode: boolean})
- *     => ReturnType<typeof import('./app-server-config.mjs').createAppServerConfig>}} options
  */
-const startWorkerEnvironment = async ({ repoRoot, mode, logFile, parallelIndex, createServerConfig }) => {
+const startWorkerEnvironment = async ({
+  repoRoot,
+  mode,
+  logFile,
+  parallelIndex,
+  createServerConfig,
+}: {
+  repoRoot: string;
+  mode: PlaywrightMode;
+  logFile: string;
+  parallelIndex: number;
+  createServerConfig: ServerConfigFactory;
+}) => {
   mkdirSync(dirname(logFile), { recursive: true });
   const ports = await allocatePorts(4, parallelIndex);
   const plan = createServerConfig({ repoRoot, ports, mode, testMode: true });
-  const [mocks, backend, frontend] = plan.commands.map(([command, args, env, cwd], index) => ({
+  const [mocks, backend, frontend] = plan.commands.map(([command, args, env, cwd], index): ServerOptions => ({
     name: ['Mocks', 'Backend', 'Frontend'][index],
     command,
     args,
@@ -154,11 +184,11 @@ const startWorkerEnvironment = async ({ repoRoot, mode, logFile, parallelIndex, 
   }));
 
   // Tracks servers from spawn on, so a worker that exits during startup also stops them.
-  const running = new Set();
+  const running = new Set<ServerProcess>();
   const killAll = () => running.forEach((server) => server.kill());
   // Fixture teardown does not run when the worker process exits abruptly.
   process.once('exit', killAll);
-  const start = async (options) => {
+  const start = async (options: ServerOptions) => {
     const server = spawnProcess(options);
     running.add(server);
     await server.waitUntilReady();
@@ -175,9 +205,9 @@ const startWorkerEnvironment = async ({ repoRoot, mode, logFile, parallelIndex, 
       adminURL: plan.adminURL,
       /**
        * Restarts the backend after a test that selected a variant for a route whose response the backend caches.
-       * @param {string[]} variantIds route variant ids such as `get-soknad:success`
+       * @param variantIds route variant ids such as `get-soknad:success`
        */
-      clearBackendCaches: async (variantIds) => {
+      clearBackendCaches: async (variantIds: string[]) => {
         if (!variantIds.some((id) => plan.routesCachedByBackend.includes(id.split(':')[0]))) return;
         await backendProcess.stop();
         running.delete(backendProcess);
@@ -196,3 +226,4 @@ const startWorkerEnvironment = async ({ repoRoot, mode, logFile, parallelIndex, 
 };
 
 export { startWorkerEnvironment };
+export type { ServerConfigFactory };

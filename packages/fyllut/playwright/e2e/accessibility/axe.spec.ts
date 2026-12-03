@@ -16,6 +16,7 @@ const expectNoAxeViolations = async (page: Page) => {
 };
 
 const steps = [
+  { title: 'Person', key: 'veiledning' },
   { title: 'Penger og konto', key: 'dineOpplysninger' },
   { title: 'Bedrift / organisasjon', key: 'bedriftOrganisasjon' },
   { title: 'Dato og tid', key: 'page4' },
@@ -24,30 +25,20 @@ const steps = [
   { title: 'Data', key: 'page7' },
 ];
 
-test.describe('Axe: Accessibility testing', () => {
-  test.describe('Test on the intro page', () => {
-    test('Static intro page', async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/cypressaxe');
-      await expect(page.getByText('Axe testing i Cypress')).toBeVisible();
-      await expectNoAxeViolations(page);
-    });
+test.describe('Accessibility', () => {
+  test('has no violations on the intro page', async ({ page }) => {
+    await visitForm(page, '/fyllut/cypressaxe');
+    await expect(page.getByText('Axe testing i Cypress')).toBeVisible();
+    await expectNoAxeViolations(page);
   });
 
-  test.describe('Simple test for all tabs in one run', () => {
-    test('Person', async ({ readyPage: page }) => {
-      await visitForm(page, '/fyllut/cypressaxe/veiledning?sub=paper');
-      await expect(page.getByRole('heading', { name: 'Person', exact: true })).toBeVisible();
+  for (const { title, key } of steps) {
+    // Opens the step list so the scan also covers it.
+    test(`has no violations on the step ${title} with the step list open`, async ({ page }) => {
+      await visitForm(page, `/fyllut/cypressaxe/${key}?sub=paper`);
+      await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+      await showAllSteps(page);
       await expectNoAxeViolations(page);
     });
-
-    for (const { title, key } of steps) {
-      // Shows all steps because Cypress scanned each step after opening it from the step list.
-      test(title, async ({ readyPage: page }) => {
-        await visitForm(page, `/fyllut/cypressaxe/${key}?sub=paper`);
-        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-        await showAllSteps(page);
-        await expectNoAxeViolations(page);
-      });
-    }
-  });
+  }
 });
