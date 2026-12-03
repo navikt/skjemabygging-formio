@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { createSendinnServices } from './adapter-services/createSendinnServices';
 import { DecoratorLanguageSync } from './DecoratorLanguageSync';
+import './pageLayout.css';
 
 const baseUrl = '/sendinn';
 const services = createSendinnServices({ baseUrl, http });
