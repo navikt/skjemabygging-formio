@@ -8,7 +8,7 @@ describe('DatePicker', () => {
     cy.defaultIntercepts();
   });
 
-  // TODO: Reassess whether this width-only test is useful before migrating it to Playwright.
+  // Playwright: dropped (visual detail: checks the input width)
   it('should preserve the natural date width despite legacy input--xxl sizing', () => {
     cy.visit('/fyllut/components/datoogtid?sub=paper');
     cy.defaultWaits();
@@ -29,7 +29,7 @@ describe('DatePicker', () => {
       cy.defaultWaits();
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > should be visible and interactable
+    // Playwright: dropped (duplicate: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > requires only the required date and moves focus from the error link)
     it('should be visible and interactable', () => {
       const label = 'Dato (dd.mm.åååå)';
       cy.findByLabelText(label).should('exist');
@@ -38,21 +38,21 @@ describe('DatePicker', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > should accept a valid date
+    // Playwright: dropped (duplicate: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > requires only the required date and moves focus from the error link)
     it('should accept a valid date', () => {
       const label = 'Dato (dd.mm.åååå)';
       cy.findByLabelText(label).type('15.01.2025');
       cy.findByLabelText(label).should('have.value', '15.01.2025');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > should have description
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > shows the description and the additional description
     it('should have description', () => {
       cy.withinComponent('Dato med beskrivelse', () => {
         cy.contains('Velg ønsket dato').should('be.visible');
       });
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > should have additionalDescription
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > shows the description and the additional description
     it('should have additionalDescription', () => {
       cy.withinComponent('Dato med tilleggsbeskrivelse', () => {
         cy.contains('Mer informasjon').should('exist');
@@ -62,7 +62,7 @@ describe('DatePicker', () => {
       });
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > should open on the latest allowed month with month and year dropdowns and six weeks
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Display > opens on the latest allowed month with month and year dropdowns and six weeks
     it('should open on the latest allowed month with month and year dropdowns and six weeks', () => {
       cy.withinComponent('Dato mellom 01.01.2020 og 30.06.2024', () => {
         cy.findByRole('button', { name: 'Åpne datovelger' }).click();
@@ -81,7 +81,7 @@ describe('DatePicker', () => {
       cy.defaultWaits();
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > should validate required
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > requires only the required date and moves focus from the error link
     it('should validate required', () => {
       const label = 'Dato påkrevd';
       cy.clickNextStep();
@@ -92,14 +92,14 @@ describe('DatePicker', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > should not be required
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > requires only the required date and moves focus from the error link
     it('should not be required', () => {
       const label = 'Dato ikke påkrevd';
       cy.clickNextStep();
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > should validate specificEarliestAllowedDate
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > rejects dates outside the earliest and latest allowed date
     it('should validate specificEarliestAllowedDate', () => {
       const label = 'Dato fra og med 10.01.2025';
       const errorMessage = 'Datoen kan ikke være tidligere enn 10.01.2025';
@@ -111,7 +111,7 @@ describe('DatePicker', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > should validate specificLatestAllowedDate
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Validation > rejects dates outside the earliest and latest allowed date
     it('should validate specificLatestAllowedDate', () => {
       const label = 'Dato til og med 20.01.2025';
       const errorMessage = 'Datoen kan ikke være senere enn 20.01.2025';
@@ -130,12 +130,12 @@ describe('DatePicker', () => {
       cy.defaultWaits();
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Translation > should translate label
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Translation > translates the label and the description
     it('should translate label', () => {
       cy.findByLabelText('Dato (dd.mm.åååå) (en)').should('exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Translation > should translate description
+    // Playwright: packages/fyllut/playwright/e2e/components/date-picker.spec.ts | DatePicker > Translation > translates the label and the description
     it('should translate description', () => {
       cy.withinComponent('Dato med beskrivelse (en)', () => {
         cy.contains('Velg ønsket dato (en)').should('be.visible');

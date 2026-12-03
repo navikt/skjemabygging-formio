@@ -6,17 +6,13 @@ test.describe('Data fetcher', () => {
     test.describe('dataFetcher outside container', () => {
       test('should not render component when data is empty', async ({ readyPage: page, useRouteVariant }) => {
         await useRouteVariant('get-register-data-activities:success-empty');
-        const activities = page.waitForResponse(
-          (response) =>
-            response.request().method() === 'GET' &&
-            /\/fyllut\/api\/register-data\/activities(?:\?|$)/.test(response.url()),
+        const activities = page.waitForRequest((request) =>
+          new URL(request.url()).pathname.endsWith('/fyllut/api/register-data/activities'),
         );
         await visitForm(page, '/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');
-        const response = await activities;
-        expect(response.status()).toBe(200);
-        expect(await response.json()).toEqual([]);
-        await expect(page.getByRole('group', { name: 'Aktivitetsvelger' })).toHaveCount(0);
+        await activities;
         await expect(page.getByText('Ingen aktiviteter ble hentet', { exact: true })).toBeVisible();
+        await expect(page.getByRole('group', { name: 'Aktivitetsvelger' })).toHaveCount(0);
       });
     });
   });

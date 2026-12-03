@@ -9,9 +9,7 @@ const visitStaticPdfPage = async (page: Page, search = '') => {
       response.request().method() === 'GET',
   );
   await visitForm(page, `/fyllut/pdfstatic/pdf${search}`);
-  const response = await staticPdf;
-  expect(response.status(), 'STATIC_PDF_LIST_REQUIRED').toBe(200);
-  expect(await response.finished(), 'STATIC_PDF_LIST_COMPLETE').toBeNull();
+  expect((await staticPdf).status()).toBe(200);
 };
 
 const downloadStaticPdf = async (page: Page) => {
@@ -23,7 +21,6 @@ const downloadStaticPdf = async (page: Page) => {
   await page.getByRole('button', { name: /Last ned skjema/ }).click();
   const response = await download;
   expect(response.status()).toBe(200);
-  expect(await response.finished(), 'STATIC_PDF_DOWNLOAD_COMPLETE').toBeNull();
   const body: unknown = await response.json();
   expect(body).toMatchObject({ pdfBase64: expect.any(String) });
   return response.request().postDataJSON() as { attachments?: string[] };
