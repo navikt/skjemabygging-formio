@@ -4,6 +4,8 @@ import { nextStep, previousStep, unitSelect } from '../helpers/form';
 import { selectDecoratorLanguage } from '../helpers/language';
 
 const errorSummary = (page: Page) => page.getByTestId('error-summary');
+const summaryPanelHeading = (page: Page, title: string) =>
+  page.getByTestId('form-summary-panel').getByRole('heading', { level: 3, name: title });
 const identity = (page: Page) => page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true });
 
 test.describe('Generated paper journey', () => {
@@ -77,6 +79,13 @@ test.describe('Generated paper journey', () => {
     await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
     await expect(errorSummary(page).getByRole('heading')).toBeFocused();
     await expect(errorSummary(page).getByRole('link')).toHaveCount(1);
+    await expect(
+      page.getByRole('heading', { name: 'Du har ikke fylt ut all nødvendig informasjon', exact: true }),
+    ).toBeVisible();
+    await expect(summaryPanelHeading(page, 'Hvem gjelder innsendingen for?')).toHaveAccessibleName(
+      'Hvem gjelder innsendingen for?Opplysninger mangler',
+    );
+    await expect(summaryPanelHeading(page, 'Ettersend dokumentasjon')).toHaveAccessibleName('Ettersend dokumentasjon');
     await errorSummary(page).getByRole('link').click();
     await expect(
       page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }),
@@ -85,6 +94,21 @@ test.describe('Generated paper journey', () => {
     await expect(page).toHaveURL(
       (url) => url.pathname === '/sendinn/sendinnjourney/innsender' && !url.searchParams.has('step') && !url.hash,
     );
+  });
+
+  test('marks skipped pages on the summary and continues editing at the first error', async ({ readyPage: page }) => {
+    await page.goto('/sendinn/sendinnjourney/vedlegg');
+    await nextStep(page);
+    await expect(page.getByRole('heading', { level: 2, name: 'Oppsummering', exact: true })).toBeFocused();
+    await expect(errorSummary(page)).toBeHidden();
+    await expect(summaryPanelHeading(page, 'Hvem gjelder innsendingen for?')).toHaveAccessibleName(
+      'Hvem gjelder innsendingen for?Opplysninger mangler',
+    );
+    await page.getByRole('button', { name: 'Fortsett utfylling', exact: true }).click();
+    await expect(
+      page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }),
+    ).toBeFocused();
+    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/sendinnjourney/innsender');
   });
 
   test('reuses paper other-document titles, rejects invalid titles and clears them on deselection', async ({
