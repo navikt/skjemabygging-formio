@@ -33,7 +33,8 @@ test choice.
 ALWAYS invoke the `frontend-development` skill before changing or reviewing
 frontend code. This includes `.tsx` and `.jsx` files, browser-facing `.ts` and
 `.js`, styles, UI components, hooks, state, form behavior, validation, focus,
-and Cypress UI tests. Do not use the file extension as the only signal.
+and Cypress and Playwright UI tests. Do not use the file extension as the only
+signal.
 
 The skill is the source of truth for frontend package direction, Aksel and
 accessibility routing, form interaction defaults, and frontend test choice.

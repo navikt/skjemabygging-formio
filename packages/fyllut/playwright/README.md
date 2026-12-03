@@ -73,16 +73,22 @@ it shares the command recipe, not the test runner's lifecycle.
 
 ## Adding and migrating tests
 
-Place specs under `e2e/` and use `test` and `expect` from `fixtures/test.ts`.
-Use `readyPage` for browser tests and `useRouteVariant` to select mock responses.
-Keep helpers local to a spec unless other specs need the same behavior.
-Write locators for the new renderer rather than accepting legacy alternatives.
+Follow the repository skill
+[playwright-best-practices](../../../.github/skills/playwright-best-practices/SKILL.md)
+for locators, assertions, speed, mock responses, folders, migration from
+Cypress and how to run a single spec. The rules below apply only to FyllUt.
 
-When migrating a Cypress test, compare assertions, setup hooks and shared helpers.
-Keep focus checks, language variants, request checks and negative assertions.
-Do not infer equivalent coverage from a matching count or a green run.
-Add a counterpart comment to the Cypress test so reviewers can find its
-Playwright equivalent.
+- FyllUt specs test the new renderer only. The test servers render every form
+  with it. Write locators for the new renderer, not alternatives that also
+  match the legacy renderer.
+- A Cypress test that exists only for the legacy renderer is listed as
+  dropped in the migration pull request, with the reason.
+- Use the `readyPage` fixture for browser tests. It stubs the log endpoint.
+- Open a form with `visitForm` from [helpers/form.ts](helpers/form.ts). It
+  waits for the config, form and translations to load. Add `?sub=paper` or
+  `?sub=digital` to open a step directly.
+- `getByTestId` matches the `data-cy` attribute.
+- Call `skipUnlessBuilt()` in tests that need the compiled backend routing.
 
 ## Reports
 
@@ -109,5 +115,6 @@ triggers and retention settings.
 | [fixtures/test.ts](fixtures/test.ts)                                | Reset mock variants, prepare pages and expose mock helpers.    |
 | [mock-client.ts](../../../mocks/mock-client.ts)                     | Select and reset variants through the mock server's admin API. |
 | [helpers/form.ts](helpers/form.ts)                                  | Shared form actions and network assertions.                    |
+| [helpers/date-picker.ts](helpers/date-picker.ts)                    | Open the date picker for a labelled date field.                |
 | [fyllut-server-config.mjs](../../../bin/fyllut-server-config.mjs)   | Server commands shared with the developer launcher.            |
 | [app-server-config.mjs](../../../bin/app-server-config.mjs)         | Server commands and health URLs shared by FyllUt and Sendinn.  |

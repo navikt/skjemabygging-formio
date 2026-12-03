@@ -1,9 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
-
-const expectVisibleToUser = async (locator: Locator) => {
-  await expect(locator).toBeVisible();
-  await expect(locator).not.toContainClass('aksel-sr-only');
-};
+import { expect, type Page } from '@playwright/test';
 
 const expectSummaryGroup = async (
   page: Page,
@@ -70,4 +65,4 @@ const downloadApplication = async (page: Page) => {
   if (error) throw new Error('PDF_DOWNLOAD_RESPONSE_INCOMPLETE', { cause: error });
 };
 
-export { downloadApplication, expectSummaryGroup, expectVisibleToUser, nextStep, showAllSteps, visitForm };
+export { downloadApplication, expectSummaryGroup, nextStep, showAllSteps, visitForm };

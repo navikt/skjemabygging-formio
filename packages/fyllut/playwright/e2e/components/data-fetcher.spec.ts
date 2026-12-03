@@ -16,7 +16,7 @@ test.describe('Data fetcher', () => {
         expect(response.status()).toBe(200);
         expect(await response.json()).toEqual([]);
         await expect(page.getByRole('group', { name: 'Aktivitetsvelger' })).toHaveCount(0);
-        await expect(page.locator('.aksel-alert--warning')).toContainText('Ingen aktiviteter ble hentet');
+        await expect(page.getByText('Ingen aktiviteter ble hentet', { exact: true })).toBeVisible();
       });
     });
   });
