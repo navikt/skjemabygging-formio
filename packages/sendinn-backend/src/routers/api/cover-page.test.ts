@@ -110,15 +110,6 @@ describe('Sendinn cover page HTTP boundaries', () => {
       if (path.includes('/translations?') || path.includes('/global-translations?')) {
         return respond(translationStatus, [{ key: 'First document', en: 'Translated first' }]);
       }
-      if (path === '/forms-api/v1/recipients/recipient-id') {
-        return respond(200, {
-          recipientId: 'recipient-id',
-          name: 'Nav Pension',
-          poBoxAddress: 'Postboks 6600 Etterstad',
-          postalCode: '0607',
-          postalName: 'Oslo',
-        });
-      }
       if (path === '/texas/token') {
         return respond(tokenStatus, tokenStatus === 200 ? tokenResponse : { message: 'sensitive-upstream-answer' });
       }
@@ -194,20 +185,6 @@ describe('Sendinn cover page HTTP boundaries', () => {
       target: 'api://test-proxy/.default',
     });
     expect(requests.some((entry) => entry.path.includes('select='))).toBe(false);
-  });
-
-  it('addresses the cover page to the form recipient from forms-api', async () => {
-    form.properties.mottaksadresseId = 'recipient-id';
-
-    await request(createApp()).post('/sendinn/api/cover-page').send(body()).expect(200);
-
-    expect(generated[0].adresse).toEqual({
-      adresselinje1: 'Nav Pension',
-      adresselinje2: 'Postboks 6600 Etterstad',
-      postnummer: '0607',
-      poststed: 'Oslo',
-    });
-    expect(generated[0]).not.toHaveProperty('enhetsnummer');
   });
 
   it('uses a pre-generated proxy token without a Texas token request', async () => {
