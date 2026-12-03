@@ -3,9 +3,5 @@
 }
 
 .background {
-  background-color: var(--ax-bg-brand-blue-soft);
-}
-
-.backgroundNavGroup {
   background-color: var(--ax-bg-brand-blue-moderate);
 }

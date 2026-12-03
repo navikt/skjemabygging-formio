@@ -25,6 +25,11 @@ const datePickerForm = () => {
             additionalDescriptionLabel: 'Mer informasjon',
             additionalDescriptionText: '<p>Utvidet informasjon om dato</p>',
           }),
+          {
+            ...datePicker({ label: 'Dato mellom 01.01.2020 og 30.06.2024' }),
+            specificEarliestAllowedDate: '2020-01-01',
+            specificLatestAllowedDate: '2024-06-30',
+          },
         ],
       }),
       panel({

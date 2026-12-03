@@ -6,6 +6,7 @@ import {
   ResponseError,
   translationUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
+import { expect } from 'vitest';
 import { formService, translationsService } from '../../../services';
 import { mockRequest, mockResponse } from '../../../test/testHelpers';
 import form, { mapAttachmentValues } from './form';
@@ -48,6 +49,14 @@ describe('form', () => {
       await expect(form.get(request, response)).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
 
       expect(response.json).not.toHaveBeenCalled();
+    });
+
+    it('include revision when provided', async () => {
+      const request = mockRequest({ params: { formPath: 'nav123456' }, query: { revision: '4' } });
+      const response = mockResponse();
+      await form.get(request, response);
+
+      expect(formService.getForm).toHaveBeenCalledWith({ formPath: 'nav123456', revision: '4' });
     });
 
     describe("a form with 'nn' translations", () => {

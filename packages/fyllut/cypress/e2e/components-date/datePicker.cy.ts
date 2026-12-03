@@ -61,6 +61,18 @@ describe('DatePicker', () => {
         cy.contains('Utvidet informasjon om dato').should('be.visible');
       });
     });
+
+    // Playwright: packages/fyllut/playwright/e2e/components-date/datePicker.spec.ts | DatePicker > Display > should open on the latest allowed month with month and year dropdowns and six weeks
+    it('should open on the latest allowed month with month and year dropdowns and six weeks', () => {
+      cy.withinComponent('Dato mellom 01.01.2020 og 30.06.2024', () => {
+        cy.findByRole('button', { name: 'Åpne datovelger' }).click();
+      });
+      cy.findByRole('dialog').within(() => {
+        cy.findByRole('combobox', { name: 'Måned' }).find('option:selected').should('have.text', 'juni');
+        cy.findByRole('combobox', { name: 'År' }).find('option:selected').should('have.text', '2024');
+        cy.findByRole('grid').find('tbody').findAllByRole('row').should('have.length', 6);
+      });
+    });
   });
 
   describe('Validation', () => {
