@@ -1,0 +1,15 @@
+/* Keeps the decorator footer at the bottom of the viewport on short pages, as in fyllut. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+}
+
+#root {
+  flex: 1 0 auto;
+}
+
+#decorator-footer {
+  flex-shrink: 0;
+}
