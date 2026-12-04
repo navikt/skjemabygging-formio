@@ -10,7 +10,7 @@ import { getExitUrl } from './navUrls';
 const SaveButton = ({ showError = true }: { showError?: boolean }) => {
   const { translate } = useLanguage();
   const { submission } = useSubmissionState();
-  const { saveDraft, clearError } = useFormActions();
+  const { saveDraft, clearError, status } = useFormActions();
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [saveError, setSaveError] = useState<string>();
   const deletionDate = submission?.fyllutState?.mellomlagring?.deletionDate ?? '';
@@ -39,6 +39,7 @@ const SaveButton = ({ showError = true }: { showError?: boolean }) => {
     <>
       <Button
         variant="tertiary"
+        disabled={status === 'submitting'}
         onClick={() => {
           setSaveError(undefined);
           setSaveModalOpen(true);
