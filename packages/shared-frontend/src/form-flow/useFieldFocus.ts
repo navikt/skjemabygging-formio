@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { focusField as focusControl } from '../utils/focusField';
 
-const useFieldFocus = () => {
+const useFieldFocus = ({ preferInputFocus = false }: { preferInputFocus?: boolean } = {}) => {
   const { key, pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const stateFocusId =
@@ -27,19 +28,9 @@ const useFieldFocus = () => {
     };
     const focusField = (remainingAttempts = 20) => {
       const element = document.getElementById(targetId);
-      if (element) {
-        element.scrollIntoView({ block: 'center' });
-        const focusTarget =
-          element.matches('input, select, textarea, button, [tabindex]') || element.tabIndex >= 0
-            ? element
-            : element.querySelector<HTMLElement>('input, select, textarea, button, [tabindex]');
-        if (focusTarget) {
-          focusTarget.focus({ preventScroll: true });
-          if (document.activeElement === focusTarget) {
-            completeRequest();
-            return;
-          }
-        }
+      if (element && focusControl(element, preferInputFocus)) {
+        completeRequest();
+        return;
       }
 
       if (remainingAttempts > 1) {
@@ -55,7 +46,7 @@ const useFieldFocus = () => {
         cancelAnimationFrame(animationFrame);
       }
     };
-  }, [key, navigate, pathname, search, state, targetId]);
+  }, [key, navigate, pathname, search, state, targetId, preferInputFocus]);
 };
 
 export { useFieldFocus };

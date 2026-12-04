@@ -1,6 +1,6 @@
 import { useFormDefinitionPanels } from '../../context/form-definition/FormDefinitionContext';
+import { useFieldFocus } from '../../form-flow/useFieldFocus';
 import { useFormNavigation } from '../form-flow/useFormNavigation';
-import { useFieldFocus } from '../form-page/useFieldFocus';
 import IntroPageContent from './IntroPageContent';
 
 const IntroPage = () => {

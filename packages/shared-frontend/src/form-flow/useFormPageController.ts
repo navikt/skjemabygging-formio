@@ -1,9 +1,9 @@
 import { Panel } from '@navikt/skjemadigitalisering-shared-domain';
 import { useCallback, useMemo } from 'react';
-import { useFormDefinitionPanels } from '../../context/form-definition/FormDefinitionContext';
-import { toComponentDefinitions } from '../../context/form-definition/formDefinitionUtils';
-import { useValidationActions } from '../../context/validation/ValidationContext';
-import { ComponentDefinition } from '../../form-components/component-types';
+import { useFormDefinitionPanels } from '../context/form-definition/FormDefinitionContext';
+import { toComponentDefinitions } from '../context/form-definition/formDefinitionUtils';
+import { useValidationActions } from '../context/validation/ValidationContext';
+import { ComponentDefinition } from '../form-components/component-types';
 
 interface FormPageController {
   panels: Panel[];

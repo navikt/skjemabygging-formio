@@ -1,12 +1,14 @@
 import { Form, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import FormHeader from '../layout/FormHeader';
-import FormStepper from '../layout/FormStepper';
 import { INTRO_KEY, SUMMARY_KEY } from './constants';
+import FormHeader from './layout/FormHeader';
+import FormStepper from './layout/FormStepper';
 
 interface Props {
+  leadingSteps?: { key: string; label: string }[];
   form: Form;
+  formTitle?: string;
   activeIndex: number;
   pageTitle: string;
   onStepClick: (key: string) => void;
@@ -51,7 +53,7 @@ const focusPageTitleAfterNavigation = () => {
   };
 };
 
-const FormFlowLayout = ({ form, activeIndex, pageTitle, onStepClick, children }: Props) => {
+const FormFlowLayout = ({ form, formTitle, activeIndex, pageTitle, onStepClick, children, leadingSteps }: Props) => {
   const { key, pathname, hash, state } = useLocation();
   const previousPathname = useRef<string | undefined>(undefined);
   const locationState = typeof state === 'object' && state ? (state as Record<string, unknown>) : undefined;
@@ -83,10 +85,10 @@ const FormFlowLayout = ({ form, activeIndex, pageTitle, onStepClick, children }:
 
   return (
     <>
-      <FormHeader form={form} pageTitle={pageTitle} />
+      <FormHeader form={form} pageTitle={pageTitle} formTitle={formTitle} />
       <FormStepper
         activeIndex={activeIndex}
-        leadingSteps={[{ key: INTRO_KEY, label: TEXTS.grensesnitt.introPage.title }]}
+        leadingSteps={leadingSteps ?? [{ key: INTRO_KEY, label: TEXTS.grensesnitt.introPage.title }]}
         trailingSteps={trailingSteps}
         onStepClick={handleStepClick}
         open={isStepperOpen}

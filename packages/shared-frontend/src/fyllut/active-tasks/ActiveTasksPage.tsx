@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
+import FormHeader from '../../form-flow/layout/FormHeader';
 import { updateSearch } from '../../utils/searchParams';
 import { useIntegration } from '../context/integration/IntegrationContext';
-import FormHeader from '../layout/FormHeader';
 import { getExitUrl, getMyPageUrl } from '../navigation/navUrls';
 import styles from './ActiveTasksPage.module.css';
 
