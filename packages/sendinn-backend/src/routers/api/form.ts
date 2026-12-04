@@ -20,7 +20,6 @@ const getForm = async (req: Request, res: Response) => {
     language,
     attachmentFilter: normalizeAttachmentCodeFilter(filter),
   });
-  res.setHeader('Cache-Control', 'no-store');
   res.json(result);
 };
 
