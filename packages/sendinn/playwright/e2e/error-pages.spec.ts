@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/test';
 
 test.describe('Error pages', () => {
   test.describe('Unavailable page', () => {
-    test('shows content, links, title and focuses the heading', async ({ readyPage: page }) => {
+    test('shows content, links, title and focuses the heading', async ({ page }) => {
       await page.goto('/sendinn/404');
 
       await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
@@ -17,7 +17,7 @@ test.describe('Error pages', () => {
       );
     });
 
-    test('uses the language from the lang parameter', async ({ readyPage: page }) => {
+    test('uses the language from the lang parameter', async ({ page }) => {
       await page.goto('/sendinn/404?lang=en');
 
       await expect(page.getByRole('heading', { level: 1, name: 'Sorry, we could not find the page' })).toBeFocused();
@@ -29,7 +29,7 @@ test.describe('Error pages', () => {
   });
 
   test.describe('Error page', () => {
-    test('shows content, title and focuses the heading when config fails to load', async ({ readyPage: page }) => {
+    test('shows content, title and focuses the heading when config fails to load', async ({ page }) => {
       await page.route('**/sendinn/api/config', (route) => route.fulfill({ status: 500 }));
       await page.goto('/sendinn/lospost');
 
@@ -40,7 +40,7 @@ test.describe('Error pages', () => {
   });
 
   test.describe('Session expired', () => {
-    test('shows a login link back to the current page when the session has expired', async ({ readyPage: page }) => {
+    test('shows a login link back to the current page when the session has expired', async ({ page }) => {
       await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 401 }));
       await page.goto('/sendinn/lospost?lang=en');
 

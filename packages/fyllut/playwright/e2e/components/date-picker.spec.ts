@@ -3,16 +3,16 @@ import { openDatePicker } from '../../helpers/date-picker';
 import { nextStep, visitForm } from '../../helpers/form';
 
 test.describe('DatePicker', () => {
-  test.beforeEach(async ({ readyPage: page }) => {
+  test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(new Date('2025-01-15'));
   });
 
   test.describe('Display', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test.beforeEach(async ({ page }) => {
       await visitForm(page, '/fyllut/datepicker/visning?sub=paper');
     });
 
-    test('shows the description and the additional description', async ({ readyPage: page }) => {
+    test('shows the description and the additional description', async ({ page }) => {
       await expect(
         page.getByRole('textbox', { name: 'Dato med beskrivelse', exact: true }),
       ).toHaveAccessibleDescription('Velg ønsket dato');
@@ -24,9 +24,7 @@ test.describe('DatePicker', () => {
       await expect(extendedDescription).toBeVisible();
     });
 
-    test('opens on the latest allowed month with month and year dropdowns and six weeks', async ({
-      readyPage: page,
-    }) => {
+    test('opens on the latest allowed month with month and year dropdowns and six weeks', async ({ page }) => {
       await openDatePicker(page, 'Dato mellom 01.01.2020 og 30.06.2024');
       const dialog = page.getByRole('dialog');
       const month = dialog.getByRole('combobox', { name: 'Måned', exact: true });
@@ -42,11 +40,11 @@ test.describe('DatePicker', () => {
   });
 
   test.describe('Validation', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test.beforeEach(async ({ page }) => {
       await visitForm(page, '/fyllut/datepicker/validering?sub=paper');
     });
 
-    test('requires only the required date and moves focus from the error link', async ({ readyPage: page }) => {
+    test('requires only the required date and moves focus from the error link', async ({ page }) => {
       const date = page.getByRole('textbox', { name: 'Dato påkrevd', exact: true });
       const error = 'Du må fylle ut: Dato påkrevd';
       await nextStep(page);
@@ -60,7 +58,7 @@ test.describe('DatePicker', () => {
       await expect(page.getByText(error, { exact: true })).toHaveCount(0);
     });
 
-    test('rejects dates outside the earliest and latest allowed date', async ({ readyPage: page }) => {
+    test('rejects dates outside the earliest and latest allowed date', async ({ page }) => {
       const earliest = page.getByRole('textbox', { name: 'Dato fra og med 10.01.2025' });
       const latest = page.getByRole('textbox', { name: 'Dato til og med 20.01.2025', exact: true });
       const earliestError = 'Datoen kan ikke være tidligere enn 10.01.2025';
@@ -81,7 +79,7 @@ test.describe('DatePicker', () => {
   });
 
   test.describe('Translation', () => {
-    test('translates the label and the description', async ({ readyPage: page }) => {
+    test('translates the label and the description', async ({ page }) => {
       await visitForm(page, '/fyllut/datepicker/visning?sub=paper&lang=en');
       await expect(page.getByRole('textbox', { name: 'Dato (dd.mm.åååå) (en)', exact: true })).toBeVisible();
       await expect(

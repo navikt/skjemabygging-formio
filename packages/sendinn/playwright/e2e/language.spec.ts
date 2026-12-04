@@ -7,17 +7,17 @@ test.describe('Language', () => {
     await signIn();
   });
 
-  test('uses bokmål without a lang parameter', async ({ readyPage: page }) => {
+  test('uses bokmål without a lang parameter', async ({ page }) => {
     await page.goto('/sendinn/lospost');
     await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();
   });
 
-  test('selects texts from the lang parameter', async ({ readyPage: page }) => {
+  test('selects texts from the lang parameter', async ({ page }) => {
     await page.goto('/sendinn/lospost?lang=en');
     await expect(page.getByRole('heading', { level: 1, name: 'Send documents to Nav' })).toBeVisible();
   });
 
-  test('keeps the rest of the query when a language is selected in the decorator', async ({ readyPage: page }) => {
+  test('keeps the rest of the query when a language is selected in the decorator', async ({ page }) => {
     await page.goto(`/sendinn/oppgave?innsendingsId=${submissionId}&lang=en`);
     await expect(page.getByRole('heading', { level: 1, name: 'Submit requested documentation' })).toBeVisible();
 
@@ -32,13 +32,13 @@ test.describe('Language', () => {
     );
   });
 
-  test('falls back to bokmål when translations fail to load', async ({ readyPage: page }) => {
+  test('falls back to bokmål when translations fail to load', async ({ page }) => {
     await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 500 }));
     await page.goto('/sendinn/lospost?lang=en');
     await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();
   });
 
-  test('falls back to bokmål for an unsupported language', async ({ readyPage: page }) => {
+  test('falls back to bokmål for an unsupported language', async ({ page }) => {
     await page.goto('/sendinn/lospost?lang=se');
     await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();
   });

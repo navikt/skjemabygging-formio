@@ -43,6 +43,7 @@ const showAllSteps = async (page: Page) => {
   await expect(page.locator('.aksel-form-progress__collapsible')).toHaveAttribute('data-state', 'open');
 };
 
+// Returns what the request sent, so the test can check the values it entered.
 const downloadApplication = async (page: Page) => {
   const download = page.waitForResponse(
     (response) =>
@@ -53,8 +54,7 @@ const downloadApplication = async (page: Page) => {
   const response = await download;
   expect(response.status()).toBe(200);
   const body = response.request().postDataJSON() as { submission: string; formPath: string };
-  expect(body.formPath).toBeTruthy();
-  expect(Object.keys(JSON.parse(body.submission).data)).not.toHaveLength(0);
+  return { formPath: body.formPath, data: JSON.parse(body.submission).data as Record<string, unknown> };
 };
 
 export { downloadApplication, expectSummaryGroup, nextStep, showAllSteps, visitForm };

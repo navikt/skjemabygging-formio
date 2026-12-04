@@ -3,7 +3,7 @@ import { downloadApplication, expectSummaryGroup, nextStep, visitForm } from '..
 
 test.describe('BankAccount', () => {
   test.describe('Display', () => {
-    test('shows the description and the extended description', async ({ readyPage: page }) => {
+    test('shows the description and the extended description', async ({ page }) => {
       await visitForm(page, '/fyllut/bankaccount/visning?sub=paper');
       await expect(
         page.getByRole('textbox', { name: 'Kontonummer med beskrivelse', exact: true }),
@@ -18,13 +18,11 @@ test.describe('BankAccount', () => {
   });
 
   test.describe('Validation', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test.beforeEach(async ({ page }) => {
       await visitForm(page, '/fyllut/bankaccount/validering?sub=paper');
     });
 
-    test('requires only the required account number and moves focus from the error link', async ({
-      readyPage: page,
-    }) => {
+    test('requires only the required account number and moves focus from the error link', async ({ page }) => {
       const account = page.getByRole('textbox', { name: 'Kontonummer påkrevd', exact: true });
       const error = 'Du må fylle ut: Kontonummer påkrevd';
       await nextStep(page);
@@ -37,7 +35,7 @@ test.describe('BankAccount', () => {
       await expect(page.getByText(error, { exact: true })).toHaveCount(0);
     });
 
-    test('rejects an invalid account number', async ({ readyPage: page }) => {
+    test('rejects an invalid account number', async ({ page }) => {
       const account = page.getByRole('textbox', { name: 'Kontonummer ikke påkrevd (valgfritt)', exact: true });
       const error = 'Dette er ikke et gyldig kontonummer. Sjekk at du har tastet riktig.';
       await account.fill('12345678901');
@@ -51,7 +49,7 @@ test.describe('BankAccount', () => {
   });
 
   test.describe('Form', () => {
-    test('fills out the form and shows the account numbers in the summary', async ({ readyPage: page }) => {
+    test('fills out the form and shows the account numbers in the summary', async ({ page }) => {
       await visitForm(page, '/fyllut/bankaccount?sub=paper');
       await page.getByRole('checkbox', { name: /Jeg bekrefter at jeg vil svare så riktig som jeg kan/ }).check();
       await nextStep(page);
@@ -79,12 +77,19 @@ test.describe('BankAccount', () => {
       ]);
       await page.getByRole('button', { name: 'Instruksjoner for innsending' }).click();
       await expect(page.getByRole('heading', { name: 'Skjemaet er ikke sendt ennå' })).toBeVisible();
-      await downloadApplication(page);
+      const { formPath, data } = await downloadApplication(page);
+      expect(formPath).toBe('bankaccount');
+      expect(data).toMatchObject({
+        kontonummer: '01234567892',
+        kontonummermedbeskrivelse: '01234567892',
+        kontonummerpakrevd: '01234567892',
+        kontonummerikkepakrevd: '01234567892',
+      });
     });
   });
 
   test.describe('Translation', () => {
-    test('translates the label and the description', async ({ readyPage: page }) => {
+    test('translates the label and the description', async ({ page }) => {
       await visitForm(page, '/fyllut/bankaccount/visning?sub=paper&lang=en');
       await expect(
         page.getByRole('textbox', { name: 'Kontonummer med beskrivelse (en)', exact: true }),

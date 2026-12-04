@@ -1,10 +1,8 @@
 import { resolve } from 'node:path';
 
-/**
- * @param {string} app
- * @returns {'dev' | 'built'}
- */
-const readPlaywrightMode = (app) => {
+type PlaywrightMode = 'dev' | 'built';
+
+const readPlaywrightMode = (app: string): PlaywrightMode => {
   const mode = process.env[`${app.toUpperCase()}_PLAYWRIGHT_MODE`] ?? 'dev';
   if (mode !== 'dev' && mode !== 'built') throw new Error(`Unsupported Playwright mode: ${mode}`);
   return mode;
@@ -12,11 +10,10 @@ const readPlaywrightMode = (app) => {
 
 /**
  * Playwright settings shared by the app suites: mode, parallelism, retries, output and reporters.
- * Each worker starts its own servers through the app's worker fixture, see playwright-worker-environment.mjs.
+ * Each worker starts its own servers through the app's worker fixture, see worker-environment.ts.
  * The app's playwright.config.ts adds `use` and passes the result to defineConfig.
- * @param {{app: string, configDir: string}} options
  */
-const createPlaywrightAppConfig = ({ app, configDir }) => {
+const createPlaywrightAppConfig = ({ app, configDir }: { app: string; configDir: string }) => {
   const envPrefix = `${app.toUpperCase()}_PLAYWRIGHT`;
   readPlaywrightMode(app);
   // Workers reload the config; inherit the run id so they write to the same output folder.
@@ -34,11 +31,12 @@ const createPlaywrightAppConfig = ({ app, configDir }) => {
     expect: { timeout: 10000 },
     outputDir: resolve(output, 'test-results'),
     reporter: [
-      /** @type {const} */ (['list']),
-      /** @type {const} */ (['json', { outputFile: resolve(output, 'results.json') }]),
-      /** @type {const} */ (['html', { open: 'never', outputFolder: resolve(output, 'html') }]),
+      ['list'] as const,
+      ['json', { outputFile: resolve(output, 'results.json') }] as const,
+      ['html', { open: 'never', outputFolder: resolve(output, 'html') }] as const,
     ],
   };
 };
 
 export { createPlaywrightAppConfig, readPlaywrightMode };
+export type { PlaywrightMode };

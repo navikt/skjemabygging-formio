@@ -12,7 +12,7 @@ const saveAndContinue = async (page: Page) => {
 
 test.describe('Resumed draft and prefill data', () => {
   test('replaces the saved identity and fills empty person data with the current prefill', async ({
-    readyPage: page,
+    page,
     useRouteVariant,
   }) => {
     await useRouteVariant('get-soknad:success-your-information-without-person-data');
@@ -44,7 +44,7 @@ test.describe('Resumed draft and prefill data', () => {
     });
   });
 
-  test('stops the user when prefill data fails', async ({ readyPage: page, useRouteVariant }) => {
+  test('stops the user when prefill data fails', async ({ page, useRouteVariant }) => {
     await useRouteVariant('get-soknad:success-your-information-with-identity');
     await page.route('**/fyllut/api/send-inn/prefill-data*', (route) =>
       route.fulfill({ status: 500, json: { message: 'Feil ved kall til SendInn for preutfylling' } }),
