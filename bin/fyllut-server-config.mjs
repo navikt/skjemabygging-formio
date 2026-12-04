@@ -1,7 +1,9 @@
 import { createAppServerConfig } from './app-server-config.mjs';
 
 /**
- * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean}} options
+ * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean,
+ *   mockServer?: 'legacy' | 'scenario', mockArgs?: string[]}} options
+ *   Cypress uses the legacy mock server. Playwright and `pnpm start:fyllut:mocks-new` use the scenario server.
  */
 const createFyllutServerConfig = ({ testMode = false, ...options }) =>
   createAppServerConfig({

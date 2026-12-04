@@ -57,7 +57,7 @@ const getMockTranslationsFromForm = (form: any, language: string = 'en') => {
   };
 };
 
-const getMockTranslationsFromComponents = (components: any[], language: string) => {
+const getMockTranslationsFromComponents = (components: any[], language: string): Record<string, string> => {
   return components.reduce((translations: Record<string, string>, component) => {
     if (component.title) {
       translations[component.title] = getTranslationValue(component.title, language);

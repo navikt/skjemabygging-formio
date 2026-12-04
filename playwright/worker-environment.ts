@@ -1,8 +1,8 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { dirname } from 'node:path';
-import type { createAppServerConfig } from '../bin/app-server-config.mjs';
+import { countPorts, type createAppServerConfig } from '../bin/app-server-config.mjs';
+import { isPortFree } from '../bin/ports.mjs';
 import type { PlaywrightMode } from './app-config';
 
 // Per server. The worker fixture timeout covers three servers in dev mode.
@@ -16,16 +16,6 @@ const PORT_RANGE_START = 20000;
 const PORT_RANGE_END = 32768;
 const PORTS_PER_WORKER = 16;
 const PORT_BLOCKS = Math.floor((PORT_RANGE_END - PORT_RANGE_START) / PORTS_PER_WORKER);
-
-const canListen = (port: number, host?: string) =>
-  new Promise<boolean>((done) => {
-    const server = createServer();
-    server.once('error', () => done(false));
-    server.listen(port, host, () => server.close(() => done(true)));
-  });
-
-// The servers listen on 127.0.0.1 or on all interfaces, so the port must be free on both.
-const isPortFree = async (port: number) => (await canListen(port, '127.0.0.1')) && (await canListen(port));
 
 /**
  * Picks free ports from a block that no other worker in the run uses.
@@ -74,11 +64,14 @@ type ServerOptions = {
 
 type ServerProcess = ReturnType<typeof spawnProcess>;
 
+type MockServer = 'legacy' | 'scenario';
+
 type ServerConfigFactory = (options: {
   repoRoot: string;
   ports: number[];
   mode: PlaywrightMode;
   testMode: boolean;
+  mockServer: MockServer;
 }) => ReturnType<typeof createAppServerConfig>;
 
 const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }: ServerOptions) => {
@@ -162,17 +155,19 @@ const startWorkerEnvironment = async ({
   mode,
   logFile,
   parallelIndex,
+  mockServer,
   createServerConfig,
 }: {
   repoRoot: string;
   mode: PlaywrightMode;
   logFile: string;
   parallelIndex: number;
+  mockServer: MockServer;
   createServerConfig: ServerConfigFactory;
 }) => {
   mkdirSync(dirname(logFile), { recursive: true });
-  const ports = await allocatePorts(4, parallelIndex);
-  const plan = createServerConfig({ repoRoot, ports, mode, testMode: true });
+  const ports = await allocatePorts(countPorts(mockServer), parallelIndex);
+  const plan = createServerConfig({ repoRoot, ports, mode, testMode: true, mockServer });
   const [mocks, backend, frontend] = plan.commands.map(([command, args, env, cwd], index): ServerOptions => ({
     name: ['Mocks', 'Backend', 'Frontend'][index],
     command,
@@ -203,6 +198,7 @@ const startWorkerEnvironment = async ({
     return {
       baseURL: plan.baseURL,
       adminURL: plan.adminURL,
+      mockServer: plan.mockServer,
       /**
        * Restarts the backend after a test that selected a variant for a route whose response the backend caches.
        * @param variantIds route variant ids such as `get-soknad:success`
@@ -226,4 +222,4 @@ const startWorkerEnvironment = async ({
 };
 
 export { startWorkerEnvironment };
-export type { ServerConfigFactory };
+export type { MockServer, ServerConfigFactory };

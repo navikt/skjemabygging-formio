@@ -19,6 +19,11 @@ reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
   waits for the config, form and translations to load. Add `?sub=paper` or
   `?sub=digital` to open a step directly.
 - `getByTestId` matches the `data-cy` attribute.
+- Each spec has its own folder with `form.ts` and `mocks.ts`. Select a
+  response with `useScenario`, not `useRouteVariant`. See "Mock server" in the
+  skill.
+- `pnpm start:fyllut:mocks-new` runs FyllUt manually against the same mock
+  data. See the `start-dev-servers` skill.
 
 ## Helpers
 

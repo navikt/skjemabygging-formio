@@ -3,7 +3,11 @@ import { createFyllutServerConfig } from '../../../../bin/fyllut-server-config.m
 import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
 const test = base.extend<AppFixtures, AppWorkerFixtures>(
-  createAppFixtures<Page>({ app: 'fyllut', createServerConfig: createFyllutServerConfig }),
+  createAppFixtures<Page>({
+    app: 'fyllut',
+    mockServer: 'scenario',
+    createServerConfig: createFyllutServerConfig,
+  }),
 );
 
 const skipUnlessBuilt = () => {

@@ -1,10 +1,10 @@
-import { expect, test } from '../../fixtures/test';
-import { downloadApplication, expectSummaryGroup, nextStep, visitForm } from '../../helpers/form';
+import { expect, test } from '../../../fixtures/test';
+import { downloadApplication, expectSummaryGroup, nextStep, visitForm } from '../../../helpers/form';
 
 test.describe('BankAccount', () => {
   test.describe('Display', () => {
     test('shows the description and the extended description', async ({ page }) => {
-      await visitForm(page, '/fyllut/bankaccount/visning?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount/visning?sub=paper');
       await expect(
         page.getByRole('textbox', { name: 'Kontonummer med beskrivelse', exact: true }),
       ).toHaveAccessibleDescription('Dette er en beskrivelse');
@@ -19,7 +19,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Validation', () => {
     test.beforeEach(async ({ page }) => {
-      await visitForm(page, '/fyllut/bankaccount/validering?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount/validering?sub=paper');
     });
 
     test('requires only the required account number and moves focus from the error link', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Form', () => {
     test('fills out the form and shows the account numbers in the summary', async ({ page }) => {
-      await visitForm(page, '/fyllut/bankaccount?sub=paper');
+      await visitForm(page, '/fyllut/componentsbankaccount?sub=paper');
       await page.getByRole('checkbox', { name: /Jeg bekrefter at jeg vil svare så riktig som jeg kan/ }).check();
       await nextStep(page);
 
@@ -78,7 +78,7 @@ test.describe('BankAccount', () => {
       await page.getByRole('button', { name: 'Instruksjoner for innsending' }).click();
       await expect(page.getByRole('heading', { name: 'Skjemaet er ikke sendt ennå' })).toBeVisible();
       const { formPath, data } = await downloadApplication(page);
-      expect(formPath).toBe('bankaccount');
+      expect(formPath).toBe('componentsbankaccount');
       expect(data).toMatchObject({
         kontonummer: '01234567892',
         kontonummermedbeskrivelse: '01234567892',
@@ -90,7 +90,7 @@ test.describe('BankAccount', () => {
 
   test.describe('Translation', () => {
     test('translates the label and the description', async ({ page }) => {
-      await visitForm(page, '/fyllut/bankaccount/visning?sub=paper&lang=en');
+      await visitForm(page, '/fyllut/componentsbankaccount/visning?sub=paper&lang=en');
       await expect(
         page.getByRole('textbox', { name: 'Kontonummer med beskrivelse (en)', exact: true }),
       ).toHaveAccessibleDescription('Dette er en beskrivelse (en)');
