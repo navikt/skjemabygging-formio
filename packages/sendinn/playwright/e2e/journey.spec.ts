@@ -208,6 +208,20 @@ test.describe('Generated paper journey', () => {
     await expect(unitSelect(page)).toHaveValue('0202');
   });
 
+  test('requires a unit on an unvisited page when validating from the summary', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await useRouteVariant('get-form:sendinn-forced-unit');
+    await page.goto('/sendinn/sendinnjourney/oppsummering');
+    await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
+    await expect(errorSummary(page).getByRole('heading')).toBeFocused();
+    await errorSummary(page)
+      .getByRole('link', { name: 'Du må fylle ut: Velg hvilken Nav-enhet som skal motta innsendingen', exact: true })
+      .click();
+    await expect(unitSelect(page)).toBeFocused();
+  });
+
   test('falls back to all supported units and never turns a lookup failure into success', async ({
     readyPage: page,
     useRouteVariant,
