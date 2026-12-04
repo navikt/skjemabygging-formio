@@ -1,5 +1,6 @@
 import { expect, test } from '../../fixtures/test';
-import { expectVisibleToUser, nextStep, visitForm } from '../../helpers/form';
+import { openDatePicker } from '../../helpers/date-picker';
+import { nextStep, visitForm } from '../../helpers/form';
 
 test.describe('DatePicker', () => {
   test.beforeEach(async ({ readyPage: page }) => {
@@ -14,7 +15,7 @@ test.describe('DatePicker', () => {
     test('should be visible and interactable', async ({ readyPage: page }) => {
       const date = page.getByLabel('Dato (dd.mm.åååå)', { exact: true });
       await expect(date).toHaveCount(1);
-      await expectVisibleToUser(date);
+      await expect(date).toBeVisible();
       await expect(date).toBeEnabled();
       await expect(date).not.toHaveAttribute('readonly');
     });
@@ -36,7 +37,7 @@ test.describe('DatePicker', () => {
       await expect(page.getByText('Mer informasjon', { exact: true })).toHaveCount(1);
       const extendedDescription = page.getByText('Utvidet informasjon om dato', { exact: true });
       await expect(extendedDescription).toHaveCount(1);
-      await expect(extendedDescription).not.toBeVisible();
+      await expect(extendedDescription).toBeHidden();
       await page.getByRole('button', { name: 'Mer informasjon', exact: true }).click();
       await expect(extendedDescription).toBeVisible();
     });
@@ -44,22 +45,17 @@ test.describe('DatePicker', () => {
     test('should open on the latest allowed month with month and year dropdowns and six weeks', async ({
       readyPage: page,
     }) => {
-      const date = page.getByLabel('Dato mellom 01.01.2020 og 30.06.2024', { exact: true });
-      const openButton = page.getByRole('button', { name: 'Åpne datovelger', exact: true });
-      await page
-        .locator('div', { has: date })
-        .filter({ has: openButton })
-        .last()
-        .getByRole('button', { name: 'Åpne datovelger', exact: true })
-        .click();
+      await openDatePicker(page, 'Dato mellom 01.01.2020 og 30.06.2024');
       const dialog = page.getByRole('dialog');
-      await expect(dialog.getByRole('combobox', { name: 'Måned', exact: true }).locator('option:checked')).toHaveText(
-        'juni',
-      );
-      await expect(dialog.getByRole('combobox', { name: 'År', exact: true }).locator('option:checked')).toHaveText(
-        '2024',
-      );
-      await expect(dialog.getByRole('grid').locator('tbody').getByRole('row')).toHaveCount(6);
+      const month = dialog.getByRole('combobox', { name: 'Måned', exact: true });
+      const year = dialog.getByRole('combobox', { name: 'År', exact: true });
+      await expect(month.getByRole('option', { selected: true })).toHaveText('juni');
+      await expect(year.getByRole('option', { selected: true })).toHaveText('2024');
+      const weeks = dialog
+        .getByRole('grid')
+        .getByRole('row')
+        .filter({ has: page.getByRole('gridcell') });
+      await expect(weeks).toHaveCount(6);
     });
   });
 

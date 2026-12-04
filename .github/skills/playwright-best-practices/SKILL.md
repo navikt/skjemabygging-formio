@@ -1,0 +1,192 @@
+---
+name: playwright-best-practices
+description: >-
+    Write, migrate, review and run Playwright browser tests in
+    skjemabygging-formio. Use this for every Playwright spec in any app,
+    including when a Cypress test moves to Playwright.
+---
+
+# Playwright best practices
+
+Use this skill to write, migrate, review or run a Playwright spec in this
+repository. Each app with Playwright tests has a guide in
+`packages/<app>/playwright/README.md`. The guide covers setup, servers, reports
+and the rules that apply only to that app. Read it as well.
+
+Load `fyllut-playwright-best-practices` for general Playwright practice. When
+that skill and this one differ, this skill applies.
+
+## Core rules
+
+- Find elements the way users perceive them. See [Locators](#locators).
+- Use assertions that wait for the expected state, such as `toBeVisible`,
+  `toHaveText` and `toHaveValue`. Do not use `waitForTimeout`, `networkidle`
+  or a one-time check such as `expect(await locator.isVisible()).toBe(true)`.
+- To check a request, start `page.waitForRequest` or `page.waitForResponse`
+  before the action that sends it, then await it.
+- Each test is independent of other tests. It passes alone, in any order and
+  beside any other test, also within the same file. It never relies on state
+  that another test left behind.
+- Fixtures set up the state a test needs. Import `test` and `expect` from the
+  app's `playwright/fixtures/test.ts`, not from `@playwright/test`.
+
+## Locators
+
+Use the first locator in this list that identifies the element:
+
+1. `getByRole` with `name`
+2. `getByLabel`
+3. `getByPlaceholder`
+4. `getByText`
+5. `getByAltText`
+6. `getByTitle`
+7. `getByTestId`, only when none of the above identifies the element
+
+- Add `exact: true` when one name is the start of another.
+- Narrow a search with `filter({ has })`, `filter({ hasText })` or by
+  chaining from a container found by role, such as a dialog or a group.
+- Only shared helpers in `playwright/helpers/` may find elements by CSS or
+  XPath. A function inside a spec file is not a shared helper. Name the helper
+  after what it finds, and add a comment that says why no user-facing locator
+  works.
+- Lint fails when a spec calls `locator()`, an element handle such as `$`,
+  `waitForSelector` or a page action with a selector. `eslint.config.mjs`
+  lists the specs the rule applies to.
+
+## What browser tests do not check
+
+Browser tests check what a user can see and do. They do not check:
+
+- CSS values such as spacing, sizes and colours
+- class names
+- behavior that a unit test or another browser test already covers
+
+Visual details are dropped. They do not move to screenshot tests.
+
+## Speed
+
+Every test adds to the CI run, and the slowest steps are page loads and
+clicks through earlier pages. Follow these rules:
+
+- Load the page once per test. Do not visit a page in `beforeEach` when the
+  test then visits it again.
+- Start at the page under test. Open a later step by its URL instead of
+  clicking through earlier steps, unless those steps are what the test checks.
+- Test HTTP status codes and server routing with the `request` fixture. It
+  sends the request without opening a browser page.
+- Keep several assertions in one test when they share the same setup. Do not
+  repeat one slow setup in many tests that each check one detail.
+- Stub calls that the test does not depend on, such as logging, with
+  `page.route` in a fixture.
+- Wait for a response or a UI state, never for a fixed time.
+- Do not raise a timeout to make a test pass. Find out what the test waits
+  for.
+
+## Mock server
+
+All apps use the mock server in `mocks/`. Each app starts it with its own
+collection in `mocks/mocks/collections.json`. The collection sets the default
+response for each route. Routes and their variants are in
+`mocks/mocks/routes/`.
+
+- To get a different response, call the `useRouteVariant` fixture with a
+  variant ID, `<route-id>:<variant-id>`, before the action that triggers the
+  call. Example: `await useRouteVariant('get-register-data-activities:success-empty')`.
+- An automatic fixture resets all variants before each test. A test does not
+  clean up its own variants.
+- Add a variant in `mocks/mocks/routes/` when no existing variant gives the
+  response the test needs. Use `mock-forms-and-test-cases` for new mock forms
+  and request body fixtures.
+- Use `page.route` only to change a response between the browser and the
+  app's own backend that no variant can produce, such as an error status.
+- The app guide says whether tests run in parallel and how that affects
+  variants.
+
+## Folders
+
+Specs are in `packages/<app>/playwright/e2e/`.
+
+- A component spec goes in `components/`. Each component has one spec, named
+  after the component in kebab-case, such as `components/date-picker.spec.ts`.
+- Other specs go in a folder named after the user flow they test:
+  `e2e/<flow>/<topic>.spec.ts`.
+- When no folder fits, add a folder named after the flow. Each migration slice
+  names the flow folders it adds in its pull request.
+- Shared helpers are in `playwright/helpers/` and fixtures in
+  `playwright/fixtures/`.
+
+## Moving tests from Cypress
+
+Write the Playwright tests from a list of behaviors, not from the Cypress
+code.
+
+1. **List the behaviors.** Read the Cypress file, its setup hooks and the
+   shared commands it calls. Write one line for each behavior they check.
+   Hooks and shared commands often check behavior too.
+2. **Mark each behavior** as one of these:
+    - user behavior
+    - regression for a known bug
+    - visual detail
+    - duplicate
+
+    Focus checks, language variants, request checks and negative assertions
+    count as user behavior.
+
+3. **Write the tests from the list.** Cover user behavior and regressions.
+   Drop visual details. Drop a duplicate and name the test that covers it.
+4. **Compare** the new tests with the list. Every behavior marked as user
+   behavior or regression has a Playwright test or unit test that covers it.
+   A matching test count or a green run does not show this.
+
+Add a comment above each Cypress test that names its Playwright counterpart
+or says that it was dropped:
+
+```ts
+// Playwright: packages/<app>/playwright/e2e/<folder>/<file>.spec.ts | <describe> > <test title>
+// Playwright: dropped (visual detail: checks the input width)
+```
+
+Older specs for a component, such as tests of a deprecated version, join the
+slice for the current version of the component. Fewer tests than in Cypress is
+an accepted result.
+
+### Pull request description
+
+The pull request lists every Cypress test it replaces and the behaviors each
+test checks. Each behavior names the test that covers it, or says why it was
+dropped:
+
+```md
+| Cypress test                  | Behavior   | Covered by                               |
+| ----------------------------- | ---------- | ---------------------------------------- |
+| `<file>.cy.ts` > <test title> | <behavior> | `<folder>/<file>.spec.ts` > <test title> |
+|                               | <behavior> | Unit test: `<file>.test.ts`              |
+|                               | <behavior> | Dropped: visual detail                   |
+```
+
+## Running
+
+Run these commands from the repository root. Playwright starts and stops the
+app and the mock server.
+
+```sh
+# Development mode
+pnpm playwright:<app>
+
+# Built mode, as in CI. The test command does not rebuild.
+pnpm build:<app>
+pnpm playwright:<app>:built
+
+# One spec. The path is relative to packages/<app>.
+pnpm playwright:<app> playwright/e2e/components/<component>.spec.ts
+
+# One test
+pnpm playwright:<app> --grep "<test title>"
+
+# Check a new or changed spec for flaky tests
+pnpm playwright:<app>:built playwright/e2e/<folder> --repeat-each=3
+```
+
+`--list`, `--headed`, `--debug` and `--ui` work as in the Playwright CLI.
+Tests that need the compiled server call `skipUnlessBuilt()` from the
+fixtures. Development mode skips them.

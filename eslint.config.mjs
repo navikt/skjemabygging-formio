@@ -7,6 +7,7 @@ import pluginChaiFriendly from 'eslint-plugin-chai-friendly';
 import pluginCypress from 'eslint-plugin-cypress';
 import _import from 'eslint-plugin-import';
 import pluginMocha from 'eslint-plugin-mocha';
+import pluginPlaywright from 'eslint-plugin-playwright';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
@@ -170,6 +171,28 @@ export default tseslint.config(
       // Playwright's use() and useRouteVariant() are fixture helpers, not React hooks.
       'react-hooks/rules-of-hooks': 'off',
       '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    // See .github/skills/playwright-best-practices. CSS and XPath belong in shared helpers, not in specs.
+    files: ['packages/fyllut/playwright/e2e/**/*.spec.ts'],
+    ...pluginPlaywright.configs['flat/recommended'],
+    rules: {
+      ...pluginPlaywright.configs['flat/recommended'].rules,
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='locator']",
+          message:
+            'Find elements by role, label, placeholder, text, alt text, title or test ID. Move CSS and XPath selectors to a shared helper in playwright/helpers/.',
+        },
+      ],
+      'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect[A-Z]'] }],
+      'playwright/no-element-handle': 'error',
+      'playwright/no-eval': 'error',
+      'playwright/no-wait-for-selector': 'error',
+      'playwright/no-wait-for-timeout': 'error',
+      'playwright/prefer-locator': 'error',
     },
   },
 );

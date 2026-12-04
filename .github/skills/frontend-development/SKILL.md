@@ -3,8 +3,8 @@ name: frontend-development
 description: >-
     Mandatory repository guidance for every frontend change or review. Always use
     for browser code, styles, UI components, hooks, state, forms, validation,
-    focus, accessibility, and Cypress UI tests in fyllut, bygger, or shared
-    frontend packages.
+    focus, accessibility, and Cypress and Playwright UI tests in fyllut, bygger,
+    or shared frontend packages.
 ---
 
 # Frontend development
@@ -13,8 +13,8 @@ Use this skill before investigating, planning, editing, or reviewing frontend
 behavior. Its rules are repository defaults, not questions for the user.
 
 This applies to browser-facing TypeScript and JavaScript, TSX/JSX, styles, UI
-state, and Cypress tests. A `.ts` extension alone does not make backend code
-frontend work.
+state, and Cypress and Playwright tests. A `.ts` extension alone does not make
+backend code frontend work.
 
 ## Package direction
 
@@ -69,8 +69,9 @@ documentation; do not rely on remembered APIs.
 - Do not override Aksel internals.
 
 Describe affected accessibility behavior as observable acceptance criteria.
-Automate stable UI behavior in Cypress, but use manual checks where a browser
-test cannot verify the outcome, such as screen-reader announcements or reflow.
+Automate stable UI behavior in browser tests, but use manual checks where a
+browser test cannot verify the outcome, such as screen-reader announcements or
+reflow.
 
 ## Forms
 
@@ -117,14 +118,19 @@ intentionally changes them.
 
 ## Testing
 
-- Use Cypress for UI behavior, interactions, focus, and end-to-end flows.
+- Write new Fyllut browser tests in Playwright by following
+  `playwright-best-practices`. Change an existing Fyllut Cypress test in
+  Cypress until a migration slice moves that file.
+- Use Cypress for Bygger UI behavior, interactions, focus, and end-to-end
+  flows.
 - Use Vitest only for isolated non-UI logic such as mappers, formatters,
   validators, and reducers.
 - Do not add or expand `@testing-library` tests. Prefer replacing affected
-  legacy coverage with Cypress.
+  legacy coverage with browser tests.
 - Cover changed failure and recovery behavior as well as the normal journey.
 
-Use `cypress-write-test` for test authoring, `start-dev-servers` for startup,
+Use `playwright-best-practices` for Playwright specs. For Cypress, use
+`cypress-write-test` for test authoring, `start-dev-servers` for startup,
 and `cypress-repo-workflow` for execution and debugging.
 
 ## Asking and exceptions
