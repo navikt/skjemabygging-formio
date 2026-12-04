@@ -152,6 +152,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.sendToNav }).as('sendButton', { type: 'static' });
     cy.get('@sendButton').dblclick();
     cy.get('@sendButton').should('be.disabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.disabled');
     cy.get('@submit.all').should('have.length', 0);
 
     cy.then(() => save.resolve());
@@ -178,6 +179,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('link', { name: 'Oppsummering' }).click();
     cy.clickSendNav();
     cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.disabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.disabled');
     cy.clickPreviousStep();
     cy.clickSaveAndContinue();
 
@@ -186,6 +188,7 @@ describe('Edits during draft saving', () => {
     cy.findByText(TEXTS.statiske.error.serverErrorTitle).should('be.visible');
     cy.get('@saveDraft.all').should('have.length', 0);
     cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.enabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.enabled');
     cy.clickSaveAndContinue();
     cy.wait('@saveDraft').its('response.statusCode').should('eq', 200);
     cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
