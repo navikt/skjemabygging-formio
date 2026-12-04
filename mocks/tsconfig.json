@@ -1,15 +1,26 @@
 {
   "compilerOptions": {
-    "target": "ES2021",
-    "module": "NodeNext",
-    "rootDir": "./",
-    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "module": "ESNext",
+    "rootDir": "..",
+    "moduleResolution": "Bundler",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noImplicitAny": false,
     "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@navikt/skjemadigitalisering-shared-domain": ["../packages/shared-domain/src"],
+      "@mocks/builders": ["./builders/index.ts"],
+      "@mocks/form-builder": ["./mocks/form-builder/index.ts"]
+    }
   },
-  "include": ["mocks/**/*.ts", "server/**/*.ts"]
+  "include": ["mocks/**/*.ts", "server/**/*.ts", "builders/**/*.ts"],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "NodeNext",
+      "moduleResolution": "NodeNext"
+    }
+  }
 }

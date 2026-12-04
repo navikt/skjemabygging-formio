@@ -1,3 +1,4 @@
+import type { SendInnApplication, SendInnMainDocument, Submission } from '@navikt/skjemadigitalisering-shared-domain';
 import type { Request, Response } from 'express';
 import type { EndpointId } from './endpoints';
 
@@ -10,8 +11,20 @@ type MockFormTranslations = {
 
 type MockForm = { form: MockFormDefinition; translations?: MockFormTranslations };
 
-/** A saved application (mellomlagring) as innsending-api stores it, before the main document is base64 encoded. */
-type MockDraft = { innsendingsId: string; [key: string]: unknown };
+/** The JSON variant of the main document, decoded. */
+type MockDraftDocument = { language: string; data: Submission };
+
+/**
+ * A saved application (mellomlagring) as innsending-api returns it, except that the JSON variant
+ * of the main document is decoded. The endpoint encodes it with base64 before it responds.
+ */
+type MockDraft = Omit<SendInnApplication, 'innsendingsId' | 'hoveddokumentVariant'> & {
+  innsendingsId: string;
+  hoveddokumentVariant: Omit<SendInnMainDocument, 'document'> & { document: MockDraftDocument | null };
+  status?: string;
+  endretDato?: string;
+  skalSlettesDato?: string;
+};
 
 type ExpectedBody = {
   body: unknown;
@@ -81,6 +94,7 @@ export type {
   Catalogue,
   EndpointMock,
   MockDraft,
+  MockDraftDocument,
   MockForm,
   MockFormDefinition,
   MockFormTranslations,

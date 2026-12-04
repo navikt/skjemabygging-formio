@@ -1,32 +1,28 @@
-import type { MockDraft } from '../../types';
+import type { SendInnApplication, SendInnMainDocument } from '@navikt/skjemadigitalisering-shared-domain';
+import type { MockDraft, MockDraftDocument } from '../../types';
 
 type SubmittedApplication = { title?: string; attachments?: { uploadStatus?: string }[] };
 
-/** innsending-api returns the main document base64 encoded. */
-const toApplicationResponse = (draft: MockDraft) => {
-  const variant = (draft.hoveddokumentVariant ?? {}) as { document?: unknown };
-  return {
-    ...draft,
-    hoveddokumentVariant: {
-      ...variant,
-      document: Buffer.from(JSON.stringify(variant.document)).toString('base64'),
-    },
-  };
-};
+type ApplicationResponse = Omit<MockDraft, 'hoveddokumentVariant'> & { hoveddokumentVariant: SendInnMainDocument };
 
-/** The backend sends the main document base64 encoded. Stored drafts keep it decoded, like the drafts in mocks.ts. */
-const fromApplicationRequest = (body: MockDraft, innsendingsId: string): MockDraft => {
-  const variant = (body.hoveddokumentVariant ?? {}) as { document?: unknown };
-  if (typeof variant.document !== 'string') return { ...body, innsendingsId };
-  return {
-    ...body,
-    innsendingsId,
-    hoveddokumentVariant: {
-      ...variant,
-      document: JSON.parse(Buffer.from(variant.document, 'base64').toString('utf-8')),
-    },
-  };
-};
+const encode = (document: MockDraftDocument | null) =>
+  document === null ? null : Buffer.from(JSON.stringify(document)).toString('base64');
+
+const decode = (document: string | null): MockDraftDocument | null =>
+  document === null ? null : JSON.parse(Buffer.from(document, 'base64').toString('utf-8'));
+
+/** innsending-api returns the JSON variant of the main document base64 encoded. */
+const toApplicationResponse = (draft: MockDraft): ApplicationResponse => ({
+  ...draft,
+  hoveddokumentVariant: { ...draft.hoveddokumentVariant, document: encode(draft.hoveddokumentVariant.document) },
+});
+
+/** The backend sends the JSON variant base64 encoded. Stored drafts keep it decoded, like the drafts in mocks.ts. */
+const fromApplicationRequest = (body: SendInnApplication, innsendingsId: string): MockDraft => ({
+  ...body,
+  innsendingsId,
+  hoveddokumentVariant: { ...body.hoveddokumentVariant, document: decode(body.hoveddokumentVariant.document) },
+});
 
 const toSubmittedResponse = (body: SubmittedApplication, innsendingsId: string) => ({
   innsendingsId,

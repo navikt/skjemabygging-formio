@@ -98,7 +98,7 @@ Each spec has its own folder with the mock data it needs:
 packages/fyllut/playwright/e2e/components/data-fetcher/
   data-fetcher.spec.ts
   form.ts       form definition, built with the builders in mocks/mocks/form-builder
-  mocks.ts      forms, drafts and scenarios for this spec
+  mocks.ts      forms, drafts and scenarios for this spec, built with mocks/builders
 ```
 
 `mocks.ts` exports `defineSpecMocks({ forms, drafts, scenarios })`:
@@ -120,8 +120,14 @@ export default defineSpecMocks({
   same form path or draft ID.
 - A folder path that starts with `static` is not allowed, because Vite serves
   `/fyllut/static*` as files.
-- Import builders from `mocks/mocks/form-builder/index.ts`. Spec files are ES
-  modules and the builders are CommonJS, so only named imports work.
+- Import form builders from `@mocks/form-builder`, and `defineSpecMocks` and
+  the draft, prefill and request body builders from `@mocks/builders`. Spec
+  files are ES modules and the form builders are CommonJS, so only named
+  imports work.
+- The aliases are `paths` in `mocks/tsconfig.json`, which tsx uses when the
+  mock server loads `mocks.ts`, and in the app's Playwright tsconfig, which
+  type-checks them. Spec files do not import `mocks.ts` or `form.ts`, so only
+  the mock server resolves the aliases at runtime.
 - A scenario maps endpoint IDs to responses. The IDs are the keys in
   `mocks/server/endpoints/`. When a test gets a 501, the backend calls an
   endpoint the server does not know. `mocks/server/README.md` describes how to
@@ -133,11 +139,23 @@ export default defineSpecMocks({
 - The server answers in this order: an override set from the terminal, the
   active scenario, then the default response for the endpoint. A request that
   no endpoint handles gets 501, and the server log names the path.
-- Drafts in `mocks.ts` are JSON files in the spec folder. A draft's
-  `skjemanr` must be the form number of a form in the same folder, so a spec
-  never depends on another spec's form. A draft that the app creates or saves
-  during a test belongs to that worker's server and is removed before the next
-  test.
+- Write saved drafts, prefill data and expected request bodies with the
+  builders in `mocks/builders/index.ts`, not as JSON files. The builders are
+  typed with the shared-domain types, so the type check fails when a shared
+  type changes and the mock data does not follow.
+    - `draft(form, { innsendingsId, submission })` takes the form number, title,
+      path and theme from the form. A draft's `skjemanr` must be the form number
+      of a form in the same folder, so a spec never depends on another spec's
+      form.
+    - `prefillData({ ... })` returns prefill data for a synthetic person. Pass
+      the values the test checks, so the reader finds them in `mocks.ts`. Return
+      it from a scenario: `'innsending.prefillData': { json: prefillData({ ... }) }`.
+    - `coverPageBody(form, { ... })` takes the form number and theme from the
+      form. Write the values the app computes, such as titles and attachment
+      lists, in `mocks.ts`. A builder that computes them with the production
+      logic would make the test pass whatever the app sends.
+- A draft that the app creates or saves during a test belongs to that worker's
+  server and is removed before the next test.
 - Shared forms from `mocks/mocks/routes/formio-api.ts` are still available.
   New specs put their forms in the spec folder.
 - Run `pnpm --dir mocks exec tsx server/index.ts --specs packages/fyllut/playwright/e2e --check` to check the mock

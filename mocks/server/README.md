@@ -27,14 +27,26 @@ packages/<app>/playwright/e2e/components/data-fetcher/
 ```
 
 ```ts
+const form = dataFetcherForm();
+
 export default defineSpecMocks({
-    forms: [{ form: dataFetcherForm(), translations: dataFetcherTranslations() }],
-    drafts: [savedDraft],
+    forms: [{ form, translations: dataFetcherTranslations() }],
+    drafts: [draft(form, { innsendingsId: '<uuid>', submission: { data: {} } })],
     scenarios: {
         'no-activities': { 'registerData.activities': { json: [] } },
     },
 });
 ```
+
+`mocks/builders/` has typed builders for saved drafts (`draft`), prefill data
+(`prefillData`) and cover page request bodies (`coverPageBody`). They use the
+shared-domain types through a type-only import, so `mocks` has no package
+dependency on shared-domain. `tsconfig.json` maps the package name to
+`packages/shared-domain/src`. Spec folders import `@mocks/builders` and
+`@mocks/form-builder` instead of long relative paths. The same file defines
+both aliases, and tsx uses them when the server loads `mocks.ts`. An app's
+Playwright tsconfig that type-checks `mocks.ts` files needs the same three
+`paths` entries.
 
 The server loads every `mocks.ts` under the folder given in `--specs`. The
 shared forms from `mocks/mocks/routes/formio-api.ts` are always loaded. A new
@@ -88,7 +100,7 @@ answers for that service.
 ```ts
 const innsendingApiEndpoints = {
     'innsending.getDraft': { method: 'get', path: `${fyllUt}/soknad/:innsendingsId`, respond: getDraft },
-    'innsending.prefillData': { method: 'get', path: `${fyllUt}/prefill-data`, respond: json(prefillData) },
+    'innsending.prefillData': { method: 'get', path: `${fyllUt}/prefill-data`, respond: json(prefillData()) },
 } satisfies EndpointGroup;
 ```
 
