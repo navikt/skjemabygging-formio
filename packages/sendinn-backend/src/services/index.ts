@@ -1,9 +1,13 @@
 import { fetchDecoratorHtml } from '@navikt/nav-dekoratoren-moduler/ssr';
 import {
   createContentService,
+  createCoverPageService,
   createDecorator,
+  createEntraIdTokenService,
   createIdportenAuth,
   createNavUnitService,
+  createRecipientService,
+  createSendinnCoverPageService,
   createSendinnFormService,
   createTokenxHandler,
 } from '@navikt/skjemadigitalisering-shared-backend';
@@ -18,6 +22,19 @@ collectDefaultMetrics({ register: metricsRegister });
 const contentService = createContentService({ baseUrl: config.formsApiUrl, source: config.contentSource });
 const sendinnFormService = createSendinnFormService({ contentService });
 const navUnitService = createNavUnitService({ baseUrl: config.norg2Url, consumerId: 'sendinn' });
+const coverPageService = createCoverPageService({ baseUrl: config.skjemabyggingProxyUrl });
+const recipientService = createRecipientService({ baseUrl: config.formsApiUrl });
+const generatorTokenService = createEntraIdTokenService({
+  tokenEndpoint: config.texas.tokenEndpoint,
+  target: `api://${config.skjemabyggingProxyClientId}/.default`,
+  devToken: config.skjemabyggingProxyDevToken,
+});
+const sendinnCoverPageService = createSendinnCoverPageService({
+  formService: sendinnFormService,
+  coverPageService,
+  recipientService,
+  getAccessToken: generatorTokenService.getAccessToken,
+});
 
 const idportenAuth = createIdportenAuth({ introspectionEndpoint: config.texas.introspectionEndpoint, logger });
 
@@ -48,6 +65,7 @@ export {
   idportenAuth,
   metricsRegister,
   navUnitService,
+  sendinnCoverPageService,
   sendinnFormService,
   tokenxForInnsendingApi,
 };

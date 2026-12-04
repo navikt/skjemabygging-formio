@@ -39,7 +39,7 @@ interface GetFormProps {
 const getForm = async <T = Form>(props: GetFormProps): Promise<T> => {
   const { baseUrl, formPath, revision, select, timeoutMs } = props;
   const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}/${encodeURIComponent(formPath)}`, select, revision);
-  logger.info('Getting form', { formPath, select, targetUrl });
+  logger.info('Getting form', { formPath, select, revision, targetUrl });
 
   return await http.get<T>(targetUrl, { timeoutMs });
 };

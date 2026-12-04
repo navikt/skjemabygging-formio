@@ -5,6 +5,7 @@ import { logger } from '../logger/logger';
 import { fetchWithOptionalSocketRetry } from './socketRetry';
 
 type MimeType =
+  | 'application/x-www-form-urlencoded'
   | 'application/json'
   | 'application/pdf'
   | 'application/octet-stream'
