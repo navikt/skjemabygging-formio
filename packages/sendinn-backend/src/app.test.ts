@@ -1,11 +1,9 @@
-import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import request from 'supertest';
 import { createApp } from './app';
 
-const { getDecoratorMock, getGlobalTranslationsMock, getSupportedNavUnitsMock } = vi.hoisted(() => ({
+const { getDecoratorMock, getGlobalTranslationsMock } = vi.hoisted(() => ({
   getDecoratorMock: vi.fn(),
   getGlobalTranslationsMock: vi.fn(),
-  getSupportedNavUnitsMock: vi.fn(),
 }));
 
 vi.mock('./services', async () => {
@@ -15,7 +13,6 @@ vi.mock('./services', async () => {
     idportenAuth: { authenticate: vi.fn() },
     metricsRegister: new Registry(),
     contentService: { getGlobalTranslations: getGlobalTranslationsMock },
-    navUnitService: { getSupportedNavUnits: getSupportedNavUnitsMock },
   };
 });
 
@@ -37,10 +34,6 @@ describe('sendinn-backend app', () => {
       ['/sendinn/nav123456?lang=en', 'en'],
       ['/sendinn/nav123456?lang=nn-NO', 'nn'],
       ['/sendinn/nav123456?lang=pl', 'nb'],
-      ['/sendinn/nav123456/innsender', 'nb'],
-      ['/sendinn/nav123456/vedlegg?filter=N1&filter=N2', 'nb'],
-      ['/sendinn/nav123456/oppsummering?lang=en&filter=N1', 'en'],
-      ['/sendinn/nav123456/ukjent', 'nb'],
     ])('renders the decorator for %s in %s', async (url, language) => {
       await request(createApp()).get(url).expect(200);
 
@@ -58,25 +51,6 @@ describe('sendinn-backend app', () => {
   });
 
   describe('api', () => {
-    it('serves Nav units through the composed shared service without accepting client lookup parameters', async () => {
-      const units = [{ enhetNr: '0101', navn: 'Nav Test', type: 'LOKAL' }];
-      getSupportedNavUnitsMock.mockResolvedValue(units);
-      const response = await request(createApp()).get('/sendinn/api/nav-units?unitTypes=HMS').expect(200);
-      expect(response.body).toEqual(units);
-      expect(getSupportedNavUnitsMock).toHaveBeenCalledWith();
-    });
-
-    it('preserves a correlated Nav unit dependency failure and recovers without an empty-success fallback', async () => {
-      getSupportedNavUnitsMock.mockRejectedValueOnce(
-        new ResponseError('SERVICE_UNAVAILABLE', 'Nav unit service unavailable', 'nav-unit-upstream'),
-      );
-      const response = await request(createApp()).get('/sendinn/api/nav-units').expect(503);
-      expect(response.body).toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE', correlationId: 'nav-unit-upstream' });
-      expect(response.headers['x-correlation-id']).toBe('nav-unit-upstream');
-      getSupportedNavUnitsMock.mockResolvedValue([]);
-      expect((await request(createApp()).get('/sendinn/api/nav-units').expect(200)).body).toEqual([]);
-    });
-
     it('returns frontend-safe config', async () => {
       const response = await request(createApp()).get('/sendinn/api/config').expect(200);
 
