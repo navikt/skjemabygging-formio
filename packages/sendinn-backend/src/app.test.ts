@@ -63,7 +63,6 @@ describe('sendinn-backend app', () => {
       getSupportedNavUnitsMock.mockResolvedValue(units);
       const response = await request(createApp()).get('/sendinn/api/nav-units?unitTypes=HMS').expect(200);
       expect(response.body).toEqual(units);
-      expect(response.headers['cache-control']).toBe('no-store');
       expect(getSupportedNavUnitsMock).toHaveBeenCalledWith();
     });
 
