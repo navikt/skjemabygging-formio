@@ -4,10 +4,7 @@ type ErrorType =
   | 'UPDATE_FAILED'
   | 'UPDATE_FAILED_NOT_FOUND'
   | 'DELETE_FAILED'
-  | 'DELETE_FAILED_NOT_FOUND'
-  | 'SUBMIT_FAILED'
-  | 'SUBMIT_FAILED_NOT_FOUND'
-  | 'SUBMIT_AND_UPDATE_FAILED';
+  | 'DELETE_FAILED_NOT_FOUND';
 
 export type MellomlagringError = {
   title?: string;
@@ -17,7 +14,6 @@ export type MellomlagringError = {
   linkText?: string;
   url?: string;
   type: ErrorType;
-  messageParams?: Record<string, any>;
 };
 
 export interface FyllutState {

@@ -17,8 +17,6 @@
       "put-soknad:success",
       "get-soknad:success-1",
       "delete-digital-application:success",
-      "put-utfylt-soknad:success",
-      "send-inn-frontend:available",
       "upload-file:success",
       "download-file-digital:success",
       "delete-nologin-application:success",

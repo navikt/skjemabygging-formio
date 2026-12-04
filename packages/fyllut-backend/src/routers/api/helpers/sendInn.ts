@@ -8,7 +8,6 @@ import {
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { logger } from '../../../logger';
 import { base64EncodeByteArray } from '../../../utils/base64';
-import { HttpError } from '../../../utils/errors/HttpError';
 
 interface HovedDokument {
   vedleggsnr: string;
@@ -17,17 +16,6 @@ interface HovedDokument {
   mimetype: 'application/json' | 'application/pdf';
   pakrevd: boolean;
   document: string | null;
-}
-
-interface Attachment {
-  vedleggsnr: string;
-  tittel: string;
-  label: string;
-  beskrivelse: string;
-  pakrevd: boolean;
-  propertyNavn: string;
-  formioId: string;
-  vedleggskjema?: string;
 }
 
 interface SendInnSoknadBody {
@@ -40,8 +28,6 @@ interface SendInnSoknadBody {
   hoveddokument: HovedDokument;
   hoveddokumentVariant: HovedDokument;
   fristForEttersendelse?: number;
-  vedleggsListe?: Attachment[];
-  kanLasteOppAnnet?: boolean;
   innsendingsId?: string;
   mellomlagringDager?: number;
 }
@@ -79,15 +65,11 @@ const assembleSendInnSoknadBody = (
     submission: Submission;
     language: TranslationLang;
     translations?: FormsApiTranslationMap;
-    attachments?: Attachment[];
-    otherDocumentation?: boolean | undefined;
     innsendingsId?: string;
   },
   idportenPid: string,
-  fyllutUrl: string,
-  submissionPdfAsByteArray: number[] | null = null,
 ): SendInnSoknadBody => {
-  const { form, submission, language, translations = {}, attachments, otherDocumentation, innsendingsId } = requestBody;
+  const { form, submission, language, translations = {}, innsendingsId } = requestBody;
   const translate = formsApiTranslationUtils.createTranslate(translations, language);
 
   const dokumentMetaData = {
@@ -100,7 +82,7 @@ const assembleSendInnSoknadBody = (
     ...dokumentMetaData,
     mimetype: 'application/pdf',
     pakrevd: true,
-    document: submissionPdfAsByteArray ? base64EncodeByteArray(submissionPdfAsByteArray) : null,
+    document: null,
   };
 
   const hoveddokumentVariant: HovedDokument = {
@@ -136,35 +118,14 @@ const assembleSendInnSoknadBody = (
     body.fristForEttersendelse = parseInt(form.properties.ettersendelsesfrist);
   }
 
-  if (attachments) {
-    body.vedleggsListe = attachments.map((attachment) => ({
-      ...attachment,
-      label: translate(attachment.label),
-      beskrivelse: translate(attachment.beskrivelse),
-      tittel: translate(attachment.tittel),
-      ...(attachment.vedleggskjema && {
-        vedleggsurl: `${fyllutUrl}/${attachment.vedleggskjema}?sub=papernocoverpage`,
-      }),
-    }));
-  }
-
-  if (otherDocumentation !== undefined) {
-    body.kanLasteOppAnnet = otherDocumentation;
-  }
-
   return body;
 };
-
-const isNotFound = (response: { status: number }, responseError: HttpError | undefined) =>
-  response.status === 404 ||
-  responseError?.http_response_body?.errorCode === 'illegalAction.applicationSentInOrDeleted';
 
 export {
   assembleSendInnSoknadBody,
   byteArrayToObject,
-  isNotFound,
   objectToByteArray,
   sanitizeInnsendingsId,
   validateInnsendingsId,
 };
-export type { Attachment, SendInnSoknadBody };
+export type { SendInnSoknadBody };
