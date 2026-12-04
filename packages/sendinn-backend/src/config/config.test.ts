@@ -6,7 +6,10 @@
 import '@navikt/skjemadigitalisering-shared-backend';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const { loggerErrorMock } = vi.hoisted(() => ({ loggerErrorMock: vi.fn() }));
+
 vi.mock('dotenv', () => ({ default: { config: vi.fn() } }));
+vi.mock('../logger', () => ({ logger: { error: loggerErrorMock } }));
 
 describe('Sendinn configuration', () => {
   beforeEach(() => {
@@ -18,6 +21,7 @@ describe('Sendinn configuration', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    loggerErrorMock.mockReset();
   });
 
   it.each(['published', 'latest'])('accepts the explicit %s source', async (source) => {
@@ -43,6 +47,7 @@ describe('Sendinn configuration', () => {
     vi.stubEnv('SENDINN_CONTENT_SOURCE', undefined);
 
     await expect(import('./config')).rejects.toThrow('Missing required environment variable: SENDINN_CONTENT_SOURCE');
+    expect(loggerErrorMock).toHaveBeenCalledWith('Missing required environment variable: SENDINN_CONTENT_SOURCE');
   });
 
   it.each(['', 'static', 'formsapi-staging', 'LATEST'])('rejects empty or unknown source %s', async (source) => {
@@ -56,6 +61,7 @@ describe('Sendinn configuration', () => {
     vi.stubEnv('SENDINN_CONTENT_SOURCE', 'latest');
 
     await expect(import('./config')).rejects.toThrow("SENDINN_CONTENT_SOURCE must be 'published' in prod-gcp");
+    expect(loggerErrorMock).toHaveBeenCalledWith("SENDINN_CONTENT_SOURCE must be 'published' in prod-gcp");
   });
 
   it('accepts published content in the production cluster', async () => {

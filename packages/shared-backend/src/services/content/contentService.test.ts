@@ -338,16 +338,19 @@ describe('createContentService', () => {
     await expect(result).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
   });
 
-  it('rejects empty success responses rather than returning empty content', async () => {
-    vi.spyOn(global, 'fetch').mockImplementation(async () => jsonResponse(null));
-    const service = createContentService({ baseUrl, source: 'latest' });
+  it.each<ContentSource>(['published', 'latest'])(
+    'rejects empty success responses from the %s source rather than returning empty content',
+    async (source) => {
+      vi.spyOn(global, 'fetch').mockImplementation(async () => jsonResponse(null));
+      const service = createContentService({ baseUrl, source });
 
-    await expect(service.getForm({ formPath })).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
-    await expect(service.getFormTranslations({ formPath, languageCode: 'en' })).rejects.toMatchObject({
-      errorCode: 'SERVICE_UNAVAILABLE',
-    });
-    await expect(service.getGlobalTranslations('en')).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
-  });
+      await expect(service.getForm({ formPath })).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
+      await expect(service.getFormTranslations({ formPath, languageCode: 'en' })).rejects.toMatchObject({
+        errorCode: 'SERVICE_UNAVAILABLE',
+      });
+      await expect(service.getGlobalTranslations('en')).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
+    },
+  );
 
   it('returns an empty map when the form has no published translations for the language', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(jsonResponse({ translations: {} }));
