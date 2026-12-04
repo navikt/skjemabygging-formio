@@ -16,6 +16,8 @@ const createSendinnServerConfig = (options) =>
     mockArgs: ['--mock.collections.selected=sendinn-base'],
     mockHealthPath: '/forms-api/v1/published-global-translations/nb',
     backendHealthPath: '/sendinn/internal/isReady',
+    // Mock route ids whose responses the backend keeps in memory. See publishedTranslationService.
+    routesCachedByBackend: ['get-published-global-translations'],
   });
 
 export { createSendinnServerConfig };

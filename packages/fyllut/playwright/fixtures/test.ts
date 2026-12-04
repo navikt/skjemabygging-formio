@@ -1,8 +1,12 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { resolve } from 'node:path';
+import { createFyllutServerConfig } from '../../../../bin/fyllut-server-config.mjs';
+import { readPlaywrightMode } from '../../../../bin/playwright-app-config.mjs';
+import { startWorkerEnvironment } from '../../../../bin/playwright-worker-environment.mjs';
 import { restoreRouteVariants, useRouteVariant } from '../../../../mocks/mock-client';
 
-type TestOptions = {
-  mockAdminURL: string;
+type WorkerFixtures = {
+  appEnvironment: Awaited<ReturnType<typeof startWorkerEnvironment>>;
 };
 type Fixtures = {
   resetMocks: void;
@@ -10,17 +14,40 @@ type Fixtures = {
   useRouteVariant: (id: string) => Promise<void>;
 };
 
-const test = base.extend<TestOptions & Fixtures>({
-  mockAdminURL: ['', { option: true }],
+const test = base.extend<Fixtures, WorkerFixtures>({
+  appEnvironment: [
+    // Playwright reads fixture dependencies from the destructuring pattern, so it must be present.
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use, workerInfo) => {
+      const environment = await startWorkerEnvironment({
+        repoRoot: resolve(import.meta.dirname, '../../../..'),
+        mode: readPlaywrightMode('fyllut'),
+        logFile: resolve(workerInfo.project.outputDir, '../servers', `worker-${workerInfo.workerIndex}.log`),
+        parallelIndex: workerInfo.parallelIndex,
+        createServerConfig: createFyllutServerConfig,
+      });
+      await use(environment);
+      await environment.stop();
+    },
+    { scope: 'worker', timeout: 240000 },
+  ],
+  baseURL: async ({ appEnvironment }, use) => {
+    await use(appEnvironment.baseURL);
+  },
   resetMocks: [
-    async ({ mockAdminURL }, use) => {
-      await restoreRouteVariants(mockAdminURL);
+    async ({ appEnvironment }, use) => {
+      await restoreRouteVariants(appEnvironment.adminURL);
       await use();
     },
     { auto: true },
   ],
-  useRouteVariant: async ({ mockAdminURL }, use) => {
-    await use((id) => useRouteVariant(mockAdminURL, id));
+  useRouteVariant: async ({ appEnvironment }, use) => {
+    const selected: string[] = [];
+    await use(async (id) => {
+      selected.push(id);
+      await useRouteVariant(appEnvironment.adminURL, id);
+    });
+    await appEnvironment.clearBackendCaches(selected);
   },
   readyPage: async ({ page }, use) => {
     await preparePage(page);
@@ -40,4 +67,3 @@ const skipUnlessBuilt = () => {
 };
 
 export { expect, skipUnlessBuilt, test };
-export type { TestOptions };

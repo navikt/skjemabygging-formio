@@ -5,9 +5,10 @@ import { resolve } from 'node:path';
  * with its frontend in packages/<app>.
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean, app: string,
  *   createBackendEnv: (mockURL: string) => Record<string, string>, mockArgs?: string[],
- *   mockHealthPath: string, backendHealthPath: string}} options
+ *   mockHealthPath: string, backendHealthPath: string, routesCachedByBackend?: string[]}} options
  * @returns {{baseURL: string, mockURL: string, adminURL: string, backendURL: string,
- *   commands: [string, string[], Record<string, string>, string][], healthURLs: string[]}}
+ *   commands: [string, string[], Record<string, string>, string][], healthURLs: string[],
+ *   routesCachedByBackend: string[]}}
  */
 const createAppServerConfig = ({
   repoRoot,
@@ -19,6 +20,7 @@ const createAppServerConfig = ({
   mockArgs = [],
   mockHealthPath,
   backendHealthPath,
+  routesCachedByBackend = [],
 }) => {
   const [mockPort, mockAdminPort, backendPort, frontendPort] = ports;
   const mockURL = `http://127.0.0.1:${mockPort}`;
@@ -38,6 +40,7 @@ const createAppServerConfig = ({
     mockURL,
     adminURL,
     backendURL,
+    routesCachedByBackend,
     commands: [
       [
         process.execPath,

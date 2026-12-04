@@ -35,8 +35,13 @@ jobs:
       - run: pnpm build:fyllut
       - name: Run the built pilot
         run: pnpm playwright:fyllut:built
+      - name: Check for flaky tests
+        id: results
+        if: ${{ !cancelled() }}
+        run: node bin/playwright-ci-summary.mjs packages/fyllut
       - name: Upload Playwright reports
-        if: failure()
+        id: upload
+        if: ${{ failure() || steps.results.outputs.flaky == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fyllut-playwright-${{ github.run_id }}-${{ github.run_attempt }}
@@ -45,6 +50,12 @@ jobs:
           path: |
             packages/fyllut/.runtime/playwright/*/html/
             packages/fyllut/.runtime/playwright/*/results.json
+            packages/fyllut/.runtime/playwright/*/servers/
+      - name: Write job summary
+        if: ${{ !cancelled() && steps.results.outcome == 'success' }}
+        run: node bin/playwright-ci-summary.mjs packages/fyllut --summary
+        env:
+          REPORT_URL: ${{ steps.upload.outputs.artifact-url }}
 
   sendinn:
     runs-on: ubuntu-latest-8-cores
@@ -65,8 +76,13 @@ jobs:
       - run: pnpm build:sendinn
       - name: Run the built Sendinn suite
         run: pnpm playwright:sendinn:built
+      - name: Check for flaky tests
+        id: results
+        if: ${{ !cancelled() }}
+        run: node bin/playwright-ci-summary.mjs packages/sendinn
       - name: Upload Playwright reports
-        if: failure()
+        id: upload
+        if: ${{ failure() || steps.results.outputs.flaky == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sendinn-playwright-${{ github.run_id }}-${{ github.run_attempt }}
@@ -75,3 +91,9 @@ jobs:
           path: |
             packages/sendinn/.runtime/playwright/*/html/
             packages/sendinn/.runtime/playwright/*/results.json
+            packages/sendinn/.runtime/playwright/*/servers/
+      - name: Write job summary
+        if: ${{ !cancelled() && steps.results.outcome == 'success' }}
+        run: node bin/playwright-ci-summary.mjs packages/sendinn --summary
+        env:
+          REPORT_URL: ${{ steps.upload.outputs.artifact-url }}
