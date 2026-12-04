@@ -94,9 +94,9 @@ const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoo
         errors.push(`${owner}: a draft has no innsendingsId`);
         return;
       }
-      if (typeof draft.skjemanr !== 'string' || !ownFormNumbers.has(draft.skjemanr)) {
+      if (!ownFormNumbers.has(draft.skjemanr)) {
         errors.push(
-          `${owner}: draft ${draft.innsendingsId} has the form number ${String(draft.skjemanr)}, which no form in the folder has`,
+          `${owner}: draft ${draft.innsendingsId} has the form number ${draft.skjemanr}, which no form in the folder has`,
         );
       }
       const existing = catalogue.drafts.get(draft.innsendingsId);

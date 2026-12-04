@@ -11,7 +11,7 @@ import {
   panel,
   surname,
   textField,
-} from '../../../../../mocks/mocks/form-builder';
+} from '@mocks/form-builder';
 
 const resumedDraftPrefillForm = () =>
   form({

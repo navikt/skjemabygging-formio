@@ -1,4 +1,4 @@
-import { datePicker, form, getMockTranslationsFromForm, panel } from '../../../../../mocks/mocks/form-builder';
+import { datePicker, form, getMockTranslationsFromForm, panel } from '@mocks/form-builder';
 
 const datePickerForm = () => {
   const formNumber = 'datepicker';
