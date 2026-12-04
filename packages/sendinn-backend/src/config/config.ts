@@ -1,5 +1,6 @@
 import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
 import dotenv from 'dotenv';
+import { logger } from '../logger';
 
 if (process.env.NODE_ENV !== 'test') {
   dotenv.config({ quiet: true });
@@ -10,11 +11,16 @@ const isDevelopment = nodeEnv === 'development';
 const isTest = nodeEnv === 'test';
 const isProduction = nodeEnv === 'production';
 
+const failConfiguration = (message: string): never => {
+  logger.error(message);
+  throw new Error(message);
+};
+
 const env = (name: string, developmentValue?: string) => {
   const value = process.env[name] ?? (isDevelopment || isTest ? developmentValue : undefined);
 
   if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
+    return failConfiguration(`Missing required environment variable: ${name}`);
   }
 
   return value;
@@ -23,10 +29,10 @@ const env = (name: string, developmentValue?: string) => {
 const readContentSource = (): ContentSource => {
   const source = env('SENDINN_CONTENT_SOURCE', 'latest');
   if (!isContentSource(source)) {
-    throw new Error("SENDINN_CONTENT_SOURCE must be 'published' or 'latest'");
+    return failConfiguration("SENDINN_CONTENT_SOURCE must be 'published' or 'latest'");
   }
   if (process.env.NAIS_CLUSTER_NAME === 'prod-gcp' && source !== 'published') {
-    throw new Error("SENDINN_CONTENT_SOURCE must be 'published' in prod-gcp");
+    return failConfiguration("SENDINN_CONTENT_SOURCE must be 'published' in prod-gcp");
   }
   return source;
 };
