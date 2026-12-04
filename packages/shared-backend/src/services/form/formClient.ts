@@ -3,6 +3,7 @@ import http from '../../shared/http/http';
 import { logger } from '../../shared/logger/logger';
 
 const formsUrl = 'v1/forms';
+const formPublicationsUrl = 'v1/form-publications';
 
 const withSearchParams = (url: string, select?: string, revision?: number) => {
   const searchParams = new URLSearchParams();
@@ -33,19 +34,33 @@ interface GetFormProps {
   formPath: string;
   revision?: number;
   select?: string;
+  timeoutMs?: number;
 }
 const getForm = async <T = Form>(props: GetFormProps): Promise<T> => {
-  const { baseUrl, formPath, revision, select } = props;
-  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}/${formPath}`, select, revision);
-
+  const { baseUrl, formPath, revision, select, timeoutMs } = props;
+  const targetUrl = withSearchParams(`${baseUrl}/${formsUrl}/${encodeURIComponent(formPath)}`, select, revision);
   logger.info('Getting form', { formPath, select, targetUrl });
 
-  return await http.get<T>(targetUrl);
+  return await http.get<T>(targetUrl, { timeoutMs });
+};
+
+interface GetPublishedFormProps {
+  baseUrl: string;
+  formPath: string;
+  timeoutMs?: number;
+}
+const getPublishedForm = async <T = Form>(props: GetPublishedFormProps): Promise<T> => {
+  const { baseUrl, formPath, timeoutMs } = props;
+  const targetUrl = `${baseUrl}/${formPublicationsUrl}/${encodeURIComponent(formPath)}`;
+  logger.info('Getting published form', { formPath, targetUrl });
+
+  return await http.get<T>(targetUrl, { timeoutMs });
 };
 
 const formClient = {
   getForms,
   getForm,
+  getPublishedForm,
 };
 
 export default formClient;
