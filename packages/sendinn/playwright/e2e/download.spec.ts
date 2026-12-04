@@ -154,13 +154,33 @@ test.describe('Paper cover-page download', () => {
     );
   });
 
-  test('uses the loaded language fallback and empty normalized filter without adding the deferred selection guard', async ({
+  test('requires a selection with the loaded language fallback and empty normalized filter before downloading a later document', async ({
     readyPage: page,
     useRouteVariant,
   }) => {
     await useRouteVariant('get-form:sendinn-hidden-user-type');
+    await useRouteVariant('foersteside:success-tc08f-sendinn-description');
+    let requests = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/cover-page')) requests += 1;
+    });
     await page.goto('/sendinn/sendinnjourney?lang=nn&filter=%20,%20');
     await expect(page.getByRole('checkbox')).toHaveCount(2);
+    await nextStep(page);
+    await expect(page.getByTestId('error-summary').getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
+    const attachmentGroup = page.locator('#input-sendinnAttachments');
+    await expect(attachmentGroup.getByText('Du må velge minst ett vedlegg', { exact: true })).toHaveCount(1);
+    for (const checkbox of await page.getByRole('checkbox').all()) {
+      await expect(checkbox).toHaveAccessibleDescription(/Du må velge minst ett vedlegg/);
+    }
+    await page.getByTestId('error-summary').getByRole('link').click();
+    await expect(page.getByRole('checkbox').first()).toBeFocused();
+    expect(requests).toBe(0);
+    await page
+      .getByRole('group', { name: /Other document/ })
+      .getByRole('checkbox')
+      .check();
+    await page.getByRole('textbox').fill('Additional evidence');
     await nextStep(page);
     await goToPaperSubmission(page);
     const responsePromise = page.waitForResponse('**/sendinn/api/cover-page');
@@ -170,8 +190,10 @@ test.describe('Paper cover-page download', () => {
     expect(response.status()).toBe(200);
     const body = response.request().postDataJSON();
     expect(body).toMatchObject({ language: 'nb', attachmentFilter: [] });
-    expect(JSON.stringify(body.submission)).not.toContain('leggerVedNaa');
+    expect(body.submission.data.sendinnAttachment2.other[0].value).toBe('leggerVedNaa');
+    expect(body.submission.data.sendinnAttachment1?.evidence?.value).not.toBe('leggerVedNaa');
     await expectPdf(await download);
+    expect(requests).toBe(1);
   });
 
   test('starts over on a full reload without storing answers in the route', async ({
@@ -186,7 +208,7 @@ test.describe('Paper cover-page download', () => {
     await page.reload();
     await expect(page.getByTestId('error-summary').getByRole('heading')).toBeFocused();
     await expect(downloadButton(page)).toHaveCount(0);
-    await page.getByTestId('error-summary').getByRole('link').click();
+    await page.getByTestId('error-summary').getByRole('link').first().click();
     await expect(unitSelect(page)).toBeFocused();
     await expect(unitSelect(page)).toHaveValue('');
   });
@@ -254,6 +276,7 @@ test.describe('Paper cover-page download', () => {
 
   test('validates direct paper submission navigation and blocks an empty available list before any download', async ({
     readyPage: page,
+    useRouteVariant,
   }) => {
     let downloads = 0;
     page.on('request', (request) => {
@@ -262,11 +285,62 @@ test.describe('Paper cover-page download', () => {
     await page.goto('/sendinn/sendinnjourney/send-i-posten');
     await expect(page.getByTestId('error-summary').getByRole('heading')).toBeFocused();
     await expect(downloadButton(page)).toHaveCount(0);
+    await useRouteVariant('get-form:sendinn-hidden-user-type');
+    await page.goto('/sendinn/sendinnjourney/send-i-posten?filter=N6');
+    const errors = page.getByTestId('error-summary');
+    await expect(errors.getByRole('heading')).toBeFocused();
+    await expect(errors.getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
+    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/sendinnjourney/oppsummering');
+    await expect(downloadButton(page)).toHaveCount(0);
+    await errors.getByRole('link').click();
+    await expect(page.getByRole('checkbox')).toBeFocused();
+    await expect(page.locator('#input-sendinnAttachments')).toContainText('Du må velge minst ett vedlegg');
     await page.goto('/sendinn/sendinnjourney/send-i-posten?filter=unknown');
     await expect(
       page.getByText('Ingen dokumenter passer med denne lenken. Gå tilbake og kontroller lenken du brukte.'),
     ).toBeVisible();
     await expect(downloadButton(page)).toHaveCount(0);
     expect(downloads).toBe(0);
+  });
+
+  test('revalidates latest selections on the summary and a history entry before allowing another download', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await useRouteVariant('foersteside:success-tc08e-sendinn');
+    await reachPaperSubmission(page, useRouteVariant);
+    let requests = 0;
+    page.on('request', (request) => {
+      if (request.url().endsWith('/api/cover-page')) requests += 1;
+    });
+    await previousStep(page);
+    await previousStep(page);
+    await page.getByRole('checkbox').uncheck();
+    await page.goBack();
+    await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
+    const errors = page.getByTestId('error-summary');
+    await expect(errors.getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
+    await expect(downloadButton(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/sendinnjourney/oppsummering');
+    await expect(errors.getByRole('heading')).toBeFocused();
+    await expect(errors.getByRole('link')).toHaveText('Du må velge minst ett vedlegg');
+    await expect(downloadButton(page)).toHaveCount(0);
+    expect(requests).toBe(0);
+    await errors.getByRole('link').click();
+    await expect(page.getByRole('checkbox')).toBeFocused();
+    await expect(page.getByRole('checkbox')).not.toBeChecked();
+    await page.getByRole('checkbox').check();
+    await nextStep(page);
+    await goToPaperSubmission(page);
+    await selectDecoratorLanguage(page, 'en');
+    const response = page.waitForResponse('**/sendinn/api/cover-page');
+    const download = page.waitForEvent('download');
+    await downloadButton(page).click();
+    const result = await response;
+    expect(result.status()).toBe(200);
+    expect(result.request().postDataJSON().submission.data.navUnit).toBe('0101');
+    await expectPdf(await download);
+    expect(requests).toBe(1);
   });
 });

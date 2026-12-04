@@ -38,7 +38,7 @@ test.describe('Paper form loading', () => {
       translations: { 'First document': { en: 'First document (en)' } },
     });
     expect(JSON.stringify(result.form.components)).not.toContain('applicationOnly');
-    expect(result.form.components.at(-1).components).toMatchObject([
+    expect(result.form.components.at(-1).components[0].components).toMatchObject([
       { key: 'sendinnAttachment1', components: [{ key: 'firstDocument' }] },
       { key: 'sendinnAttachment2', components: [{ key: 'secondDocument' }] },
     ]);

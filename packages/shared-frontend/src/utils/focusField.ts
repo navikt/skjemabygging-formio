@@ -10,7 +10,8 @@ const focusField = (element: HTMLElement, preferInputFocus = false): boolean => 
         element.querySelector<HTMLElement>(buttonSelector) ??
         (isFocusableField ? element : element.querySelector<HTMLElement>('[tabindex]')));
   if (!target) return false;
-  element.scrollIntoView({ block: 'center' });
+  // Scroll to what gets focus: centering a tall group could leave its first input off screen.
+  target.scrollIntoView({ block: 'center' });
   target.focus({ preventScroll: true });
   return document.activeElement === target;
 };

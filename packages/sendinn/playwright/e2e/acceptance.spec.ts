@@ -34,6 +34,11 @@ test.describe('Paper acceptance through the real backend', () => {
     await page.goto('/sendinn/sendinnjourney?lang=nn&filter=N1');
     await expect(page.locator('html')).toHaveAttribute('lang', 'nn');
     await expect(page.getByRole('group', { name: /Evidence document \(nn\)/ })).toBeVisible();
+    await nextStep(page);
+    await expect(page.getByTestId('error-summary').getByRole('link')).toHaveText('Du må velje minst eitt vedlegg');
+    await page.getByTestId('error-summary').getByRole('link').click();
+    await expect(page.getByRole('checkbox')).toBeFocused();
+    await scanPage(page);
     await page.getByRole('checkbox').check();
     await nextStep(page);
     await expect(page.getByTestId('form-summary-panel')).toContainText('Evidence document (nn)');
@@ -61,7 +66,10 @@ test.describe('Paper acceptance through the real backend', () => {
     await page.keyboard.press('Space');
     await page.getByRole('textbox').fill('03876399856');
     await nextStep(page);
-    await expect(page.getByRole('group')).toHaveText([/Evidence document \(en\)/, /Other document \(en\)/]);
+    await expect(page.locator('#input-sendinnAttachments').getByRole('group')).toHaveText([
+      /Evidence document \(en\)/,
+      /Other document \(en\)/,
+    ]);
     const choices = page.getByRole('checkbox');
     await expect(choices.nth(0)).not.toBeChecked();
     await expect(choices.nth(1)).not.toBeChecked();

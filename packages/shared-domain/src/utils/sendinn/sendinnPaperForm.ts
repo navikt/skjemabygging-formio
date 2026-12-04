@@ -5,6 +5,9 @@ import { createAttachmentCodeFilter } from '../attachment/attachmentCodeFilter';
 import { flattenComponents } from '../form/componentUtil';
 import { createSendinnUserTypeComponents } from './sendinnUserType';
 
+const SENDINN_ATTACHMENTS_KEY = 'vedlegg';
+const SENDINN_ATTACHMENT_GROUP_KEY = 'sendinnAttachments';
+
 interface SendinnPaperFormContext {
   attachmentFilter: readonly string[];
 }
@@ -29,6 +32,17 @@ const toSendinnAttachment = (source: Component): Component => ({
 
 const createSendinnPanel = (key: string, label: string, components: Component[]): Component =>
   createPanel({ key, label, title: label, components });
+
+const createSendinnAttachmentGroup = (attachments: Component[]): Component => ({
+  type: 'fieldset',
+  key: SENDINN_ATTACHMENT_GROUP_KEY,
+  label: TEXTS.statiske.attachment.selectAttachments,
+  legend: TEXTS.statiske.attachment.selectAttachments,
+  backgroundColor: false,
+  input: false,
+  validate: { minAnswered: 1, minAnsweredMessage: TEXTS.statiske.sendinn.selectAttachment },
+  components: attachments,
+});
 
 /**
  * Both server paths must pass the same normalized filter. Eligibility is checked against the
@@ -56,7 +70,11 @@ const convertToSendinnPaperForm = (source: Form, { attachmentFilter }: SendinnPa
     ...(userTypeComponents.length
       ? [createSendinnPanel('innsender', TEXTS.statiske.identity.submissionFor, userTypeComponents)]
       : []),
-    createSendinnPanel('vedlegg', TEXTS.statiske.staticPdf.ettersendingTitle, attachments),
+    createSendinnPanel(
+      SENDINN_ATTACHMENTS_KEY,
+      TEXTS.statiske.staticPdf.ettersendingTitle,
+      attachments.length > 0 ? [createSendinnAttachmentGroup(attachments)] : [],
+    ),
   ];
 
   return {
@@ -68,5 +86,5 @@ const convertToSendinnPaperForm = (source: Form, { attachmentFilter }: SendinnPa
   };
 };
 
-export { convertToSendinnPaperForm };
+export { convertToSendinnPaperForm, SENDINN_ATTACHMENTS_KEY };
 export type { SendinnPaperFormContext };

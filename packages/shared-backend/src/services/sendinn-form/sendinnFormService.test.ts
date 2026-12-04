@@ -62,7 +62,7 @@ describe('createSendinnFormService', () => {
         properties: { submissionTypes: ['PAPER'] },
       },
     });
-    expect(result.form.components.at(-1)?.components).toMatchObject([
+    expect(result.form.components.at(-1)?.components?.[0]?.components).toMatchObject([
       { key: 'sendinnAttachment2', components: [{ key: 'second', label: 'Second document' }] },
     ]);
     expect(JSON.stringify(result.form.components)).not.toContain('applicationQuestion');
