@@ -175,7 +175,7 @@ export default tseslint.config(
   },
   {
     // See .github/skills/playwright-best-practices. CSS and XPath belong in shared helpers, not in specs.
-    files: ['packages/fyllut/playwright/e2e/**/*.spec.ts'],
+    files: ['packages/fyllut/playwright/e2e/**/*.spec.ts', 'packages/sendinn/playwright/e2e/**/*.spec.ts'],
     ...pluginPlaywright.configs['flat/recommended'],
     rules: {
       ...pluginPlaywright.configs['flat/recommended'].rules,

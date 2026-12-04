@@ -21,6 +21,9 @@ that skill and this one differ, this skill applies.
 - Use assertions that wait for the expected state, such as `toBeVisible`,
   `toHaveText` and `toHaveValue`. Do not use `waitForTimeout`, `networkidle`
   or a one-time check such as `expect(await locator.isVisible()).toBe(true)`.
+- Before you assert that something is absent, such as with `toHaveCount(0)`
+  or `toBeHidden`, assert a state that shows the action has finished. An
+  absence check right after a click passes before the page has reacted.
 - To check a request, start `page.waitForRequest` or `page.waitForResponse`
   before the action that sends it, then await it.
 - Each test is independent of other tests. See [Parallel tests](#parallel-tests).
@@ -228,6 +231,8 @@ pnpm playwright:<app>:built playwright/e2e/<folder> --repeat-each=3 --workers=4
 ```
 
 `--list`, `--headed`, `--debug` and `--ui` work as in the Playwright CLI.
+Add options directly after the script name, without `--`. With `--`,
+Playwright ignores them and runs with the defaults, without an error.
 Tests that need the compiled server call `skipUnlessBuilt()` from the
 fixtures. Development mode skips them. In development mode each worker also
 starts two Vite servers. If Vite exits with `EMFILE`, add

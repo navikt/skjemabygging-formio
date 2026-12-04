@@ -37,32 +37,24 @@ const nextStep = async (page: Page) => {
   await page.getByRole('button', { name: /^(Neste steg|Next step)$/ }).click();
 };
 
+// Aksel's FormProgress sets no aria-expanded, so only the collapsible's data-state shows that the steps are open.
 const showAllSteps = async (page: Page) => {
   await page.getByRole('button', { name: /Vis alle steg|Show all steps/ }).click();
   await expect(page.locator('.aksel-form-progress__collapsible')).toHaveAttribute('data-state', 'open');
-  await expect(page.locator('.aksel-form-progress__collapsible')).toHaveCSS('opacity', '1');
 };
 
 const downloadApplication = async (page: Page) => {
-  const request = page.waitForRequest(
-    (request) =>
-      request.method() === 'POST' && request.url().includes('/fyllut/api/documents/cover-page-and-application'),
+  const download = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/fyllut/api/documents/cover-page-and-application'),
   );
   await page.getByRole('button', { name: /^(Last ned skjema|Download form)$/ }).click();
-  const sent = await request;
-  const payload: unknown = sent.postDataJSON();
-  expect(payload && typeof payload === 'object' && !Array.isArray(payload)).toBeTruthy();
-  const body = payload as { submission?: string; formPath?: string };
-  expect(body.submission).toBeTruthy();
+  const response = await download;
+  expect(response.status()).toBe(200);
+  const body = response.request().postDataJSON() as { submission: string; formPath: string };
   expect(body.formPath).toBeTruthy();
-  const submission: unknown = JSON.parse(body.submission!);
-  expect(submission && typeof submission === 'object' && 'data' in submission).toBeTruthy();
-  const data = (submission as { data: unknown }).data;
-  expect(data && typeof data === 'object' && Object.keys(data).length).toBeTruthy();
-  const response = await sent.response();
-  if (!response) throw new Error('PDF_DOWNLOAD_RESPONSE_MISSING');
-  const error = await response.finished();
-  if (error) throw new Error('PDF_DOWNLOAD_RESPONSE_INCOMPLETE', { cause: error });
+  expect(Object.keys(JSON.parse(body.submission).data)).not.toHaveLength(0);
 };
 
 export { downloadApplication, expectSummaryGroup, nextStep, showAllSteps, visitForm };

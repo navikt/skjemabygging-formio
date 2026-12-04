@@ -3,24 +3,14 @@ import { downloadApplication, expectSummaryGroup, nextStep, visitForm } from '..
 
 test.describe('BankAccount', () => {
   test.describe('Display', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test('shows the description and the extended description', async ({ readyPage: page }) => {
       await visitForm(page, '/fyllut/bankaccount/visning?sub=paper');
-    });
-
-    test('should be visible and interactable', async ({ readyPage: page }) => {
-      await expect(page.getByRole('textbox', { name: 'Kontonummer', exact: true })).toHaveCount(1);
-      const account = page.getByLabel('Kontonummer', { exact: true });
-      await expect(account).toBeVisible();
-      await expect(account).toBeEnabled();
-      await expect(account).not.toHaveAttribute('readonly');
-    });
-
-    test('should have description', async ({ readyPage: page }) => {
-      const account = page.getByLabel('Kontonummer med beskrivelse', { exact: true });
-      await expect(account).toHaveAccessibleDescription('Dette er en beskrivelse');
+      await expect(
+        page.getByRole('textbox', { name: 'Kontonummer med beskrivelse', exact: true }),
+      ).toHaveAccessibleDescription('Dette er en beskrivelse');
       await expect(page.getByText('Dette er en beskrivelse', { exact: true })).toBeVisible();
+
       const extendedDescription = page.getByText('Dette er utvidet beskrivelse', { exact: true });
-      await expect(extendedDescription).toHaveCount(1);
       await expect(extendedDescription).toBeHidden();
       await page.getByRole('button', { name: 'mer', exact: true }).click();
       await expect(extendedDescription).toBeVisible();
@@ -32,9 +22,25 @@ test.describe('BankAccount', () => {
       await visitForm(page, '/fyllut/bankaccount/validering?sub=paper');
     });
 
-    test('should validate with required', async ({ readyPage: page }) => {
-      const account = page.getByLabel('Kontonummer påkrevd', { exact: true });
+    test('requires only the required account number and moves focus from the error link', async ({
+      readyPage: page,
+    }) => {
+      const account = page.getByRole('textbox', { name: 'Kontonummer påkrevd', exact: true });
       const error = 'Du må fylle ut: Kontonummer påkrevd';
+      await nextStep(page);
+      await expect(page.getByText(error, { exact: true })).toHaveCount(2);
+      await expect(page.getByText('Du må fylle ut: Kontonummer ikke påkrevd', { exact: true })).toHaveCount(0);
+
+      await page.getByRole('link', { name: error, exact: true }).click();
+      await expect(account).toBeFocused();
+      await account.fill('01234567892');
+      await expect(page.getByText(error, { exact: true })).toHaveCount(0);
+    });
+
+    test('rejects an invalid account number', async ({ readyPage: page }) => {
+      const account = page.getByRole('textbox', { name: 'Kontonummer ikke påkrevd (valgfritt)', exact: true });
+      const error = 'Dette er ikke et gyldig kontonummer. Sjekk at du har tastet riktig.';
+      await account.fill('12345678901');
       await nextStep(page);
       await expect(page.getByText(error, { exact: true })).toHaveCount(2);
       await page.getByRole('link', { name: error, exact: true }).click();
@@ -42,44 +48,24 @@ test.describe('BankAccount', () => {
       await account.fill('01234567892');
       await expect(page.getByText(error, { exact: true })).toHaveCount(0);
     });
-
-    test('should not be required', async ({ readyPage: page }) => {
-      await nextStep(page);
-      await expect(page.getByLabel('Kontonummer ikke påkrevd (valgfritt)', { exact: true })).toHaveCount(1);
-      await expect(page.getByText('Du må fylle ut: Kontonummer ikke påkrevd', { exact: true })).toHaveCount(0);
-    });
-
-    test('should validate invalid account number', async ({ readyPage: page }) => {
-      const account = page.getByLabel('Kontonummer ikke påkrevd (valgfritt)');
-      const error = 'Dette er ikke et gyldig kontonummer. Sjekk at du har tastet riktig.';
-      await account.fill('12345678901');
-      await nextStep(page);
-      await expect(page.getByText(error, { exact: true })).toHaveCount(2);
-      await page.getByRole('link', { name: error }).click();
-      await expect(account).toBeFocused();
-      await account.clear();
-      await account.fill('01234567892');
-      await expect(page.getByText(error, { exact: true })).toHaveCount(0);
-    });
   });
 
   test.describe('Form', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test('fills out the form and shows the account numbers in the summary', async ({ readyPage: page }) => {
       await visitForm(page, '/fyllut/bankaccount?sub=paper');
-    });
-
-    test('should test filling out a full form', async ({ readyPage: page }) => {
       await page.getByRole('checkbox', { name: /Jeg bekrefter at jeg vil svare så riktig som jeg kan/ }).check();
       await nextStep(page);
 
       await expect(page.getByRole('heading', { name: 'Visning' })).toBeVisible();
       await page.getByRole('textbox', { name: 'Kontonummer', exact: true }).fill('01234567892');
-      await page.getByRole('textbox', { name: 'Kontonummer med beskrivelse' }).fill('01234567892');
+      await page.getByRole('textbox', { name: 'Kontonummer med beskrivelse', exact: true }).fill('01234567892');
       await nextStep(page);
 
       await expect(page.getByRole('heading', { name: 'Validering' })).toBeVisible();
-      await page.getByRole('textbox', { name: 'Kontonummer påkrevd' }).fill('01234567892');
-      await page.getByRole('textbox', { name: 'Kontonummer ikke påkrevd (valgfritt)' }).fill('01234567892');
+      await page.getByRole('textbox', { name: 'Kontonummer påkrevd', exact: true }).fill('01234567892');
+      await page
+        .getByRole('textbox', { name: 'Kontonummer ikke påkrevd (valgfritt)', exact: true })
+        .fill('01234567892');
       await nextStep(page);
 
       await expect(page.getByRole('heading', { name: 'Oppsummering' })).toBeVisible();
@@ -98,13 +84,11 @@ test.describe('BankAccount', () => {
   });
 
   test.describe('Translation', () => {
-    test.beforeEach(async ({ readyPage: page }) => {
+    test('translates the label and the description', async ({ readyPage: page }) => {
       await visitForm(page, '/fyllut/bankaccount/visning?sub=paper&lang=en');
-    });
-
-    test('should have english label and description', async ({ readyPage: page }) => {
-      const account = page.getByLabel('Kontonummer med beskrivelse (en)', { exact: true });
-      await expect(account).toHaveAccessibleDescription('Dette er en beskrivelse (en)');
+      await expect(
+        page.getByRole('textbox', { name: 'Kontonummer med beskrivelse (en)', exact: true }),
+      ).toHaveAccessibleDescription('Dette er en beskrivelse (en)');
       await expect(page.getByText('Dette er en beskrivelse (en)', { exact: true })).toBeVisible();
     });
   });
