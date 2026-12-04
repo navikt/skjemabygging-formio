@@ -3,9 +3,10 @@ import { Request } from 'express';
 import { mockRequest } from '../test/testHelpers';
 import { HttpError } from '../utils/errors/HttpError';
 import legacyErrorToResponseError from './legacyErrorToResponseError';
+import { CorsError } from './types';
 
 describe('legacyErrorToResponseError', () => {
-  it('preserves ResponseError status and correlation id fallback', () => {
+  it('preserves ResponseError status, correlation id fallback, and original cause', () => {
     const error = new ResponseError('SERVICE_UNAVAILABLE', 'Upstream failed') as ResponseError & {
       correlation_id?: string;
     };
@@ -21,6 +22,20 @@ describe('legacyErrorToResponseError', () => {
       errorCode: 'SERVICE_UNAVAILABLE',
       correlationId: 'test-correlation-id',
       userMessage: undefined,
+      cause: error,
+    });
+  });
+
+  it('preserves cause on CorsError', () => {
+    const error = new CorsError('https://evil.test');
+    const next = vi.fn();
+
+    legacyErrorToResponseError(error, mockRequest({}), {} as any, next);
+
+    expect(next.mock.calls[0][0]).toMatchObject({
+      message: error.message,
+      errorCode: 'FORBIDDEN',
+      cause: error,
     });
   });
 
@@ -38,6 +53,7 @@ describe('legacyErrorToResponseError', () => {
       errorCode: 'BAD_REQUEST',
       correlationId: 'test-correlation-id',
       userMessage: 'Feil ved generering av førsteside',
+      cause: error,
     });
   });
 
@@ -57,6 +73,7 @@ describe('legacyErrorToResponseError', () => {
         errorCode: 'INTERNAL_SERVER_ERROR',
         correlationId: 'test-correlation-id',
         userMessage: 'Feil ved generering av førsteside',
+        cause: error,
       });
     },
   );
@@ -75,10 +92,11 @@ describe('legacyErrorToResponseError', () => {
       errorCode: 'INTERNAL_SERVER_ERROR',
       correlationId: 'test-correlation-id',
       userMessage: 'Det oppstod en feil',
+      cause: error,
     });
   });
 
-  it('masks plain errors until routes are migrated to ResponseError', () => {
+  it('masks plain errors until routes are migrated to ResponseError while preserving cause', () => {
     const error = new Error('secret implementation detail') as Error & { correlation_id?: string };
     error.correlation_id = 'test-correlation-id';
     const next = vi.fn();
@@ -90,6 +108,19 @@ describe('legacyErrorToResponseError', () => {
       errorCode: 'INTERNAL_SERVER_ERROR',
       correlationId: 'test-correlation-id',
       userMessage: 'Det oppstod en feil',
+      cause: error,
+    });
+  });
+
+  it('preserves cause when a non-Error value is thrown', () => {
+    const thrown = { code: 'EAI_AGAIN' };
+    const next = vi.fn();
+
+    legacyErrorToResponseError(thrown, mockRequest({}), {} as any, next);
+
+    expect(next.mock.calls[0][0]).toMatchObject({
+      errorCode: 'INTERNAL_SERVER_ERROR',
+      cause: thrown,
     });
   });
 
@@ -111,6 +142,7 @@ describe('legacyErrorToResponseError', () => {
         message: 'Request aborted by client.',
         errorCode: 'BAD_REQUEST',
       });
+      expect(next.mock.calls[0][0].cause).toBeUndefined();
     });
 
     it.each([

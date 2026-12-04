@@ -114,10 +114,14 @@ describe('mergeFileClient', () => {
     });
   });
 
-  it('rethrows network errors unchanged', async () => {
+  it('rethrows network errors wrapped with dependency and cause', async () => {
     const error = new TypeError('fetch failed');
     vi.spyOn(global, 'fetch').mockRejectedValue(error);
 
-    await expect(mergeFileClient.mergeFiles(props)).rejects.toBe(error);
+    await expect(mergeFileClient.mergeFiles(props)).rejects.toMatchObject({
+      message: 'fetch failed',
+      dependency: 'innsending-api.team-soknad',
+      cause: error,
+    });
   });
 });
