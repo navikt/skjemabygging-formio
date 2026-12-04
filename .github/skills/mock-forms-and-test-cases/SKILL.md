@@ -16,8 +16,9 @@ accidentally coupling unrelated Cypress suites together.
 Use this skill when a Cypress test needs a dedicated mocked form or a mock route
 must verify an expected request body.
 
-FyllUt Playwright specs keep their forms, drafts and expected request bodies in
-the spec folder, next to a `mocks.ts`, and use scenarios instead of route
+FyllUt Playwright specs keep their forms, drafts, prefill data and expected
+request bodies in the spec folder, built with the typed builders in
+`mocks/builders`, and use scenarios instead of route
 variants and numbered test cases. Follow the FyllUt section under "Mock server"
 in `playwright-best-practices` for those. This skill covers Cypress, Sendinn and
 the shared forms in `mocks/mocks`.

@@ -1,4 +1,4 @@
-import { defineSpecMocks } from '../../../../../../mocks/server/defineSpecMocks';
+import { defineSpecMocks } from '@mocks/builders';
 import { dataFetcherForm, dataFetcherTranslations } from './form';
 
 export default defineSpecMocks({

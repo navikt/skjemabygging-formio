@@ -2,6 +2,9 @@ import {
   Form,
   FormsApiTranslationMap,
   formsApiTranslationUtils,
+  SendInnApplication,
+  SendInnAttachment,
+  SendInnMainDocument,
   Submission,
   TranslationLang,
   validatorUtils,
@@ -9,42 +12,6 @@ import {
 import { logger } from '../../../logger';
 import { base64EncodeByteArray } from '../../../utils/base64';
 import { HttpError } from '../../../utils/errors/HttpError';
-
-interface HovedDokument {
-  vedleggsnr: string;
-  label: string;
-  tittel: string;
-  mimetype: 'application/json' | 'application/pdf';
-  pakrevd: boolean;
-  document: string | null;
-}
-
-interface Attachment {
-  vedleggsnr: string;
-  tittel: string;
-  label: string;
-  beskrivelse: string;
-  pakrevd: boolean;
-  propertyNavn: string;
-  formioId: string;
-  vedleggskjema?: string;
-}
-
-interface SendInnSoknadBody {
-  brukerId: string;
-  skjemanr: string;
-  skjemaPath: string;
-  tittel: string;
-  tema: string;
-  spraak: string;
-  hoveddokument: HovedDokument;
-  hoveddokumentVariant: HovedDokument;
-  fristForEttersendelse?: number;
-  vedleggsListe?: Attachment[];
-  kanLasteOppAnnet?: boolean;
-  innsendingsId?: string;
-  mellomlagringDager?: number;
-}
 
 const DEFAULT_LANGUAGE = 'nb';
 const objectToByteArray = (obj: object) => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
@@ -79,14 +46,14 @@ const assembleSendInnSoknadBody = (
     submission: Submission;
     language: TranslationLang;
     translations?: FormsApiTranslationMap;
-    attachments?: Attachment[];
+    attachments?: SendInnAttachment[];
     otherDocumentation?: boolean | undefined;
     innsendingsId?: string;
   },
   idportenPid: string,
   fyllutUrl: string,
   submissionPdfAsByteArray: number[] | null = null,
-): SendInnSoknadBody => {
+): SendInnApplication => {
   const { form, submission, language, translations = {}, attachments, otherDocumentation, innsendingsId } = requestBody;
   const translate = formsApiTranslationUtils.createTranslate(translations, language);
 
@@ -96,14 +63,14 @@ const assembleSendInnSoknadBody = (
     tittel: translate(form.title),
   };
 
-  const hoveddokument: HovedDokument = {
+  const hoveddokument: SendInnMainDocument = {
     ...dokumentMetaData,
     mimetype: 'application/pdf',
     pakrevd: true,
     document: submissionPdfAsByteArray ? base64EncodeByteArray(submissionPdfAsByteArray) : null,
   };
 
-  const hoveddokumentVariant: HovedDokument = {
+  const hoveddokumentVariant: SendInnMainDocument = {
     ...dokumentMetaData,
     mimetype: 'application/json',
     pakrevd: false,
@@ -116,7 +83,7 @@ const assembleSendInnSoknadBody = (
     ),
   };
 
-  const body: SendInnSoknadBody = {
+  const body: SendInnApplication = {
     brukerId: idportenPid,
     skjemanr: form.properties.skjemanummer,
     skjemaPath: form.path,
@@ -167,4 +134,3 @@ export {
   sanitizeInnsendingsId,
   validateInnsendingsId,
 };
-export type { Attachment, SendInnSoknadBody };

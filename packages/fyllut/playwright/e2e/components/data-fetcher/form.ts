@@ -8,7 +8,7 @@ import {
   getMockTranslationsFromForm,
   htmlElement,
   panel,
-} from '../../../../../../mocks/mocks/form-builder';
+} from '@mocks/form-builder';
 
 const dataFetcherForm = () =>
   form({

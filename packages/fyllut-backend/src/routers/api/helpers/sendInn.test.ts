@@ -1,8 +1,6 @@
-import { Form, Submission } from '@navikt/skjemadigitalisering-shared-domain';
+import { Form, SendInnApplication, SendInnAttachment, Submission } from '@navikt/skjemadigitalisering-shared-domain';
 import { base64Decode, base64EncodeByteArray } from '../../../utils/base64';
 import {
-  Attachment,
-  SendInnSoknadBody,
   assembleSendInnSoknadBody,
   byteArrayToObject,
   objectToByteArray,
@@ -32,7 +30,7 @@ const attachment1 = {
   tittel: 'Vedlegg 1',
   label: 'Vedlegg 1',
   beskrivelse: 'Beskrivelse',
-} as Attachment;
+} as SendInnAttachment;
 
 const attachment2 = {
   vedleggsnr: '2',
@@ -40,7 +38,7 @@ const attachment2 = {
   label: 'Vedlegg 2',
   beskrivelse: 'Beskrivelse',
   vedleggskjema: 'nav123456',
-} as Attachment;
+} as SendInnAttachment;
 
 const requestBodyWithAttachments = {
   ...defaultRequestBody,
@@ -99,7 +97,7 @@ describe('sendInn API helper', () => {
 
   describe('assembleSendInnSoknadBody', () => {
     describe('Without attachments', () => {
-      let body: SendInnSoknadBody;
+      let body: SendInnApplication;
 
       beforeEach(() => {
         body = assembleSendInnSoknadBody(defaultRequestBody, idPortenPid, fyllutUrl, submissionPdfAsByteArray);
@@ -150,7 +148,7 @@ describe('sendInn API helper', () => {
     });
 
     describe('With attachments', () => {
-      let body: SendInnSoknadBody;
+      let body: SendInnApplication;
 
       beforeEach(() => {
         body = assembleSendInnSoknadBody(requestBodyWithAttachments, idPortenPid, fyllutUrl, submissionPdfAsByteArray);

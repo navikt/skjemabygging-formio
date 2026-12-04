@@ -1,5 +1,10 @@
-import { correlator, ForstesideRequestBody } from '@navikt/skjemadigitalisering-shared-backend';
-import { CoverPageType, ResponseError, validatorUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { correlator } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  CoverPageRequestBody,
+  CoverPageType,
+  ResponseError,
+  validatorUtils,
+} from '@navikt/skjemadigitalisering-shared-domain';
 import { NextFunction, Request, Response } from 'express';
 import { config } from '../../config/config';
 import { logger } from '../../logger';
@@ -14,7 +19,7 @@ const { skjemabyggingProxyUrl } = config;
 const forsteside = {
   post: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const requestBody = req.body as ForstesideRequestBody;
+      const requestBody = req.body as CoverPageRequestBody;
       if (requestBody.foerstesidetype === 'SKJEMA') {
         logger.warn(`Unexpected foerstesidetype SKJEMA (navSkjemaId=${requestBody.navSkjemaId}).`);
       }
@@ -44,7 +49,7 @@ const resolveSource = (type?: CoverPageType) => {
   return '-';
 };
 
-const validateForstesideRequest = async (forsteside: ForstesideRequestBody) => {
+const validateForstesideRequest = async (forsteside: CoverPageRequestBody) => {
   if (forsteside.ukjentBrukerPersoninfo && !validatorUtils.isValidCoverPageValue(forsteside.ukjentBrukerPersoninfo)) {
     throw new ResponseError('BAD_REQUEST', 'Unknown user information contains invalid characters.');
   }
@@ -95,7 +100,7 @@ const forstesideRequest = async (req: Request, body?: BodyInit) => {
   throw new ResponseError(errorCode, message, correlator.getId(), message);
 };
 
-const logForsteside = (forsteside: ForstesideRequestBody, response: any, logMeta: LogMetadata) => {
+const logForsteside = (forsteside: CoverPageRequestBody, response: any, logMeta: LogMetadata) => {
   logger.info('Download cover page', {
     ...logMeta,
     loepenummer: JSON.parse(response).loepenummer,

@@ -11,7 +11,11 @@ const saveAndContinue = async (page: Page) => {
 };
 
 test.describe('Resumed draft and prefill data', () => {
-  test('replaces the saved identity and fills empty person data with the current prefill', async ({ page }) => {
+  test('replaces the saved identity and fills empty person data with the current prefill', async ({
+    page,
+    useScenario,
+  }) => {
+    await useScenario('current-prefill');
     await visitForm(
       page,
       '/fyllut/digitalsubmissionresumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',

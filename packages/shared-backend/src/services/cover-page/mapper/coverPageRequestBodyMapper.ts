@@ -1,14 +1,14 @@
 import {
   CoverPageDownloadType,
+  CoverPageRequestBody,
   I18nTranslationReplacements,
   ResponseError,
   stringUtils,
   TEXTS,
   validatorUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
-import { ForstesideRequestBody } from '../coverPageRequestTypes';
 
-type DownloadUserData = Pick<ForstesideRequestBody, 'bruker' | 'ukjentBrukerPersoninfo'>;
+type DownloadUserData = Pick<CoverPageRequestBody, 'bruker' | 'ukjentBrukerPersoninfo'>;
 
 const addressLine = (text?: string, prefix: string = ', ') => {
   if (!text) {
@@ -55,7 +55,7 @@ const createRequestBody = ({
   userData = {},
   recipientData = { netsPostboks: '1400' },
 }: {
-  type?: ForstesideRequestBody['foerstesidetype'];
+  type?: CoverPageRequestBody['foerstesidetype'];
   formNumber: string;
   formTitle: string;
   archiveTitle?: string;
@@ -63,9 +63,9 @@ const createRequestBody = ({
   tema?: string;
   vedleggsliste?: string[];
   dokumentlisteFoersteside?: string[];
-  userData?: Partial<ForstesideRequestBody>;
-  recipientData?: Partial<ForstesideRequestBody>;
-}): ForstesideRequestBody => ({
+  userData?: Partial<CoverPageRequestBody>;
+  recipientData?: Partial<CoverPageRequestBody>;
+}): CoverPageRequestBody => ({
   foerstesidetype: type,
   navSkjemaId: formNumber,
   spraakkode: parseLanguage(languageCode),
@@ -153,7 +153,7 @@ const createRequestBodyFromDownloadData = (
   languageCode = 'NB',
   translate?: (text: string, textReplacements?: I18nTranslationReplacements) => string,
   formNumber?: string,
-): ForstesideRequestBody => {
+): CoverPageRequestBody => {
   const { type = 'SKJEMA', form, user, recipient, attachments, attachmentsForArchiving } = data;
   const { properties } = form;
 
