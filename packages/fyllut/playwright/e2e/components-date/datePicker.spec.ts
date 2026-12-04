@@ -40,6 +40,27 @@ test.describe('DatePicker', () => {
       await page.getByRole('button', { name: 'Mer informasjon', exact: true }).click();
       await expect(extendedDescription).toBeVisible();
     });
+
+    test('should open on the latest allowed month with month and year dropdowns and six weeks', async ({
+      readyPage: page,
+    }) => {
+      const date = page.getByLabel('Dato mellom 01.01.2020 og 30.06.2024', { exact: true });
+      const openButton = page.getByRole('button', { name: 'Åpne datovelger', exact: true });
+      await page
+        .locator('div', { has: date })
+        .filter({ has: openButton })
+        .last()
+        .getByRole('button', { name: 'Åpne datovelger', exact: true })
+        .click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByRole('combobox', { name: 'Måned', exact: true }).locator('option:checked')).toHaveText(
+        'juni',
+      );
+      await expect(dialog.getByRole('combobox', { name: 'År', exact: true }).locator('option:checked')).toHaveText(
+        '2024',
+      );
+      await expect(dialog.getByRole('grid').locator('tbody').getByRole('row')).toHaveCount(6);
+    });
   });
 
   test.describe('Validation', () => {

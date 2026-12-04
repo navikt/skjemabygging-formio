@@ -10,6 +10,7 @@ import FormElementBox from '../shared/FormElementBox';
 import TranslatedDescription from '../shared/TranslatedDescription';
 import TranslatedLabel from '../shared/TranslatedLabel';
 import { BaseFieldProps, DatePickerValidation } from '../types';
+import { disableAddressAutofill } from './dateAutofill';
 import { getAkselLocale, toDatePickerInputValue, toSelectedDate } from './dateFieldUtils';
 import { toDatePickerValidation } from './dateValidation';
 
@@ -43,9 +44,12 @@ const DatePicker = ({
   const { datepickerProps, inputProps, setSelected, reset } = useDatepicker({
     locale: getAkselLocale(currentLanguage),
     inputFormat: dateUtils.inputFormat,
+    required,
     defaultSelected: toSelectedDate(stateValue),
+    defaultMonth: dateUtils.getDefaultDateFromRange(fromDate, toDate),
     fromDate: fromDate ? dateUtils.toJSDate(fromDate) : undefined,
     toDate: toDate ? dateUtils.toJSDate(toDate) : undefined,
+    allowTwoDigitYear: false,
     onDateChange: (date) => {
       setStateValue(
         date
@@ -73,9 +77,15 @@ const DatePicker = ({
 
   return (
     <FormElementBox fieldSize={fieldSize} marginBottom={marginBottom}>
-      <AkselDatePicker {...datepickerProps} wrapperClassName={styles.pickerRoot}>
+      <AkselDatePicker
+        {...datepickerProps}
+        dropdownCaption={!!(fromDate && toDate)}
+        fixedWeeks
+        wrapperClassName={styles.pickerRoot}
+      >
         <AkselDatePicker.Input
           {...inputProps}
+          ref={disableAddressAutofill}
           className={styles.picker}
           id={inputId(statePath)}
           name={inputName(statePath)}

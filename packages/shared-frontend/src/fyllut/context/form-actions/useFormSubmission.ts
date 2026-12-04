@@ -57,6 +57,7 @@ const useFormSubmission = (
           const response = await submissions.submit({
             application: { type: 'draft', id: innsendingsId },
             formPath: form.path,
+            revision: form.revision,
             submission: transportSubmission,
             language: currentLanguage,
             submissionMethod,
@@ -70,6 +71,7 @@ const useFormSubmission = (
             const response = await submissions.submit({
               application: { type: 'noLogin', token: nologinToken ?? '' },
               formPath: form.path,
+              revision: form.revision,
               submission: transportSubmission,
               language: currentLanguage,
               submissionMethod,
@@ -98,6 +100,7 @@ const useFormSubmission = (
       currentLanguage,
       ensureInnsendingsId,
       form.path,
+      form.revision,
       getNologinToken,
       handleSessionExpired,
       logger,

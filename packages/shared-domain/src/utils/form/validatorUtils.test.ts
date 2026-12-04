@@ -8,27 +8,51 @@ describe('validatorUtils.ts', () => {
       'Æøå ÁáČčĐđŊŋŠšŦŧŽž',
       'e\u0301',
       'First line\r\nSecond line\twith\u00a0spaces',
+      'Manual line break from Word\u000bnext line',
       'Anne-Lise \u2013 Hansen',
+      '\u2022 First item',
+      'Ґанна Їжак',
+      'Nguyễn Thị Ánh',
+      'Ștefan Țurcanu',
+      '\u202A+47 123 45 678\u202C',
+      'Zero\u200Bwidth\uFEFF',
+      'Microsoft\u00AE \u00A9 2026 \u2122',
     ])('accepts ordinary text: %j', (value) => {
       expect(validatorUtils.hasSupportedCharacters(value)).toBe(true);
-      expect(validatorUtils.containsEmoji(value)).toBe(false);
     });
 
-    it.each(['😀', '👨‍👩‍👧‍👦', '🇳🇴', '🇳', '🏽', '👍🏽', '1️⃣', '#\u20e3', '©', '™'])(
-      'rejects pictographs and emoji sequence parts: %j',
-      (value) => {
-        expect(validatorUtils.containsEmoji(value)).toBe(true);
-        expect(validatorUtils.hasSupportedCharacters(`Text ${value}`)).toBe(false);
-      },
-    );
-
-    it.each(['\uFE0E', '\uFE0F', '\u2010', '\u2011', '\u2028', '\u2029', '\uF0B7', '\uE000', '\uF8FF', '\uFFFD'])(
-      'rejects pasted special characters independently of emoji: %j',
-      (character) => {
-        expect(validatorUtils.containsEmoji(character)).toBe(false);
-        expect(validatorUtils.hasSupportedCharacters(`Text${character}text`)).toBe(false);
-      },
-    );
+    it.each([
+      '😀',
+      '👨‍👩‍👧‍👦',
+      '🇳🇴',
+      '🇳',
+      '🏽',
+      '👍🏽',
+      '1️⃣',
+      '#\u20e3',
+      '\u2714',
+      '\uFE0E',
+      '\uFE0F',
+      '\u2010',
+      '\u2011',
+      '\u2028',
+      '\u2029',
+      '\u25CF',
+      '\u25CB',
+      '\u2043',
+      '\u21D2',
+      '\u2605',
+      '\uF0B7',
+      '\uFFFD',
+      '\u3000',
+      '\uFF11',
+      '\u0000',
+      '\u01E9',
+      '\u0627',
+      '\u4E2D',
+    ])('rejects characters the PDF font cannot render: %j', (character) => {
+      expect(validatorUtils.hasSupportedCharacters(`Text${character}text`)).toBe(false);
+    });
   });
 
   describe('validatorUtils.isOrganizationNumber', () => {

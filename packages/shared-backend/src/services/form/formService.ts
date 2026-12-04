@@ -26,9 +26,10 @@ type FormService = {
   getForm: {
     <S extends FormWithLanguagesSelectType[]>(props: {
       formPath: string;
+      revision?: number;
       select: S;
     }): Promise<Pick<FormWithLanguages, S[number]>>;
-    (props: { formPath: string; select?: undefined }): Promise<Form>;
+    (props: { formPath: string; revision?: number; select?: undefined }): Promise<Form>;
   };
 };
 
@@ -65,17 +66,30 @@ const createFormService = ({
 
   const includeUnpublishedLanguages = !!(formsApiStaging || mocksEnabled);
 
-  const fetchForm = async ({ formPath, select }: { formPath: string; select?: FormSelectType[] }) => {
+  const fetchForm = async ({
+    formPath,
+    revision,
+    select,
+  }: {
+    formPath: string;
+    revision?: number;
+    select?: FormSelectType[];
+  }) => {
     if (!validatorUtils.isValidFormPath(formPath)) {
       throw new ResponseError('NOT_FOUND', `Form with path ${formPath} not found`);
     }
 
     if (formsApiStaging || mocksEnabled) {
       if (!select) {
-        return client.getForm<Form>({ baseUrl, formPath });
+        return client.getForm<Form>({ baseUrl, formPath, revision });
       }
 
-      return client.getForm<Pick<Form, (typeof select)[number]>>({ baseUrl, formPath, select: select.join(',') });
+      return client.getForm<Pick<Form, (typeof select)[number]>>({
+        baseUrl,
+        formPath,
+        revision,
+        select: select.join(','),
+      });
     }
 
     const form = await fileUtil.loadJsonFileFromDirectory(formsLocation, formPath);
@@ -91,10 +105,18 @@ const createFormService = ({
     return mappedForm as Pick<Form, (typeof select)[number]>;
   };
 
-  const getForm = (async ({ formPath, select }: { formPath: string; select?: FormWithLanguagesSelectType[] }) => {
+  const getForm = (async ({
+    formPath,
+    revision,
+    select,
+  }: {
+    formPath: string;
+    revision?: number;
+    select?: FormWithLanguagesSelectType[];
+  }) => {
     try {
       if (!select?.includes('languages')) {
-        const form = await fetchForm({ formPath, select: select as FormSelectType[] | undefined });
+        const form = await fetchForm({ formPath, revision: revision, select: select as FormSelectType[] | undefined });
         formMetrics.fetches.increment({ result: 'hit' });
         return form;
       }
@@ -102,6 +124,7 @@ const createFormService = ({
       const formSelect = select.filter((field): field is FormSelectType => field !== 'languages');
       const form = await fetchForm({
         formPath,
+        revision: revision,
         select:
           formSelect.length > 0
             ? Array.from(new Set([...formSelect, 'publishedLanguages' as const, 'status' as const]))
