@@ -35,6 +35,7 @@
     "start:bygger:mocks": "node bin/start.mjs bygger",
     "start:fyllut": "concurrently --kill-others-on-fail \"pnpm --filter @navikt/fyllut-backend run start\" \"pnpm --filter @navikt/fyllut-frontend run start\"",
     "start:fyllut:mocks": "node bin/start.mjs fyllut",
+    "start:fyllut:mocks-new": "node bin/start.mjs fyllut-new",
     "start:sendinn": "concurrently --kill-others-on-fail \"pnpm --filter @navikt/sendinn-backend run start\" \"pnpm --filter @navikt/sendinn-frontend run start\"",
     "start:sendinn:mocks": "node bin/start.mjs sendinn",
     "start:form-spec-api": "pnpm --filter @navikt/form-spec-api start",

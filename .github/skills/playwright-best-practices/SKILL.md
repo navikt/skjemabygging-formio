@@ -87,24 +87,83 @@ clicks through earlier pages. Follow these rules:
 
 ## Mock server
 
-All apps use the mock server in `mocks/`. Each app starts it with its own
-collection in `mocks/mocks/collections.json`. The collection sets the default
-response for each route. Routes and their variants are in
-`mocks/mocks/routes/`.
+FyllUt uses the scenario mock server in `mocks/server/`. Sendinn and Cypress
+still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
+
+### FyllUt: spec folders and scenarios
+
+Each spec has its own folder with the mock data it needs:
+
+```text
+packages/fyllut/playwright/e2e/components/data-fetcher/
+  data-fetcher.spec.ts
+  form.ts       form definition, built with the builders in mocks/mocks/form-builder
+  mocks.ts      forms, drafts and scenarios for this spec
+```
+
+`mocks.ts` exports `defineSpecMocks({ forms, drafts, scenarios })`:
+
+```ts
+export default defineSpecMocks({
+    forms: [{ form: dataFetcherForm(), translations: dataFetcherTranslations() }],
+    scenarios: {
+        'no-activities': {
+            'registerData.activities': { json: [] },
+        },
+    },
+});
+```
+
+- Every form path starts with the folder path without separators. The form in
+  `components/data-fetcher/` is `componentsdatafetcher`. The server refuses
+  to start when a path breaks this rule, or when two spec folders define the
+  same form path or draft ID.
+- A folder path that starts with `static` is not allowed, because Vite serves
+  `/fyllut/static*` as files.
+- Import builders from `mocks/mocks/form-builder/index.ts`. Spec files are ES
+  modules and the builders are CommonJS, so only named imports work.
+- A scenario maps endpoint IDs to responses. The IDs are the keys in
+  `mocks/server/endpoints/`. When a test gets a 501, the backend calls an
+  endpoint the server does not know. `mocks/server/README.md` describes how to
+  add it. A response has `status`, `json`, `text`,
+  `headers`, `delayMs` or `expectBody`. A response with only `expectBody` or
+  `delayMs` checks or delays the request and then gives the default response.
+- Call `useScenario('<name>')` before the action that triggers the call.
+  The fixture finds the scenario in the `mocks.ts` next to the spec.
+- The server answers in this order: an override set from the terminal, the
+  active scenario, then the default response for the endpoint. A request that
+  no endpoint handles gets 501, and the server log names the path.
+- Drafts in `mocks.ts` are JSON files in the spec folder. A draft's
+  `skjemanr` must be the form number of a form in the same folder, so a spec
+  never depends on another spec's form. A draft that the app creates or saves
+  during a test belongs to that worker's server and is removed before the next
+  test.
+- Shared forms from `mocks/mocks/routes/formio-api.ts` are still available.
+  New specs put their forms in the spec folder.
+- Run `pnpm --dir mocks exec tsx server/index.ts --specs packages/fyllut/playwright/e2e --check` to check the mock
+  data without starting servers.
+
+An automatic fixture resets the scenario, the overrides and the saved drafts
+before each test. A test does not clean up after itself.
+
+Use `page.route` only to change a response between the browser and FyllUt's
+own backend that no upstream response can produce. Prefer an upstream
+response, so the test covers the backend too.
+
+### Sendinn: route variants
+
+Sendinn starts `@mocks-server` with its own collection in
+`mocks/mocks/collections.json`. The collection sets the default response for
+each route.
 
 - To get a different response, call the `useRouteVariant` fixture with a
   variant ID, `<route-id>:<variant-id>`, before the action that triggers the
   call. Example: `await useRouteVariant('get-register-data-activities:success-empty')`.
-- An automatic fixture resets all variants before each test. A test does not
-  clean up its own variants.
+- An automatic fixture resets all variants before each test.
 - Add a variant in `mocks/mocks/routes/` when no existing variant gives the
-  response the test needs. Use `mock-forms-and-test-cases` for new mock forms
-  and request body fixtures.
-- Use `page.route` only to change a response between the browser and the
-  app's own backend that no variant can produce, such as an error status.
+  response the test needs.
 - A route can also pick its response from the request data, such as the form
-  path, an ID or a token. Use this when the request data tells the tests
-  apart. The test then needs no variant.
+  path, an ID or a token. The test then needs no variant.
 
 ## Parallel tests
 
@@ -129,8 +188,8 @@ rules:
 test('<title>', { lock: '-exclusive-' }, async ({ page }) => {
 ```
 
-Rules 3 and 4 hold because an automatic test fixture resets the variants
-before each test, and Playwright starts a new worker with new servers after a
+Rules 3 and 4 hold because an automatic test fixture resets the mock
+responses before each test, and Playwright starts a new worker with new servers after a
 failed test.
 
 Some backend calls keep their response in memory, such as Sendinn's global
@@ -149,8 +208,11 @@ and do not retry.
 Specs are in `packages/<app>/playwright/e2e/`.
 
 - A component spec goes in `components/`. Each component has one spec, named
-  after the component in kebab-case, such as `components/date-picker.spec.ts`.
-- Other specs go in a folder named after the user flow they test:
+  after the component in kebab-case.
+- Other specs go in a folder named after the user flow they test.
+- FyllUt puts each spec in its own folder with its mock data:
+  `e2e/components/date-picker/date-picker.spec.ts` and
+  `e2e/<flow>/<topic>/<topic>.spec.ts`. Sendinn uses
   `e2e/<flow>/<topic>.spec.ts`.
 - When no folder fits, add a folder named after the flow. Each migration slice
   names the flow folders it adds in its pull request.
@@ -235,7 +297,7 @@ pnpm build:<app>
 pnpm playwright:<app>:built
 
 # One spec. The path is relative to packages/<app>.
-pnpm playwright:<app> playwright/e2e/components/<component>.spec.ts
+pnpm playwright:<app> playwright/e2e/components/<component>
 
 # One test
 pnpm playwright:<app> --grep "<test title>"
@@ -255,8 +317,8 @@ starts two Vite servers. If Vite exits with `EMFILE`, add
 ## Servers and reports
 
 Code that both apps share is in the root `playwright/` folder. The shared
-fixtures in `playwright/fixtures.ts` start the servers, reset mock variants
-and stub the frontend log endpoint for every `page`. Each app's
+fixtures in `playwright/fixtures.ts` start the servers, reset the mock
+responses and stub the frontend log endpoint for every `page`. Each app's
 `playwright/fixtures/test.ts` adds them to `test`. The `appEnvironment`
 worker fixture starts the servers through `playwright/worker-environment.ts`.
 It takes the commands from `bin/<app>-server-config.mjs`, the same commands

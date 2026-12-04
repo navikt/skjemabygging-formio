@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
-import { visitForm } from '../../helpers/form';
+import { expect, test } from '../../../fixtures/test';
+import { visitForm } from '../../../helpers/form';
 
 const isDraftUpdate = (method: string, url: string) => method === 'PUT' && url.includes('/fyllut/api/send-inn/soknad');
 const isSubmission = (method: string, url: string) =>
@@ -11,15 +11,10 @@ const saveAndContinue = async (page: Page) => {
 };
 
 test.describe('Resumed draft and prefill data', () => {
-  test('replaces the saved identity and fills empty person data with the current prefill', async ({
-    page,
-    useRouteVariant,
-  }) => {
-    await useRouteVariant('get-soknad:success-your-information-without-person-data');
-
+  test('replaces the saved identity and fills empty person data with the current prefill', async ({ page }) => {
     await visitForm(
       page,
-      '/fyllut/yourinformation/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',
+      '/fyllut/digitalsubmissionresumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',
     );
 
     await expect(page.getByRole('heading', { name: 'Dine opplysninger', exact: true })).toBeVisible();
@@ -44,11 +39,8 @@ test.describe('Resumed draft and prefill data', () => {
     });
   });
 
-  test('stops the user when prefill data fails', async ({ page, useRouteVariant }) => {
-    await useRouteVariant('get-soknad:success-your-information-with-identity');
-    await page.route('**/fyllut/api/send-inn/prefill-data*', (route) =>
-      route.fulfill({ status: 500, json: { message: 'Feil ved kall til SendInn for preutfylling' } }),
-    );
+  test('stops the user when prefill data fails', async ({ page, useScenario }) => {
+    await useScenario('prefill-fails');
     const savedOrSubmitted: string[] = [];
     page.on('request', (request) => {
       if (isDraftUpdate(request.method(), request.url()) || isSubmission(request.method(), request.url())) {
@@ -58,7 +50,7 @@ test.describe('Resumed draft and prefill data', () => {
     const prefillData = page.waitForRequest((request) => request.url().includes('/fyllut/api/send-inn/prefill-data'));
     await visitForm(
       page,
-      '/fyllut/yourinformation/dineOpplysninger?sub=digital&innsendingsId=5c6a0f3e-2422-4f6b-9a51-7d3c2e8b1f42',
+      '/fyllut/digitalsubmissionresumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=5c6a0f3e-2422-4f6b-9a51-7d3c2e8b1f42',
     );
 
     await prefillData;

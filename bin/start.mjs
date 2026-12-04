@@ -9,8 +9,10 @@
  *   node bin/start.mjs sendinn
  *   node bin/start.mjs fyllut --no-runtime-config
  *   node bin/start.mjs bygger --no-runtime-config
+ *   node bin/start.mjs fyllut-new [--scenario <spec folder>/<scenario>]
  *
  *   pnpm start:fyllut:mocks
+ *   pnpm start:fyllut:mocks-new
  *   pnpm start:bygger:mocks
  *   pnpm start:sendinn:mocks
  *
@@ -20,26 +22,20 @@
  *   FYLLUT_MOCK_ADMIN_PORT=3310
  *   FYLLUT_BACKEND_URL=http://127.0.0.1:3001
  *   FYLLUT_FRONTEND_URL=http://127.0.0.1:3002
+ *
+ * fyllut-new uses the scenario mock server in mocks/server with the mock data from the Fyllut Playwright
+ * spec folders. It reloads when the mock data changes and reads mock commands from the terminal.
  */
 
 import { spawn } from 'child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'fs';
-import { connect, createServer } from 'net';
+import { connect } from 'net';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { createFyllutServerConfig } from './fyllut-server-config.mjs';
+import { startMockConsole } from './mock-console.mjs';
+import { isPortFree } from './ports.mjs';
 import { createSendinnServerConfig } from './sendinn-server-config.mjs';
-
-const isPortFree = (port) =>
-  new Promise((resolve) => {
-    const server = createServer();
-    server.once('error', () => resolve(false));
-    server.once('listening', () => {
-      server.close();
-      resolve(true);
-    });
-    server.listen(port);
-  });
 
 const loopbackHosts = ['127.0.0.1', '::1'];
 
@@ -92,7 +88,13 @@ const fyllutCypressRuntimePath = resolve(repoRoot, 'packages/fyllut/.runtime/cyp
 const [target, ...args] = process.argv.slice(2);
 const normalizedArgs = args.filter((arg) => arg !== '--');
 const shouldWriteRuntimeConfig = !normalizedArgs.includes('--no-runtime-config');
-const unknownArgs = normalizedArgs.filter((arg) => arg !== '--no-runtime-config');
+const scenarioIndex = normalizedArgs.indexOf('--scenario');
+const scenario = scenarioIndex === -1 ? undefined : normalizedArgs[scenarioIndex + 1];
+const unknownArgs = normalizedArgs.filter(
+  (arg, index) =>
+    arg !== '--no-runtime-config' && (scenarioIndex === -1 || ![scenarioIndex, scenarioIndex + 1].includes(index)),
+);
+const hasInvalidScenarioArg = scenarioIndex !== -1 && (target !== 'fyllut-new' || !scenario);
 
 const configs = {
   fyllut: async () => {
@@ -101,7 +103,7 @@ const configs = {
     const backendUrl = `http://127.0.0.1:${backendPort}`;
     const frontendUrl = `http://127.0.0.1:${frontendPort}/fyllut`;
     return {
-      ...createFyllutServerConfig({ repoRoot, ports: [mockPort, mockAdminPort, backendPort, frontendPort] }),
+      ...createFyllutServerConfig({ repoRoot, ports: [mockPort, backendPort, frontendPort, mockAdminPort] }),
       ports: [mockPort, mockAdminPort, backendPort, frontendPort],
       summaryLines: [
         `FYLLUT_MOCK_URL=${mockUrl}`,
@@ -136,6 +138,27 @@ const configs = {
           }
         : undefined,
       onCleanup: shouldWriteRuntimeConfig ? () => rmSync(fyllutCypressRuntimePath, { force: true }) : undefined,
+    };
+  },
+  'fyllut-new': async () => {
+    const [mockPort, backendPort, frontendPort] = await getFreePorts(3);
+    const serverConfig = createFyllutServerConfig({
+      repoRoot,
+      ports: [mockPort, backendPort, frontendPort],
+      mockServer: 'scenario',
+      mockArgs: ['--watch', ...(scenario ? ['--scenario', scenario] : [])],
+    });
+    return {
+      commands: serverConfig.commands,
+      ports: [mockPort, backendPort, frontendPort],
+      stdin: 'ignore',
+      summaryLines: [
+        `FYLLUT_MOCK_URL=${serverConfig.mockURL}`,
+        `FYLLUT_MOCK_ADMIN_URL=${serverConfig.adminURL}`,
+        `FYLLUT_BACKEND_URL=${serverConfig.backendURL}`,
+        `FYLLUT_FRONTEND_URL=http://127.0.0.1:${frontendPort}/fyllut`,
+      ],
+      onReady: () => startMockConsole(serverConfig.adminURL),
     };
   },
   bygger: async () => {
@@ -183,7 +206,7 @@ const configs = {
     const backendUrl = `http://127.0.0.1:${backendPort}/sendinn`;
     const frontendUrl = `http://127.0.0.1:${frontendPort}/sendinn`;
     return {
-      ...createSendinnServerConfig({ repoRoot, ports: [mockPort, mockAdminPort, backendPort, frontendPort] }),
+      ...createSendinnServerConfig({ repoRoot, ports: [mockPort, backendPort, frontendPort, mockAdminPort] }),
       ports: [mockPort, mockAdminPort, backendPort, frontendPort],
       summaryLines: [
         `SENDINN_MOCK_URL=${mockUrl}`,
@@ -195,14 +218,18 @@ const configs = {
   },
 };
 
-if (!configs[target] || unknownArgs.length > 0) {
-  console.error(`Usage: node bin/start.mjs <fyllut|bygger|sendinn> [--no-runtime-config]`);
+if (!configs[target] || unknownArgs.length > 0 || hasInvalidScenarioArg) {
+  console.error(
+    'Usage: node bin/start.mjs <fyllut|bygger|sendinn> [--no-runtime-config]\n' +
+      '       node bin/start.mjs fyllut-new [--scenario <spec folder>/<scenario>]',
+  );
   process.exit(1);
 }
 
-const { commands, ports, summaryLines, onReady, onCleanup } = await configs[target]();
+const { commands, ports, stdin = 'inherit', summaryLines, onReady, onCleanup } = await configs[target]();
 
-const opts = { stdio: 'inherit', shell: false };
+// fyllut-new keeps the terminal for mock commands, so the children must not read from it.
+const opts = { stdio: [stdin, 'inherit', 'inherit'], shell: false };
 const procs = commands.map(([cmd, args, env = {}, cwd = repoRoot]) =>
   spawn(cmd, args, { ...opts, cwd, env: { ...process.env, ...env } }),
 );

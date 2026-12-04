@@ -21,6 +21,28 @@ Starts:
 - fyllut-backend
 - fyllut frontend
 
+### Fyllut with the scenario mock server
+
+`pnpm start:fyllut:mocks-new [--scenario <spec folder>/<scenario>]` starts the
+scenario mock server in `mocks/server/` instead of `@mocks-server`. It serves
+the shared forms and the forms, drafts and scenarios from the `mocks.ts` files
+in `packages/fyllut/playwright/e2e/`. Example:
+`pnpm start:fyllut:mocks-new --scenario components/data-fetcher/no-activities`.
+
+- The mock server reloads when a file in a spec folder, `mocks/mocks` or
+  `mocks/server` changes. The scenario, the overrides and the saved drafts
+  survive the reload. When the new data has an error, the server prints it
+  and keeps the last valid data.
+- The output has `FYLLUT_MOCK_ADMIN_URL` instead of `FYLLUT_MOCK_ADMIN_PORT`,
+  and the command writes no Cypress runtime config.
+- The terminal takes mock commands. Type `help` for the list:
+  `list`, `endpoints`, `state`, `use <scenario>`, `use none`,
+  `set <endpoint> <status> [json]`, `unset <endpoint>`, `clear` and `reset`.
+  `use none` clears the scenario and keeps the overrides and the drafts saved
+  during the run. `reset` removes all three.
+- A sub-agent without a terminal sends the same requests to the admin API:
+  `curl -X PUT -H 'content-type: application/json' -d '{"id":"<scenario>"}' $FYLLUT_MOCK_ADMIN_URL/scenario`.
+
 ### Bygger
 
 - AI/dev-server flow: `pnpm start:bygger:mocks -- --no-runtime-config`

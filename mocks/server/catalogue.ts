@@ -1,0 +1,103 @@
+import { readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { allForms } from '../mocks/routes/formio-api';
+import { isEndpointId } from './endpoints';
+import type { Catalogue, MockForm, MockFormDefinition, SpecMocks } from './types';
+
+const SHARED_FORMS_OWNER = 'mocks/mocks/routes/formio-api.ts';
+const SPEC_MOCKS_FILE = 'mocks.ts';
+
+/** `components/bank-account` gives `componentsbankaccount`. */
+const toFormPathPrefix = (specId: string) => specId.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const getFormNumbers = (form: MockFormDefinition) => {
+  const properties = form.properties as { skjemanummer?: unknown } | undefined;
+  return [form.skjemanummer, properties?.skjemanummer].filter((value): value is string => typeof value === 'string');
+};
+
+const findSpecMocksFiles = (specRoot: string) =>
+  readdirSync(specRoot, { recursive: true, encoding: 'utf-8' })
+    .filter((file) => file === SPEC_MOCKS_FILE || file.endsWith(`${sep}${SPEC_MOCKS_FILE}`))
+    .sort()
+    .map((file) => join(specRoot, file));
+
+const importSpecMocks = async (file: string): Promise<SpecMocks> => {
+  const module = await import(pathToFileURL(file).href);
+  const mocks = module.default?.default ?? module.default;
+  if (!mocks || typeof mocks !== 'object') throw new Error('has no default export from defineSpecMocks');
+  return mocks;
+};
+
+/**
+ * Collects shared forms and the forms, drafts and scenarios from every mocks.ts under specRoot.
+ * Throws one error that lists every broken rule, so the server never starts with ambiguous data.
+ */
+const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoot: string }): Promise<Catalogue> => {
+  const catalogue: Catalogue = { forms: new Map(), drafts: new Map(), scenarios: new Map() };
+  const errors: string[] = [];
+
+  const addForm = (entry: MockForm, owner: string) => {
+    const existing = catalogue.forms.get(entry.form.path);
+    if (existing) errors.push(`Form path ${entry.form.path} is defined in both ${existing.owner} and ${owner}`);
+    else catalogue.forms.set(entry.form.path, { ...entry, owner });
+  };
+
+  allForms.forEach(({ form, translations }) => addForm({ form, translations }, SHARED_FORMS_OWNER));
+
+  for (const file of findSpecMocksFiles(specRoot)) {
+    const owner = relative(repoRoot, file).split(sep).join('/');
+    const specId = relative(specRoot, dirname(file)).split(sep).join('/');
+    const prefix = toFormPathPrefix(specId);
+    let mocks: SpecMocks;
+    try {
+      mocks = await importSpecMocks(file);
+    } catch (error) {
+      errors.push(`${owner} could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
+      continue;
+    }
+
+    if (prefix.startsWith('static') && mocks.forms?.length) {
+      errors.push(
+        `${owner}: the form path prefix ${prefix} starts with "static", which the frontend serves as files under /<app>/static. Rename the folder.`,
+      );
+    }
+    mocks.forms?.forEach((entry) => {
+      if (!entry.form.path.startsWith(prefix)) {
+        errors.push(`${owner}: form path ${entry.form.path} must start with ${prefix}`);
+      }
+      addForm(entry, owner);
+    });
+    // A draft for another folder's form would make this spec depend on that folder.
+    const ownFormNumbers = new Set(mocks.forms?.flatMap((entry) => getFormNumbers(entry.form)));
+    mocks.drafts?.forEach((draft) => {
+      if (!draft.innsendingsId) {
+        errors.push(`${owner}: a draft has no innsendingsId`);
+        return;
+      }
+      if (typeof draft.skjemanr !== 'string' || !ownFormNumbers.has(draft.skjemanr)) {
+        errors.push(
+          `${owner}: draft ${draft.innsendingsId} has the form number ${String(draft.skjemanr)}, which no form in the folder has`,
+        );
+      }
+      const existing = catalogue.drafts.get(draft.innsendingsId);
+      if (existing) errors.push(`Draft ${draft.innsendingsId} is defined in both ${existing.owner} and ${owner}`);
+      else catalogue.drafts.set(draft.innsendingsId, { draft, owner });
+    });
+    Object.entries(mocks.scenarios ?? {}).forEach(([name, scenario]) => {
+      if (!/^[a-z0-9-]+$/.test(name)) {
+        errors.push(`${owner}: scenario name ${name} may only contain lowercase letters, digits and hyphens`);
+      }
+      Object.keys(scenario).forEach((endpointId) => {
+        if (!isEndpointId(endpointId)) errors.push(`${owner}: scenario ${name} uses unknown endpoint ${endpointId}`);
+      });
+      const id = `${specId}/${name}`;
+      catalogue.scenarios.set(id, { id, owner, scenario });
+    });
+  }
+
+  if (errors.length) throw new Error(`The mock data has ${errors.length} problem(s):\n- ${errors.join('\n- ')}`);
+  return catalogue;
+};
+
+export { loadCatalogue };

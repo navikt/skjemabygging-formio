@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
-import { visitForm } from '../../helpers/form';
+import { expect, skipUnlessBuilt, test } from '../../../fixtures/test';
+import { visitForm } from '../../../helpers/form';
 
-const formPath = 'pdfstatic';
+const formPath = 'pdfstaticpdf';
 
 const visitStaticPdfPage = async (page: Page, search = '') => {
   const staticPdf = page.waitForResponse(
@@ -134,8 +134,8 @@ test.describe('Static PDF', () => {
     expect(request).toMatchObject({ user: { nationalIdentityNumber: '22015614475' } });
   });
 
-  test('supports ettersending after selecting an attachment', async ({ page, useRouteVariant }) => {
-    await useRouteVariant('foersteside:success-tc08c-static-pdf-ettersending');
+  test('supports ettersending after selecting an attachment', async ({ page, useScenario }) => {
+    await useScenario('ettersending');
     await visitStaticPdfPage(page, '?type=ettersending');
     await expect(page.getByRole('heading', { name: 'Ettersend dokumentasjon', level: 2 })).toBeVisible();
     await page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true }).fill('22015614475');

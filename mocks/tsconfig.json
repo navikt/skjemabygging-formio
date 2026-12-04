@@ -11,5 +11,5 @@
     "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true
   },
-  "include": ["mocks/**/*.ts"]
+  "include": ["mocks/**/*.ts", "server/**/*.ts"]
 }
