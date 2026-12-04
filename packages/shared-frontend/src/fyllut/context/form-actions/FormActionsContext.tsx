@@ -63,7 +63,6 @@ const FormActionsProvider = ({ children, save: saveHandler, submit: submitHandle
   const submit = useCallback(async () => {
     if (!submitHandler || submitInFlight.current || hasPendingOperations()) return;
 
-    // Two clicks can otherwise resume from the same pending draft save.
     submitInFlight.current = true;
     setStatus('submitting');
     setError(undefined);
