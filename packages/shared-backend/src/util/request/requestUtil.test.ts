@@ -11,7 +11,7 @@ const mockRequest = ({
   params?: Record<string, string | string[] | undefined>;
   headers?: Record<string, string | string[] | undefined>;
   body?: Record<string, unknown>;
-  query?: Record<string, string | string[] | undefined>;
+  query?: Record<string, unknown>;
 }) =>
   ({
     params,
@@ -118,6 +118,31 @@ describe('requestUtil', () => {
           true,
         ),
       ).toBeUndefined();
+    });
+  });
+
+  describe('getStringArrayQuery', () => {
+    it.each([
+      ['a single value', 'K1', ['K1']],
+      ['repeated values', ['K1', 'K2'], ['K1', 'K2']],
+    ])('returns %s as a list', (_description, filter, expected) => {
+      expect(requestUtil.getStringArrayQuery(mockRequest({ query: { filter } }), 'filter')).toEqual(expected);
+    });
+
+    it('throws when the query param is missing', () => {
+      expect(() => requestUtil.getStringArrayQuery(mockRequest({ query: {} }), 'filter')).toThrow(
+        'Missing query param "filter"',
+      );
+    });
+
+    it('returns undefined when the optional query param is missing', () => {
+      expect(requestUtil.getStringArrayQuery(mockRequest({ query: {} }), 'filter', true)).toBeUndefined();
+    });
+
+    it.each([{ code: 'K1' }, ['K1', { code: 'K2' }]])('throws when the query param is %j', (filter) => {
+      expect(() => requestUtil.getStringArrayQuery(mockRequest({ query: { filter } }), 'filter', true)).toThrow(
+        'Query param "filter" must be a string or a list of strings',
+      );
     });
   });
 
