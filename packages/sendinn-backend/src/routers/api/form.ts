@@ -3,33 +3,22 @@ import {
   normalizeAttachmentCodeFilter,
   ResponseError,
   sendinnLanguageUtils,
-  validatorUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { Request, Response } from 'express';
 import { sendinnFormService } from '../../services';
 
 const getForm = async (req: Request, res: Response) => {
   const formPath = requestUtil.getStringParam(req, 'formPath')!;
-  if (!validatorUtils.isValidFormPath(formPath)) {
-    throw new ResponseError('BAD_REQUEST', 'Invalid form path');
-  }
-  const language = req.query.lang ?? 'nb';
-  if (typeof language !== 'string' || !sendinnLanguageUtils.isSupportedLanguage(language)) {
+  const language = requestUtil.getStringQuery(req, 'lang', true) ?? 'nb';
+  if (!sendinnLanguageUtils.isSupportedLanguage(language)) {
     throw new ResponseError('BAD_REQUEST', 'Unsupported language');
   }
-  const filter = req.query.filter;
-  if (
-    filter !== undefined &&
-    typeof filter !== 'string' &&
-    !(Array.isArray(filter) && filter.every((value) => typeof value === 'string'))
-  ) {
-    throw new ResponseError('BAD_REQUEST', 'Invalid attachment filter');
-  }
+  const filter = requestUtil.getStringArrayQuery(req, 'filter', true);
 
   const result = await sendinnFormService.getForm({
     formPath,
     language,
-    attachmentFilter: normalizeAttachmentCodeFilter(filter as string | string[] | undefined),
+    attachmentFilter: normalizeAttachmentCodeFilter(filter),
   });
   res.setHeader('Cache-Control', 'no-store');
   res.json(result);
