@@ -10,6 +10,7 @@ import FormElementBox from '../shared/FormElementBox';
 import TranslatedDescription from '../shared/TranslatedDescription';
 import TranslatedLabel from '../shared/TranslatedLabel';
 import { BaseFieldProps, MonthPickerValidation } from '../types';
+import { disableAddressAutofill } from './dateAutofill';
 import { getAkselLocale, getMonthLocale } from './dateFieldUtils';
 import { toMonthPickerValidation } from './dateValidation';
 
@@ -72,6 +73,7 @@ const MonthPicker = ({
       >
         <AkselMonthPicker.Input
           {...inputProps}
+          ref={disableAddressAutofill}
           className={styles.picker}
           id={inputId(statePath)}
           name={inputName(statePath)}

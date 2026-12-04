@@ -10,6 +10,7 @@ import FormElementBox from '../shared/FormElementBox';
 import TranslatedDescription from '../shared/TranslatedDescription';
 import TranslatedLabel from '../shared/TranslatedLabel';
 import { BaseFieldProps, DatePickerValidation } from '../types';
+import { disableAddressAutofill } from './dateAutofill';
 import { getAkselLocale, toDatePickerInputValue, toSelectedDate } from './dateFieldUtils';
 import { toDatePickerValidation } from './dateValidation';
 
@@ -84,6 +85,7 @@ const DatePicker = ({
       >
         <AkselDatePicker.Input
           {...inputProps}
+          ref={disableAddressAutofill}
           className={styles.picker}
           id={inputId(statePath)}
           name={inputName(statePath)}

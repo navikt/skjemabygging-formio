@@ -46,7 +46,7 @@ describe('Edits during draft saving', () => {
   });
 
   beforeEach(() => {
-    storedSubmission = { data: { answer: 'Initial answer' }, selfDeclaration: true };
+    storedSubmission = { data: { answer: 'Initial answer', otherAnswer: 'Other answer' }, selfDeclaration: true };
     cy.mocksRestoreRouteVariants();
     cy.defaultIntercepts();
     cy.intercept('GET', draftUrl, (request) => request.reply(draftResponse(storedSubmission))).as('loadDraft');
@@ -137,6 +137,60 @@ describe('Edits during draft saving', () => {
     cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
     cy.then(() => first.resolve());
     cy.wait('@saveDraft');
+    cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
+  });
+
+  it('submits once on double click and allows retry after failure', { defaultCommandTimeout: 30000 }, () => {
+    const save = deferred();
+    const requests = interceptSaves(save);
+    cy.intercept('POST', `/fyllut/api/send-inn/digital-application/${draftId}`, { statusCode: 503 }).as('submit');
+
+    cy.clickSaveAndContinue();
+    cy.wrap(requests).should('have.length', 1);
+    cy.clickShowAllSteps();
+    cy.findByRole('link', { name: 'Oppsummering' }).click();
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.sendToNav }).as('sendButton', { type: 'static' });
+    cy.get('@sendButton').dblclick();
+    cy.get('@sendButton').should('be.disabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.disabled');
+    cy.get('@submit.all').should('have.length', 0);
+
+    cy.then(() => save.resolve());
+    cy.wait('@saveDraft').its('response.statusCode').should('eq', 200);
+    cy.wait('@submit').its('response.statusCode').should('eq', 503);
+    cy.findByText(TEXTS.statiske.error.serverErrorTitle).should('be.visible');
+    cy.get('@submit.all').should('have.length', 1);
+
+    cy.clickSendNav();
+    cy.wait('@submit').its('response.statusCode').should('eq', 503);
+    cy.get('@submit.all').should('have.length', 2);
+  });
+
+  it('blocks draft saves while submitting and enables saving after failure', { defaultCommandTimeout: 30000 }, () => {
+    const submit = deferred();
+    cy.intercept({ method: 'POST', url: `/fyllut/api/send-inn/digital-application/${draftId}`, times: 1 }, (request) =>
+      submit.promise.then(() => request.reply({ statusCode: 503 })),
+    ).as('submit');
+    cy.intercept('PUT', '/fyllut/api/send-inn/soknad', (request) =>
+      request.reply(draftResponse(request.body.submission)),
+    ).as('saveDraft');
+
+    cy.clickShowAllSteps();
+    cy.findByRole('link', { name: 'Oppsummering' }).click();
+    cy.clickSendNav();
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.disabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.disabled');
+    cy.clickPreviousStep();
+    cy.clickSaveAndContinue();
+
+    cy.then(() => submit.resolve());
+    cy.wait('@submit').its('response.statusCode').should('eq', 503);
+    cy.findByText(TEXTS.statiske.error.serverErrorTitle).should('be.visible');
+    cy.get('@saveDraft.all').should('have.length', 0);
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.saveDraft }).should('be.enabled');
+    cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).should('be.enabled');
+    cy.clickSaveAndContinue();
+    cy.wait('@saveDraft').its('response.statusCode').should('eq', 200);
     cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
   });
 
