@@ -1,12 +1,13 @@
 import { Provider as AkselProvider } from '@navikt/ds-react';
 import { ResponseError, SendinnFormRequest, SendinnFormResult } from '@navikt/skjemadigitalisering-shared-domain';
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect } from 'react';
 import { ErrorPage } from '../../app/error/ErrorPage';
 import { SessionExpiredMessage } from '../../app/error/SessionExpiredMessage';
 import { UnavailablePage } from '../../app/error/UnavailablePage';
 import http from '../../app/http/http';
 import { getAkselLocale } from '../../app/language/akselLocale';
 import SkeletonList from '../../app/loading/SkeletonList';
+import { useAsyncResource } from '../../app/loading/useAsyncResource';
 import { LanguageProvider } from '../../context/language/LanguageContext';
 import { LoadSendinnForm } from '../SendinnServices';
 
@@ -18,49 +19,29 @@ interface Props {
   children: ReactNode;
 }
 
-type State =
-  | { status: 'loading' }
-  | { status: 'loaded'; result: SendinnFormResult }
-  | { status: 'unavailable' }
-  | { status: 'sessionExpired' }
-  | { status: 'error'; correlationId?: string };
-
 const SendinnFormContext = createContext<SendinnFormResult | undefined>(undefined);
 
+const isNotFoundError = (error: unknown) => error instanceof ResponseError && error.errorCode === 'NOT_FOUND';
+
 const SendinnFormProvider = ({ request, loadForm, onLoadError, loginUrl, children }: Props) => {
-  const [state, setState] = useState<State>({ status: 'loading' });
+  const resource = useAsyncResource(() => loadForm(request), [loadForm, request]);
+  const loadError = resource.status === 'error' ? resource.error : undefined;
 
   useEffect(() => {
-    let cancelled = false;
-    loadForm(request)
-      .then((result) => {
-        if (!cancelled) setState({ status: 'loaded', result });
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (http.isAuthenticationError(error)) {
-          setState({ status: 'sessionExpired' });
-        } else if (error instanceof ResponseError && error.errorCode === 'NOT_FOUND') {
-          setState({ status: 'unavailable' });
-        } else {
-          onLoadError(error);
-          setState({
-            status: 'error',
-            correlationId: error instanceof ResponseError ? error.correlationId : undefined,
-          });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [loadForm, request, onLoadError]);
+    if (loadError && !http.isAuthenticationError(loadError) && !isNotFoundError(loadError)) {
+      onLoadError(loadError);
+    }
+  }, [loadError, onLoadError]);
 
-  if (state.status === 'loading') return <SkeletonList size={3} />;
-  if (state.status === 'unavailable') return <UnavailablePage />;
-  if (state.status === 'sessionExpired') return <SessionExpiredMessage loginUrl={loginUrl} />;
-  if (state.status === 'error') return <ErrorPage correlationId={state.correlationId} />;
+  if (resource.status === 'loading') return <SkeletonList size={3} />;
+  if (resource.status === 'error') {
+    const { error } = resource;
+    if (http.isAuthenticationError(error)) return <SessionExpiredMessage loginUrl={loginUrl} />;
+    if (isNotFoundError(error)) return <UnavailablePage />;
+    return <ErrorPage correlationId={error instanceof ResponseError ? error.correlationId : undefined} />;
+  }
 
-  const { result } = state;
+  const result = resource.data;
   return (
     <SendinnFormContext.Provider value={result}>
       <LanguageProvider
