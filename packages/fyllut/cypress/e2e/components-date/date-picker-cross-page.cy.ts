@@ -5,6 +5,7 @@ describe('Cross-page date references', () => {
     cy.defaultWaits();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Cross-page date references > uses the start date across pages and revalidates after it changes
   it('uses the start date across pages and revalidates after it changes', () => {
     cy.findByRole('textbox', { name: 'Start date' }).type('15.01.2025{esc}');
     cy.clickNextStep();
