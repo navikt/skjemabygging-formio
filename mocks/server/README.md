@@ -8,7 +8,7 @@ and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 ## Run
 
 - An app's Playwright fixtures start one server for each worker. Tests need no
-  setup.
+  setup, and tests that use scenarios run in parallel without locks.
 - `pnpm start:fyllut:mocks-new [--scenario <spec folder>/<scenario>]` runs
   FyllUt by hand against the same mock data. The `start-dev-servers` skill
   lists the terminal commands.

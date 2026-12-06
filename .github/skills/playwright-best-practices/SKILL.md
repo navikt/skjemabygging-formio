@@ -183,23 +183,29 @@ rules:
    selected themselves.
 4. When a test ends, passed or failed, the mock responses it selected no
    longer apply.
-5. A test runs alone only when it has the `-exclusive-` lock and a comment
-   that states the reason. Other tests wait while it runs.
+5. Scenarios, route variants and saved drafts never need a lock or
+   `test.describe.serial`. They only change the worker's own servers.
+
+Rules 3 and 4 hold because each worker has its own mock server and backend,
+an automatic test fixture resets the mock responses before each test, and
+Playwright starts a new worker with new servers after a failed test.
+
+Playwright's built-in `-exclusive-` lock runs a test while no other test runs.
+Use it only for a test that changes something all workers share, such as a
+file in the repo, and add a comment with the reason. No test needs it today.
 
 ```ts
 // Runs alone: <reason>
 test('<title>', { lock: '-exclusive-' }, async ({ page }) => {
 ```
 
-Rules 3 and 4 hold because an automatic test fixture resets the mock
-responses before each test, and Playwright starts a new worker with new servers after a
-failed test.
-
 Some backend calls keep their response in memory, such as Sendinn's global
 translations. When a test selects a variant for such a route, the fixture
 restarts the worker's backend after the test. The route IDs are listed in
 `routesCachedByBackend` in `bin/<app>-server-config.mjs`. Add the route ID
-there when you add a backend cache for a mocked call.
+there when you add a backend cache for a mocked call. `useScenario` does not
+restart the backend, because the FyllUt backend caches no mocked call. Moving
+Sendinn to scenarios needs that restart, see #2389.
 
 CI runs several workers and retries a failed test up to two times. A test
 that passes on retry is flaky. The job passes, and the job summary lists the
