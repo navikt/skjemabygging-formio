@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-// The new renderer counterpart is in playwright/e2e/digital-submission/resumed-draft-prefill/resumed-draft-prefill.spec.ts.
+// The new renderer counterpart is in playwright/e2e/resumed-draft-prefill/resumed-draft-prefill.spec.ts.
 describe('Resumed draft and prefill data (legacy renderer)', () => {
   const draftUrl = (innsendingsId: string) =>
     `/fyllut/yourinformation/dineOpplysninger?sub=digital&innsendingsId=${innsendingsId}`;

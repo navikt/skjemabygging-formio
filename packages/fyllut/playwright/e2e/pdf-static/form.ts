@@ -4,7 +4,7 @@ import {
   formProperties,
   getMockTranslationsFromForm,
   panel,
-} from '../../../../../../mocks/mocks/form-builder';
+} from '../../../../../mocks/mocks/form-builder';
 
 const staticPdfForm = () => {
   const formNumber = 'pdfstatic';
@@ -12,7 +12,7 @@ const staticPdfForm = () => {
   return form({
     title: 'Static PDF',
     formNumber: formNumber,
-    path: 'pdfstaticpdf',
+    path: 'pdfstatic',
     components: [
       panel({
         title: 'Vedlegg',

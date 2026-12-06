@@ -1,4 +1,4 @@
-import { datePicker, form, getMockTranslationsFromForm, panel } from '../../../../../../mocks/mocks/form-builder';
+import { datePicker, form, getMockTranslationsFromForm, panel } from '../../../../../mocks/mocks/form-builder';
 
 const datePickerForm = () => {
   const formNumber = 'datepicker';
@@ -6,7 +6,7 @@ const datePickerForm = () => {
   return form({
     title: 'DatePicker component test form',
     formNumber: formNumber,
-    path: 'componentsdatepicker',
+    path: 'datepicker',
     components: [
       panel({
         title: 'Visning',

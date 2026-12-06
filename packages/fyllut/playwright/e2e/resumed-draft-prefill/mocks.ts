@@ -1,4 +1,4 @@
-import { defineSpecMocks } from '../../../../../../mocks/server/defineSpecMocks';
+import { defineSpecMocks } from '../../../../../mocks/server/defineSpecMocks';
 import draftWithIdentity from './draft-with-identity.json';
 import draftWithoutPersonData from './draft-without-person-data.json';
 import { resumedDraftPrefillForm, resumedDraftPrefillTranslations } from './form';

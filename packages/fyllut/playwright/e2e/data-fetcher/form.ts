@@ -8,13 +8,13 @@ import {
   getMockTranslationsFromForm,
   htmlElement,
   panel,
-} from '../../../../../../mocks/mocks/form-builder';
+} from '../../../../../mocks/mocks/form-builder';
 
 const dataFetcherForm = () =>
   form({
     title: 'Testskjema for datafetcher komponent',
     formNumber: 'TS 12-34.56',
-    path: 'componentsdatafetcher',
+    path: 'datafetcher',
     components: [
       panel({
         key: 'veiledning',

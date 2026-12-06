@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../../fixtures/test';
-import { visitForm } from '../../../helpers/form';
+import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
+import { visitForm } from '../../helpers/form';
 
-const formPath = 'pdfstaticpdf';
+const formPath = 'pdfstatic';
 
 const visitStaticPdfPage = async (page: Page, search = '') => {
   const staticPdf = page.waitForResponse(

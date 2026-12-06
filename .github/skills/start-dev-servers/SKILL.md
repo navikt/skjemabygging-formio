@@ -27,7 +27,7 @@ Starts:
 scenario mock server in `mocks/server/` instead of `@mocks-server`. It serves
 only the forms, drafts and scenarios from the `mocks.ts` files in
 `packages/fyllut/playwright/e2e/`. Example:
-`pnpm start:fyllut:mocks-new --scenario components/data-fetcher/no-activities`.
+`pnpm start:fyllut:mocks-new --scenario data-fetcher/no-activities`.
 
 - The mock server reloads when a file in a spec folder, `mocks/mocks` or
   `mocks/server` changes. The scenario, the overrides and the saved drafts

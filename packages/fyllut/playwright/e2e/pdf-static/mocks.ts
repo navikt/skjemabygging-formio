@@ -1,4 +1,4 @@
-import { defineSpecMocks } from '../../../../../../mocks/server/defineSpecMocks';
+import { defineSpecMocks } from '../../../../../mocks/server/defineSpecMocks';
 import ettersendingCoverPageBody from './ettersending-cover-page-body.json';
 import { staticPdfForm, staticPdfTranslations } from './form';
 

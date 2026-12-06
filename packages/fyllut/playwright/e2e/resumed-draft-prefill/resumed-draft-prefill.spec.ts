@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from '../../../fixtures/test';
-import { visitForm } from '../../../helpers/form';
+import { expect, test } from '../../fixtures/test';
+import { visitForm } from '../../helpers/form';
 
 const isDraftUpdate = (method: string, url: string) => method === 'PUT' && url.includes('/fyllut/api/send-inn/soknad');
 const isSubmission = (method: string, url: string) =>
@@ -14,7 +14,7 @@ test.describe('Resumed draft and prefill data', () => {
   test('replaces the saved identity and fills empty person data with the current prefill', async ({ page }) => {
     await visitForm(
       page,
-      '/fyllut/digitalsubmissionresumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',
+      '/fyllut/resumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',
     );
 
     await expect(page.getByRole('heading', { name: 'Dine opplysninger', exact: true })).toBeVisible();
@@ -50,7 +50,7 @@ test.describe('Resumed draft and prefill data', () => {
     const prefillData = page.waitForRequest((request) => request.url().includes('/fyllut/api/send-inn/prefill-data'));
     await visitForm(
       page,
-      '/fyllut/digitalsubmissionresumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=5c6a0f3e-2422-4f6b-9a51-7d3c2e8b1f42',
+      '/fyllut/resumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=5c6a0f3e-2422-4f6b-9a51-7d3c2e8b1f42',
     );
 
     await prefillData;

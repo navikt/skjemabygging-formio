@@ -29,7 +29,7 @@ describe('Data fetcher', () => {
           });
       });
 
-      // Playwright: packages/fyllut/playwright/e2e/components/data-fetcher/data-fetcher.spec.ts | DataFetcher > shows a message instead of the activity picker when there are no activities
+      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > shows a message instead of the activity picker when there are no activities
       it('should not render component when data is empty', () => {
         cy.mocksUseRouteVariant('get-register-data-activities:success-empty');
         cy.visit('/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');

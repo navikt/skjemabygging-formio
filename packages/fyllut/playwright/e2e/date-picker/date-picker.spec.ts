@@ -1,6 +1,6 @@
-import { expect, test } from '../../../fixtures/test';
-import { openDatePicker } from '../../../helpers/date-picker';
-import { nextStep, visitForm } from '../../../helpers/form';
+import { expect, test } from '../../fixtures/test';
+import { openDatePicker } from '../../helpers/date-picker';
+import { nextStep, visitForm } from '../../helpers/form';
 
 test.describe('DatePicker', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +9,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Display', () => {
     test.beforeEach(async ({ page }) => {
-      await visitForm(page, '/fyllut/componentsdatepicker/visning?sub=paper');
+      await visitForm(page, '/fyllut/datepicker/visning?sub=paper');
     });
 
     test('shows the description and the additional description', async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Validation', () => {
     test.beforeEach(async ({ page }) => {
-      await visitForm(page, '/fyllut/componentsdatepicker/validering?sub=paper');
+      await visitForm(page, '/fyllut/datepicker/validering?sub=paper');
     });
 
     test('requires only the required date and moves focus from the error link', async ({ page }) => {
@@ -80,7 +80,7 @@ test.describe('DatePicker', () => {
 
   test.describe('Translation', () => {
     test('translates the label and the description', async ({ page }) => {
-      await visitForm(page, '/fyllut/componentsdatepicker/visning?sub=paper&lang=en');
+      await visitForm(page, '/fyllut/datepicker/visning?sub=paper&lang=en');
       await expect(page.getByRole('textbox', { name: 'Dato (dd.mm.åååå) (en)', exact: true })).toBeVisible();
       await expect(
         page.getByRole('textbox', { name: 'Dato med beskrivelse (en)', exact: true }),

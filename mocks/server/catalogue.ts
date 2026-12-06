@@ -6,7 +6,7 @@ import type { Catalogue, MockForm, MockFormDefinition, SpecMocks } from './types
 
 const SPEC_MOCKS_FILE = 'mocks.ts';
 
-/** `components/bank-account` gives `componentsbankaccount`. */
+/** `bank-account` gives `bankaccount`. */
 const toFormPathPrefix = (specId: string) => specId.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const getFormNumbers = (form: MockFormDefinition) => {

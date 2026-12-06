@@ -26,13 +26,13 @@ import {
   selectBoxes,
   textArea,
   textField,
-} from '../../../../../../mocks/mocks/form-builder';
+} from '../../../../../mocks/mocks/form-builder';
 
 const axeForm = () =>
   form({
     title: 'Axe testing i Cypress',
     formNumber: 'cypressaxe',
-    path: 'accessibilityaxe',
+    path: 'axe',
     components: [
       panel({
         key: 'veiledning',

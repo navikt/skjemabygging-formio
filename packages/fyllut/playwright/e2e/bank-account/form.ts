@@ -1,4 +1,4 @@
-import { accountNumber, form, getMockTranslationsFromForm, panel } from '../../../../../../mocks/mocks/form-builder';
+import { accountNumber, form, getMockTranslationsFromForm, panel } from '../../../../../mocks/mocks/form-builder';
 
 const bankAccountForm = () => {
   const formNumber = 'bankaccount';
@@ -6,7 +6,7 @@ const bankAccountForm = () => {
   return form({
     title: 'BankAccount component test form',
     formNumber: formNumber,
-    path: 'componentsbankaccount',
+    path: 'bankaccount',
     components: [
       panel({
         title: 'Visning',

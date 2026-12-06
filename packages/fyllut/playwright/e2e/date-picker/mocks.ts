@@ -1,4 +1,4 @@
-import { defineSpecMocks } from '../../../../../../mocks/server/defineSpecMocks';
+import { defineSpecMocks } from '../../../../../mocks/server/defineSpecMocks';
 import { datePickerForm, datePickerTranslations } from './form';
 
 export default defineSpecMocks({

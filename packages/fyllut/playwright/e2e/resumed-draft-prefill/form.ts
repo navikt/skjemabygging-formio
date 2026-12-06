@@ -11,13 +11,13 @@ import {
   panel,
   surname,
   textField,
-} from '../../../../../../mocks/mocks/form-builder';
+} from '../../../../../mocks/mocks/form-builder';
 
 const resumedDraftPrefillForm = () =>
   form({
     title: 'Test dine opplysninger',
     formNumber: 'yourinformation',
-    path: 'digitalsubmissionresumeddraftprefill',
+    path: 'resumeddraftprefill',
     components: [
       panel({
         key: 'dineOpplysninger',

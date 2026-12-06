@@ -12,7 +12,7 @@ const repoRoot = resolve(__dirname, '../..');
 const usage = `Usage: tsx mocks/server/index.ts --specs <dir> --port <port> [options]
   --specs <dir>          Folder with spec folders that have a mocks.ts, for example packages/fyllut/playwright/e2e
   --host <host>          Default 127.0.0.1
-  --scenario <id>        Start with a scenario, for example components/data-fetcher/no-activities
+  --scenario <id>        Start with a scenario, for example data-fetcher/no-activities
   --watch                Reload when mock data changes, and keep the last valid data on errors
   --check                Load the mock data, report problems and exit`;
 

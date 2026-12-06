@@ -95,7 +95,7 @@ still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 Each spec has its own folder with the mock data it needs:
 
 ```text
-packages/fyllut/playwright/e2e/components/data-fetcher/
+packages/fyllut/playwright/e2e/data-fetcher/
   data-fetcher.spec.ts
   form.ts       form definition, built with the builders in mocks/mocks/form-builder
   mocks.ts      forms, drafts and scenarios for this spec
@@ -114,11 +114,11 @@ export default defineSpecMocks({
 });
 ```
 
-- Every form path starts with the folder path without separators. The form in
-  `components/data-fetcher/` is `componentsdatafetcher`. The server refuses
+- Every form path starts with the folder name without separators. The form in
+  `data-fetcher/` is `datafetcher`. The server refuses
   to start when a path breaks this rule, or when two spec folders define the
   same form path or draft ID.
-- A folder path that starts with `static` is not allowed, because Vite serves
+- A folder name that starts with `static` is not allowed, because Vite serves
   `/fyllut/static*` as files.
 - Import builders from `mocks/mocks/form-builder/index.ts`. Spec files are ES
   modules and the builders are CommonJS, so only named imports work.
@@ -208,15 +208,13 @@ and do not retry.
 
 Specs are in `packages/<app>/playwright/e2e/`.
 
-- A component spec goes in `components/`. Each component has one spec, named
-  after the component in kebab-case.
-- Other specs go in a folder named after the user flow they test.
+- There are no group folders. Each spec is named after the component or the
+  flow it tests, in kebab-case, such as `date-picker` or
+  `resumed-draft-prefill`. A component has one spec.
 - FyllUt puts each spec in its own folder with its mock data:
-  `e2e/components/date-picker/date-picker.spec.ts` and
-  `e2e/<flow>/<topic>/<topic>.spec.ts`. Sendinn uses
-  `e2e/<flow>/<topic>.spec.ts`.
-- When no folder fits, add a folder named after the flow. Each migration slice
-  names the flow folders it adds in its pull request.
+  `e2e/date-picker/date-picker.spec.ts`. Sendinn has no mock data yet and
+  uses `e2e/<topic>.spec.ts`.
+- To run several related specs together, list their folders or use `--grep`.
 - Shared helpers are in `playwright/helpers/` and fixtures in
   `playwright/fixtures/`.
 
@@ -298,7 +296,7 @@ pnpm build:<app>
 pnpm playwright:<app>:built
 
 # One spec. The path is relative to packages/<app>.
-pnpm playwright:<app> playwright/e2e/components/<component>
+pnpm playwright:<app> playwright/e2e/<spec-folder>
 
 # One test
 pnpm playwright:<app> --grep "<test title>"

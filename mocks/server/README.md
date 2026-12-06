@@ -27,7 +27,7 @@ and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 Mock data lives next to the spec that uses it, not in this folder:
 
 ```text
-packages/<app>/playwright/e2e/components/data-fetcher/
+packages/<app>/playwright/e2e/data-fetcher/
   data-fetcher.spec.ts
   form.ts
   mocks.ts

@@ -4,7 +4,7 @@ const help = `Mock commands:
   list                           Scenarios, drafts and the forms from spec folders
   endpoints                      Endpoint ids that set and unset accept
   state                          Active scenario, overrides and drafts saved during the run
-  use <scenario>                 Activate a scenario, for example components/data-fetcher/no-activities
+  use <scenario>                 Activate a scenario, for example data-fetcher/no-activities
   use none                       Clear the scenario and keep the overrides and saved drafts
   set <endpoint> <status> [json] Override one endpoint, for example set registerData.activities 200 []
   unset <endpoint>               Remove the override for one endpoint
