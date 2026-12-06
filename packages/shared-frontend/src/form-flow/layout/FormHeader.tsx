@@ -7,7 +7,6 @@ import FormIcon from './FormIcon';
 interface Props {
   form: Pick<Form, 'title' | 'skjemanummer' | 'properties'>;
   pageTitle?: string;
-  /** Already translated title that replaces the form title, for hosts that compose their own. */
   formTitle?: string;
 }
 

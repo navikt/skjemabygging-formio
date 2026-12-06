@@ -27,7 +27,6 @@ type State =
 
 const SendinnFormContext = createContext<SendinnFormResult | undefined>(undefined);
 
-// The entry keys this provider by request, so a changed path, language or filter cannot expose stale content.
 const SendinnFormProvider = ({ request, loadForm, onLoadError, loginUrl, children }: Props) => {
   const [state, setState] = useState<State>({ status: 'loading' });
 

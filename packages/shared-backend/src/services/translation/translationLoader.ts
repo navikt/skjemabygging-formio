@@ -23,11 +23,9 @@ type LoadFormTranslationsProps = LoadGlobalTranslationsProps & { formPath: strin
 const mapTranslationRows = (translations?: FormsApiTranslation[]) =>
   translations ? convertToFormsApiTranslationMap(translations) : undefined;
 
-// Published translations are dictionaries per language, the same shape Fyllut reads from the static files.
 const mapPublishedTranslations = (response?: PublishedTranslations) =>
   response ? convertI18nTranslationsToFormsApiTranslationMap(response.translations) : undefined;
 
-// Returns undefined when forms-api responds without content, so each service decides whether that is an error.
 const loadFormTranslations = async ({
   client = translationClient,
   ...props

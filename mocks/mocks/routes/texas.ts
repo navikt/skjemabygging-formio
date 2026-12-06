@@ -1,6 +1,5 @@
 // Nais Texas sidecar. Sendinn-backend only calls introspection when the request has a bearer token,
 // so tests choose the session state by sending a token and selecting a variant.
-// The token route issues machine-to-machine tokens, for example for the cover-page generator.
 const introspection = (claims: Record<string, unknown>) => ({
   status: 200,
   body: claims,

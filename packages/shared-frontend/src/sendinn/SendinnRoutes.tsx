@@ -10,7 +10,6 @@ interface Props {
   onLoadError: (error: unknown) => void;
 }
 
-// Expects a router with basename /sendinn, so the pathname is relative to the sendinn base path.
 const SendinnRoutes = ({ services, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const searchParams = new URLSearchParams(search);
@@ -18,7 +17,6 @@ const SendinnRoutes = ({ services, onLoadError }: Props) => {
 
   if (entry.journey === 'unavailable') {
     const notFoundPath = sendinnEntryUtils.createNotFoundPath(searchParams);
-    // The backend has already answered 404 for the original URL, so the SPA only moves the user to the canonical route.
     return `${pathname}${search}` === notFoundPath ? <UnavailablePage /> : <Navigate to={notFoundPath} replace />;
   }
 

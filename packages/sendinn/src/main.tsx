@@ -33,7 +33,6 @@ const renderApp = (config: SharedFrontendConfig) =>
     </StrictMode>,
   );
 
-// Config loading failed, so there are no translations either. The error page falls back to nb.
 const renderBootstrapError = () =>
   root.render(
     <StrictMode>

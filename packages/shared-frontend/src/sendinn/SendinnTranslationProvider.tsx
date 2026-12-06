@@ -25,10 +25,6 @@ type TranslationState =
   | { status: 'loaded'; language: TranslationLang; translations: FormsApiTranslationMap }
   | { status: 'sessionExpired' };
 
-/**
- * Selects the language from the lang query parameter and loads the global translations for it.
- * Bokmål texts are the translation keys, so nb needs no fetch, and a failed fetch falls back to nb.
- */
 const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const currentLanguage = sendinnLanguageUtils.getSelectedLanguage(new URLSearchParams(search));
@@ -62,7 +58,6 @@ const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadEr
     };
   }, [currentLanguage, loadGlobalTranslations, onLoadError]);
 
-  // Keeps the previous language until the translations for the new one have loaded.
   const language = state.status === 'loaded' ? state.language : currentLanguage;
   const translations = state.status === 'loaded' ? state.translations : {};
   const loginUrl = sendinnEntryUtils.createLoginUrl(`${sendinnEntryUtils.basePath}${pathname}${search}`);

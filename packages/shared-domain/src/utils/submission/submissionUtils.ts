@@ -128,13 +128,6 @@ const flattenComponentsWithPath = (
     ];
   }, []);
 
-/**
- * Returns the answer of the first component of the given type that has an answer.
- *
- * @param components
- * @param type
- * @param submission
- */
 const getFirstAnsweredValueByType = (components: Component[] | undefined, type: string, submission?: Submission) =>
   flattenComponentsWithPath(components)
     .filter(({ component }) => component.type === type)

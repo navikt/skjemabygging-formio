@@ -1,4 +1,3 @@
-/* Keeps the decorator footer at the bottom of the viewport on short pages, as in fyllut. */
 body {
   display: flex;
   flex-direction: column;

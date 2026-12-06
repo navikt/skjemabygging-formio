@@ -7,18 +7,11 @@ interface FieldsetValidationInput {
   statePath: string;
   legend: string;
   validation?: FieldsetValidation;
-  /** The validated fields of each direct child, in order. A hidden child has none. */
   childFields: ValidationField[][];
 }
 
-// A field is answered when it would pass `required`.
 const isAnswered = ({ value }: ValidationField) => value !== false && !validatorUtils.isEmpty(value);
 
-/**
- * The group's own field: the number of direct children with at least one answered field, checked
- * against `minAnswered`. A group without answerable children has nothing the user can fix, so it
- * gets no field.
- */
 const toFieldsetValidationFields = ({
   statePath,
   legend,

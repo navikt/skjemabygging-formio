@@ -44,10 +44,6 @@ const createSendinnAttachmentGroup = (attachments: Component[]): Component => ({
   components: attachments,
 });
 
-/**
- * Both server paths must pass the same normalized filter. Eligibility is checked against the
- * source's subsequentSubmissionTypes before using this paper-only definition.
- */
 const convertToSendinnPaperForm = (source: Form, { attachmentFilter }: SendinnPaperFormContext): Form => {
   const form = structuredClone(source);
   const userTypeComponents = createSendinnUserTypeComponents(form.properties);
@@ -58,7 +54,6 @@ const convertToSendinnPaperForm = (source: Form, { attachmentFilter }: SendinnPa
       matchesAttachmentCode(component)
         ? [
             createContainer({
-              // Keep source keys intact without colliding with user type fields or other source scopes.
               key: `sendinnAttachment${index + 1}`,
               label: '',
               components: [toSendinnAttachment(component)],

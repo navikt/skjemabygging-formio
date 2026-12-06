@@ -20,7 +20,6 @@ interface FieldsetProps {
   inset?: boolean;
   marginBottom?: Spacing;
   children: ReactNode;
-  /** Validates the group as a whole. Requires `statePath` and the validated fields of each direct child. */
   statePath?: string;
   validation?: FieldsetValidation;
   childFields?: ValidationField[][];

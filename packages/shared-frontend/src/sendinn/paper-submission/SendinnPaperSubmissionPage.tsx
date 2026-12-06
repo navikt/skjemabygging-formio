@@ -40,7 +40,6 @@ const SendinnPaperSubmissionPage = () => {
     [form, submission, translate],
   );
 
-  // Answers live only in memory, so a direct visit or a reload sends the user back to the summary's error list.
   const isValid = useCallback(() => {
     if (validatePages(pageKeys).length === 0) return true;
     navigate({ pathname: `/${form.path}/${SUMMARY_KEY}`, search }, { replace: true, state: { redirect: true } });

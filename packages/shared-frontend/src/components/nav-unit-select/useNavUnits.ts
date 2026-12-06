@@ -30,7 +30,6 @@ const useNavUnits = ({ enabled = true, unitTypes }: UseNavUnitsOptions = {}) => 
     availableUnits,
     error,
     retry,
-    // A shared lookup that has not been requested yet still counts as loading.
     loading: enabled && (loading || (allUnits === undefined && error === undefined)),
   };
 };

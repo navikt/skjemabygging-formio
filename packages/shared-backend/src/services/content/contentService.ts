@@ -48,7 +48,6 @@ const assertValidFormPath = (formPath: string) => {
 
 const createContentService = ({ baseUrl, source }: CreateContentServiceProps): ContentService => {
   const transport = { baseUrl, timeoutMs: FETCH_TIMEOUT_MS };
-  // Latest content must show edits immediately, so only published content is cached.
   const cache = source === 'published' ? createContentCache(PUBLISHED_CACHE_TTL_MS) : undefined;
   const cached = <T>(key: string, load: () => Promise<T>) => (cache ? cache.get(key, load) : load());
 
@@ -61,7 +60,6 @@ const createContentService = ({ baseUrl, source }: CreateContentServiceProps): C
     if (!form || typeof form.path !== 'string' || !Array.isArray(form.components) || !form.properties) {
       throw new ResponseError('SERVICE_UNAVAILABLE', 'Invalid forms-api form response');
     }
-    // A pinned revision is read outside the publication endpoint, so published content must check its status.
     if (source === 'published' && revision !== undefined && form.status !== 'published') {
       throw new ResponseError('NOT_FOUND', 'Unable to load form');
     }

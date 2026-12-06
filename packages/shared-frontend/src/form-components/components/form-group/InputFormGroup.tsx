@@ -31,7 +31,6 @@ const InputFormGroup = ({ component, componentRegistry }: InputFormGroupProps) =
   const { currentLanguage } = useLanguage();
   const validation = toFormGroupValidation(component);
   const validatesGroup = validation !== undefined;
-  // The group's rule counts answered children, the same way the headless page rebuild does.
   const childFields = useMemo(
     () =>
       validatesGroup

@@ -16,7 +16,6 @@ const useNavUnitsLoader = (enabled: boolean): NavUnitsState => {
   const { formData } = useCommonRuntimeServices();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ source: typeof formData; attempt: number; units?: Enhet[]; error?: Error }>();
-  // Keeps the previous error until the new attempt settles, so the retry button stays in place while it loads.
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
 
   useEffect(() => {

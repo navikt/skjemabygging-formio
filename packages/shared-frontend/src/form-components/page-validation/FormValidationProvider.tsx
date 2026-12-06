@@ -34,16 +34,8 @@ interface PageFieldsCache {
 }
 
 /**
- * Gives validation a way to rebuild any page from the current submission.
- *
- * Registrations alone cannot answer for a page the user never opened, and they go stale when a
- * later page changes a condition that shows or hides a field on an earlier one. The resolver below
- * derives the active panel and its fields from the latest submission every time it is asked, so
- * `validatePage`, `validatePages` and the summary page always see the form as it is right now.
- *
- * The submission is read through `getLatestSubmission()` rather than from render state, so
- * validating right after a change (clicking next straight after typing) sees the value the user
- * just entered.
+ * Rebuilds page fields from the latest submission instead of relying on registrations, which miss
+ * pages the user never opened and go stale when a later page changes a condition on an earlier one.
  */
 const FormValidationProvider = ({ children, initialPagesWithErrors, resolveSpecialPageFields }: Props) => {
   const form = useFormDefinitionForm();
@@ -56,8 +48,6 @@ const FormValidationProvider = ({ children, initialPagesWithErrors, resolveSpeci
     (pageKey: string): ValidationField[] => {
       const submission = getLatestSubmission();
       const cache = cacheRef.current;
-      // The summary page asks for every page on each render, so the rebuild is memoized until
-      // something it depends on changes.
       const isCacheValid =
         cache?.submission === submission &&
         cache?.submissionMethod === submissionMethod &&

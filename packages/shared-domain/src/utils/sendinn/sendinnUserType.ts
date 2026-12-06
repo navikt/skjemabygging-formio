@@ -14,7 +14,6 @@ type SendinnUserType = 'identified-person' | 'unidentified-person';
 
 interface NavUnitSelectComponent extends Component {
   type: 'navUnitSelect';
-  /** Runtime lookup filters by these types, falling back to all units when none match. */
   unitTypes?: Enhetstype[];
 }
 

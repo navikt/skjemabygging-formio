@@ -7,7 +7,6 @@ import { SendinnRoutes } from './SendinnRoutes';
 import { SendinnServices } from './SendinnServices';
 import { SendinnTranslationProvider } from './SendinnTranslationProvider';
 
-// Expects AppConfigProvider and a router with basename /sendinn.
 const SendinnApp = ({ services }: { services: SendinnServices }) => {
   const { logger } = useAppConfig();
   const logFormLoadError = useCallback(

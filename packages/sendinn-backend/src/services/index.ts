@@ -54,7 +54,6 @@ const decorator = createDecorator({
     level: 'Level4',
     simple: true,
     logoutWarning: true,
-    // The SPA updates lang when the user selects a language in the decorator's menu.
     availableLanguages: sendinnLanguageUtils.languages.map((locale) => ({ locale, handleInApp: true })),
   },
 });

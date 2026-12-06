@@ -39,15 +39,8 @@ const resolveForm = (formPath: string, searchParams: URLSearchParams): SendinnEn
   return { journey: 'formWithTask', formPath, submissionId };
 };
 
-/**
- * Resolves a sendinn entry URL to a journey.
- *
- * @param path the path relative to the app base path, for example `/nav123456` for `/sendinn/nav123456`
- * @param searchParams the query parameters of the URL
- */
 const resolveEntry = (path: string, searchParams: URLSearchParams): SendinnEntry => {
   const segments = path.replace(/\/$/, '').split('/').slice(1);
-  // The form journey validates the step against the form's panels and moves an unknown step to the first panel.
   if (segments.length === 2 && segments[1]) {
     const entry = resolveEntry(`/${segments[0]}`, searchParams);
     return entry.journey === 'form' ? entry : unavailable;
@@ -68,16 +61,12 @@ const resolveEntry = (path: string, searchParams: URLSearchParams): SendinnEntry
       return unavailable;
     default:
       if (validatorUtils.isValidUuid(segment)) {
-        // Task link from a notification. A later slice looks up the task to choose the journey.
         return { journey: 'taskLink', submissionId: segment };
       }
       return resolveForm(segment, searchParams);
   }
 };
 
-/**
- * Path to the not found page, relative to the app base path. Keeps only the language parameter.
- */
 const createNotFoundPath = (searchParams: URLSearchParams): string => {
   const language = searchParams.get('lang');
   if (!language) {

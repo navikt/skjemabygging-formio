@@ -40,7 +40,6 @@ const createApp = () => {
   sendinnRouter.use('/api', publicRateLimiter, apiRouter);
   // path /internal is not publicly exposed, see https://doc.nais.io/clusters/gcp/#prod-gcp-ingresses
   sendinnRouter.use('/internal', internalRouter);
-  // Index rendering calls Texas introspection and the decorator
   sendinnRouter.get(noApiAssetsInternalRegex, publicRateLimiter, renderIndex);
 
   app.use(config.basePath, sendinnRouter);

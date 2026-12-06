@@ -31,7 +31,6 @@ const SendinnFormPage = () => {
   const next = () => {
     if (!goToNext()) return;
     if (isLast) {
-      // As in Fyllut, the summary marks every page that still has errors, also pages the user skipped.
       validatePages(panels.map((panel) => panel.key));
       goToStep(SUMMARY_KEY);
       return;

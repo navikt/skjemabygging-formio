@@ -7,7 +7,6 @@ import { ValidationFieldsBuilder } from '../../page-validation/validationFieldsT
 
 const getFormGroupLegend = ({ legend, label, key }: FormGroupDefinition) => legend ?? label ?? key;
 
-// A group stores no value, so its own field gets a path next to the values of its children.
 const getFormGroupStatePath = ({ baseSubmissionPath, key }: FormGroupDefinition) =>
   [baseSubmissionPath, key].filter(Boolean).join('.');
 
