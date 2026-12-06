@@ -120,6 +120,8 @@ export default defineSpecMocks({
   same form path or draft ID.
 - A folder name that starts with `static` is not allowed, because Vite serves
   `/fyllut/static*` as files.
+- A form path can't be a Fyllut route, such as `api`, `config` or `404`. The
+  list is `RESERVED_FORM_PATHS` in `mocks/server/catalogue.ts`.
 - Import builders from `mocks/mocks/form-builder/index.ts`. Spec files are ES
   modules and the builders are CommonJS, so only named imports work.
 - A scenario maps endpoint IDs to responses. The IDs are the keys in

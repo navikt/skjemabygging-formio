@@ -6,8 +6,37 @@ import type { Catalogue, MockForm, MockFormDefinition, SpecMocks } from './types
 
 const SPEC_MOCKS_FILE = 'mocks.ts';
 
+/**
+ * First path segments that Fyllut uses for its own routes: backend routers, deprecated endpoints, built files
+ * and frontend pages. A form with one of these paths can't be opened.
+ */
+const RESERVED_FORM_PATHS = [
+  'api',
+  'internal',
+  'assets',
+  'config',
+  'forms',
+  'translations',
+  'global-translations',
+  '404',
+  '500',
+  'soknad-ikke-funnet',
+  'sesjon-utlopt',
+];
+
 /** `bank-account` gives `bankaccount`. */
 const toFormPathPrefix = (specId: string) => specId.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+const findFormPathProblem = (path: string, prefix: string) => {
+  if (!path.startsWith(prefix)) return `form path ${path} must start with ${prefix}`;
+  if (path.toLowerCase().startsWith('static')) {
+    return `form path ${path} starts with "static", which the frontend serves as files under /<app>/static. Rename the folder.`;
+  }
+  if (RESERVED_FORM_PATHS.includes(path.toLowerCase())) {
+    return `form path ${path} is a route in the app. Add more to the path or rename the folder.`;
+  }
+  return undefined;
+};
 
 const getFormNumbers = (form: MockFormDefinition) => {
   const properties = form.properties as { skjemanummer?: unknown } | undefined;
@@ -53,15 +82,9 @@ const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoo
       continue;
     }
 
-    if (prefix.startsWith('static') && mocks.forms?.length) {
-      errors.push(
-        `${owner}: the form path prefix ${prefix} starts with "static", which the frontend serves as files under /<app>/static. Rename the folder.`,
-      );
-    }
     mocks.forms?.forEach((entry) => {
-      if (!entry.form.path.startsWith(prefix)) {
-        errors.push(`${owner}: form path ${entry.form.path} must start with ${prefix}`);
-      }
+      const problem = findFormPathProblem(entry.form.path, prefix);
+      if (problem) errors.push(`${owner}: ${problem}`);
       addForm(entry, owner);
     });
     // A draft for another folder's form would make this spec depend on that folder.

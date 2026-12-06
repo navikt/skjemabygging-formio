@@ -74,7 +74,7 @@ const selectScenario = async (adminURL: string, id: string) => {
   }
 };
 
-/** The spec folder relative to the test folder, such as `components/data-fetcher`. */
+/** The spec folder relative to the test folder, such as `data-fetcher`. */
 const toSpecId = ({ file, project }: TestInfo) => relative(project.testDir, dirname(file)).split(sep).join('/');
 
 /**
