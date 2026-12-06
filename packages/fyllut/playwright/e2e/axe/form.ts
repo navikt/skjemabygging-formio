@@ -237,12 +237,6 @@ const axeForm = () =>
             key: 'tid',
             label: 'Klokkeslett (tt:mm)',
           }),
-          {
-            type: 'day',
-            key: 'manedAr',
-            label: 'Måned og år',
-            input: true,
-          },
         ],
       }),
       panel({
@@ -374,12 +368,6 @@ const axeForm = () =>
         key: 'page7',
         title: 'Data',
         components: [
-          {
-            type: 'hidden',
-            key: 'hidden1',
-            label: 'Hidden',
-            input: true,
-          },
           container({
             hideLabel: true,
             key: 'container',
