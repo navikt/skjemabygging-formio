@@ -9,10 +9,19 @@ const expectSummaryGroup = async (
     .getByTestId('form-summary-panel')
     .filter({ has: page.getByRole('heading', { level: 3, name: heading, exact: true }) });
   await expect(group).toHaveCount(1);
+  await expect(group.getByRole('term')).toHaveCount(answers.length);
   for (const [index, { label, value }] of answers.entries()) {
     await expect(group.getByRole('term').nth(index)).toContainText(label);
     await expect(group.getByRole('definition').nth(index)).toContainText(value);
   }
+};
+
+const editSummaryGroup = async (page: Page, heading: string) => {
+  const group = page
+    .getByTestId('form-summary-panel')
+    .filter({ has: page.getByRole('heading', { level: 3, name: heading, exact: true }) });
+  await expect(group).toHaveCount(1);
+  await group.getByRole('link', { name: /^(Endre svar|Edit answers)$/ }).click();
 };
 
 const visitForm = async (page: Page, path: string) => {
@@ -37,6 +46,14 @@ const nextStep = async (page: Page) => {
   await page.getByRole('button', { name: /^(Neste steg|Next step)$/ }).click();
 };
 
+const previousStep = async (page: Page) => {
+  await page.getByRole('button', { name: /^(Forrige steg|Previous step)$/ }).click();
+};
+
+const saveAndContinue = async (page: Page) => {
+  await page.getByRole('button', { name: /^(Lagre og fortsett|Save and continue)$/ }).click();
+};
+
 // Aksel's FormProgress sets no aria-expanded, so only the collapsible's data-state shows that the steps are open.
 const showAllSteps = async (page: Page) => {
   await page.getByRole('button', { name: /Vis alle steg|Show all steps/ }).click();
@@ -57,4 +74,13 @@ const downloadApplication = async (page: Page) => {
   return { formPath: body.formPath, data: JSON.parse(body.submission).data as Record<string, unknown> };
 };
 
-export { downloadApplication, expectSummaryGroup, nextStep, showAllSteps, visitForm };
+export {
+  downloadApplication,
+  editSummaryGroup,
+  expectSummaryGroup,
+  nextStep,
+  previousStep,
+  saveAndContinue,
+  showAllSteps,
+  visitForm,
+};
