@@ -1,5 +1,5 @@
-import globalTranslations from '../data/forms-api/global-translations.json';
-import publishedGlobalTranslations from '../data/forms-api/published-global-translations';
+import globalTranslations from '../../server/endpoints/forms-api/data/global-translations.json';
+import publishedGlobalTranslations from '../../server/endpoints/forms-api/data/published-global-translations';
 import { findTestdata } from './formio-api';
 
 const toFormsApiTranslations = (formPath: string) => {

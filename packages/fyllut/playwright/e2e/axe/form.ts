@@ -26,7 +26,7 @@ import {
   selectBoxes,
   textArea,
   textField,
-} from '@mocks/form-builder';
+} from '@mocks/builders/form';
 
 const axeForm = () =>
   form({

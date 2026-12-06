@@ -45,12 +45,13 @@ export default defineSpecMocks({
 });
 ```
 
-`mocks/builders/` has typed builders for saved drafts (`draft`), prefill data
-(`prefillData`) and cover page request bodies (`coverPageBody`). They use the
+`mocks/builders/form/` has the form and component builders. `mocks/builders/`
+has typed builders for saved drafts (`draft`), prefill data (`prefillData`) and
+cover page request bodies (`coverPageBody`). They use the
 shared-domain types through a type-only import, so `mocks` has no package
 dependency on shared-domain. `tsconfig.json` maps the package name to
 `packages/shared-domain/src`. Spec folders import `@mocks/builders` and
-`@mocks/form-builder` instead of long relative paths. The same file defines
+`@mocks/builders/form` instead of long relative paths. The same file defines
 both aliases, and tsx uses them when the server loads `mocks.ts`. An app's
 Playwright tsconfig that type-checks `mocks.ts` files needs the same three
 `paths` entries.
@@ -113,7 +114,10 @@ const innsendingApiEndpoints = {
 
 A default response that needs more than one line goes in
 `<service>Handlers.ts`. Format conversions between the stored mock data and
-the upstream format go in `<service>Mappers.ts`. `endpoint.ts` has the types
+the upstream format go in `<service>Mappers.ts`. Data behind a default
+response goes in `<service>/data/`. Copies of prod data, such as kodeverk and
+global translations, stay JSON so they can be replaced with a new copy. Data
+that tests vary gets a builder in `mocks/builders/`. `endpoint.ts` has the types
 and the `json`, `noContent` and `notFound` helpers. `index.ts` merges the
 services and gives the endpoint ids.
 

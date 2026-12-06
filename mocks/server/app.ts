@@ -1,5 +1,4 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { resolve } from 'node:path';
 import { createAdminRouter } from './admin';
 import { endpointIds, endpoints } from './endpoints';
 import type { Endpoint } from './endpoints/endpoint';
@@ -25,7 +24,6 @@ const createApp = ({ catalogue, state }: { catalogue: Catalogue; state: ServerSt
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(ADMIN_PATH, createAdminRouter({ catalogue, state }));
-  app.use('/send-inn-frontend', express.static(resolve(__dirname, '../mocks/data/send-inn-frontend'), { maxAge: 500 }));
 
   endpointIds.forEach((id) => {
     const endpoint: Endpoint = endpoints[id];

@@ -1,4 +1,4 @@
-import formIntroPage from '../../../form-builder/form/formIntroPage';
+import formIntroPage from '../../../../builders/form/form/formIntroPage';
 import { createTestMellomlagringForms } from '../shared/createTestMellomlagringForms';
 
 const formPath = 'mellomlagring2intropagedraft';

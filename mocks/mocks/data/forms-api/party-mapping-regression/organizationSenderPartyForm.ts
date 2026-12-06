@@ -1,8 +1,8 @@
-import { panel } from '../../../form-builder/components';
-import sender from '../../../form-builder/components/cutomized/sender';
-import yourInformation from '../../../form-builder/components/cutomized/yourInformation';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { panel } from '../../../../builders/form/components';
+import sender from '../../../../builders/form/components/cutomized/sender';
+import yourInformation from '../../../../builders/form/components/cutomized/yourInformation';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const organizationSenderPartyForm = () =>
   form({

@@ -86,7 +86,7 @@ const main = async () => {
       entry: __filename,
       args: process.argv.slice(2).filter((arg) => arg !== '--watch'),
       adminURL: `http://${values.host}:${port}${ADMIN_PATH}`,
-      watchDirs: [specRoot, resolve(repoRoot, 'mocks/mocks'), __dirname],
+      watchDirs: [specRoot, resolve(repoRoot, 'mocks/builders'), __dirname],
     });
     return;
   }

@@ -1,4 +1,4 @@
-import globalTranslations from '../../data/forms-api/global-translations.json';
+import globalTranslations from '../../../server/endpoints/forms-api/data/global-translations.json';
 
 const generateId = () => {
   return String(Math.floor(Math.random() * 2147483647));

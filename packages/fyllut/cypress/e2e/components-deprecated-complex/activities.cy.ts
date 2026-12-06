@@ -11,8 +11,8 @@ import {
   TEXTS,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { expect } from 'chai';
-import activitiesMultipleJson from '../../../../../mocks/mocks/data/innsending-api/activities/activities-multiple.json';
-import activitiesJson from '../../../../../mocks/mocks/data/innsending-api/activities/activities.json';
+import activitiesMultipleJson from '../../../../../mocks/server/endpoints/innsending-api/data/activities-multiple.json';
+import activitiesJson from '../../../../../mocks/server/endpoints/innsending-api/data/activities.json';
 
 const defaultActivity: SubmissionActivity = {
   aktivitetId: 'ingenAktivitet',

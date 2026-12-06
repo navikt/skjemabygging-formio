@@ -1,8 +1,7 @@
 import { prefillData } from '../../../builders';
-import activeTasks from '../../../mocks/data/innsending-api/active-tasks/mellomlagringOgEttersending.json';
 import { type EndpointGroup, json, noContent } from '../endpoint';
+import activeTasks from './data/mellomlagringOgEttersending.json';
 import {
-  completeDraft,
   createDraft,
   downloadFile,
   getActivities,
@@ -22,7 +21,6 @@ const innsendingApiEndpoints = {
   'innsending.createDraft': { method: 'post', path: `${fyllUt}/soknad`, respond: createDraft },
   'innsending.updateDraft': { method: 'put', path: `${fyllUt}/soknad/:innsendingsId`, respond: updateDraft },
   'innsending.getDraft': { method: 'get', path: `${fyllUt}/soknad/:innsendingsId`, respond: getDraft },
-  'innsending.completeDraft': { method: 'put', path: `${fyllUt}/utfyltsoknad/:innsendingsId`, respond: completeDraft },
   'innsending.prefillData': { method: 'get', path: `${fyllUt}/prefill-data`, respond: json(prefillData()) },
   'innsending.activities': { method: 'get', path: `${fyllUt}/aktiviteter`, respond: getActivities },
   'innsending.mergeFiles': {

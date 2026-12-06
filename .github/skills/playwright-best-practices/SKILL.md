@@ -97,7 +97,7 @@ Each spec has its own folder with the mock data it needs:
 ```text
 packages/fyllut/playwright/e2e/data-fetcher/
   data-fetcher.spec.ts
-  form.ts       form definition, built with the builders in mocks/mocks/form-builder
+  form.ts       form definition, built with the builders in mocks/builders/form
   mocks.ts      forms, drafts and scenarios for this spec, built with mocks/builders
 ```
 
@@ -122,7 +122,7 @@ export default defineSpecMocks({
   `/fyllut/static*` as files.
 - A form path can't be a Fyllut route, such as `api`, `config` or `404`. The
   list is `RESERVED_FORM_PATHS` in `mocks/server/catalogue.ts`.
-- Import form builders from `@mocks/form-builder`, and `defineSpecMocks` and
+- Import form builders from `@mocks/builders/form`, and `defineSpecMocks` and
   the draft, prefill and request body builders from `@mocks/builders`. Spec
   files are ES modules and the form builders are CommonJS, so only named
   imports work.

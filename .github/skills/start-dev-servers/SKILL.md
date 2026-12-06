@@ -29,7 +29,7 @@ only the forms, drafts and scenarios from the `mocks.ts` files in
 `packages/fyllut/playwright/e2e/`. Example:
 `pnpm start:fyllut:mocks-new --scenario data-fetcher/no-activities`.
 
-- The mock server reloads when a file in a spec folder, `mocks/mocks` or
+- The mock server reloads when a file in a spec folder, `mocks/builders` or
   `mocks/server` changes. The scenario, the overrides and the saved drafts
   survive the reload. When the new data has an error, the server prints it
   and keeps the last valid data.

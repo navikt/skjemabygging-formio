@@ -1,4 +1,4 @@
-import { accountNumber, form, getMockTranslationsFromForm, panel } from '@mocks/form-builder';
+import { accountNumber, form, getMockTranslationsFromForm, panel } from '@mocks/builders/form';
 
 const bankAccountForm = () => {
   const formNumber = 'bankaccount';

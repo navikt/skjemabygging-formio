@@ -1,5 +1,5 @@
-import publishedGlobalTranslations from '../../../mocks/data/forms-api/published-global-translations';
 import { formDefinitions, type Respond, sendJson } from '../endpoint';
+import publishedGlobalTranslations from './data/published-global-translations';
 import { toFormsApiTranslations } from './formsApiMappers';
 
 const getPublishedGlobalTranslations: Respond = (req, res) =>

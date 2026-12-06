@@ -88,15 +88,15 @@ In this repo, `tc08a` and `tc08b` are a good model:
 
 Model new mock forms after existing helpers in:
 
-- `mocks/mocks/form-builder/components`
-- `mocks/mocks/form-builder/form/form`
-- `mocks/mocks/form-builder/shared/utils`
+- `mocks/builders/form/components`
+- `mocks/builders/form/form/form`
+- `mocks/builders/form/shared/utils`
 
 Keep the form as small as possible while still exercising the scenario. Include
 only the pages and fields needed by the spec.
 
-If a mock form needs a new component property, make sure the mock form-builder
-types also allow it. For example, mock component base types may need updating so
+If a mock form needs a new component property, make sure the types in
+`mocks/builders/form` also allow it. For example, mock component base types may need updating so
 properties like `coverPageUser` compile inside `mocks`.
 
 ## Troubleshooting

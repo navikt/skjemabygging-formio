@@ -1,7 +1,7 @@
-import { panel, radio, select, textArea, textField } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import formIntroPage from '../../../form-builder/form/formIntroPage';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { panel, radio, select, textArea, textField } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import formIntroPage from '../../../../builders/form/form/formIntroPage';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const newRenderForm = () => {
   const formNumber = 'newrender';

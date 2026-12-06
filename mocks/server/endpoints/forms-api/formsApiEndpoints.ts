@@ -1,5 +1,5 @@
-import globalTranslations from '../../../mocks/data/forms-api/global-translations.json';
 import { type EndpointGroup, json } from '../endpoint';
+import globalTranslations from './data/global-translations.json';
 import { getForm, getForms, getFormTranslations, getPublishedGlobalTranslations } from './formsApiHandlers';
 
 const v1 = '/forms-api/v1';

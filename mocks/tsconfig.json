@@ -13,7 +13,7 @@
     "paths": {
       "@navikt/skjemadigitalisering-shared-domain": ["../packages/shared-domain/src"],
       "@mocks/builders": ["./builders/index.ts"],
-      "@mocks/form-builder": ["./mocks/form-builder/index.ts"]
+      "@mocks/builders/form": ["./builders/form/index.ts"]
     }
   },
   "include": ["mocks/**/*.ts", "server/**/*.ts", "builders/**/*.ts"],

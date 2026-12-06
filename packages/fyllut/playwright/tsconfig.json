@@ -14,7 +14,7 @@
     "paths": {
       "@navikt/skjemadigitalisering-shared-domain": ["../../shared-domain/src"],
       "@mocks/builders": ["../../../mocks/builders/index.ts"],
-      "@mocks/form-builder": ["../../../mocks/mocks/form-builder/index.ts"]
+      "@mocks/builders/form": ["../../../mocks/builders/form/index.ts"]
     }
   },
   "include": ["**/*.ts", "../playwright.config.ts"]

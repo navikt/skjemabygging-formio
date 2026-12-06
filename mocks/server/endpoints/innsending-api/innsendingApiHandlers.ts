@@ -2,13 +2,13 @@ import multer from 'multer';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
-import activitiesMultiple from '../../../mocks/data/innsending-api/activities/activities-multiple.json';
-import activities from '../../../mocks/data/innsending-api/activities/activities.json';
 import type { MockDraft } from '../../types';
 import { notFound, type Respond, sendJson } from '../endpoint';
+import activitiesMultiple from './data/activities-multiple.json';
+import activities from './data/activities.json';
 import { fromApplicationRequest, toApplicationResponse, toSubmittedResponse } from './innsendingApiMappers';
 
-const miniPdf = readFileSync(resolve(__dirname, '../../../mocks/data/innsending-api/files/mini.pdf'));
+const miniPdf = readFileSync(resolve(__dirname, 'data/mini.pdf'));
 
 const createDraft: Respond = (req, res, { state }) => {
   const draft = fromApplicationRequest(req.body, uuidv4());
@@ -32,9 +32,6 @@ const getDraft: Respond = (req, res, { catalogue, state }) => {
   else notFound(res, `Fant ikke søknad med innsendingsid ${innsendingsId}`);
 };
 
-const completeDraft: Respond = (req, res) =>
-  res.redirect(302, `${req.protocol}://${req.get('host')}/send-inn-frontend`);
-
 const uploadFileMiddleware = [multer().single('file')];
 
 const uploadFile: Respond = (req, res) =>
@@ -55,7 +52,6 @@ const submitApplication: Respond = (req, res) =>
   sendJson(res, toSubmittedResponse(req.body, String(req.params.innsendingsId)));
 
 export {
-  completeDraft,
   createDraft,
   downloadFile,
   getActivities,

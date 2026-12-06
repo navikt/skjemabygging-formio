@@ -1,4 +1,4 @@
-import { attachment, form, formProperties, getMockTranslationsFromForm, panel } from '@mocks/form-builder';
+import { attachment, form, formProperties, getMockTranslationsFromForm, panel } from '@mocks/builders/form';
 
 const staticPdfForm = () => {
   const formNumber = 'pdfstatic';
