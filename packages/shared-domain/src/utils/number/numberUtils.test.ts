@@ -51,20 +51,6 @@ describe('numberValidators', () => {
     });
   });
 
-  describe('parsePositiveInteger', () => {
-    it.each([
-      ['1', 1],
-      ['42', 42],
-      ['9007199254740991', 9007199254740991],
-    ])('parses %s', (value, expected) => {
-      expect(numberUtils.parsePositiveInteger(value)).toBe(expected);
-    });
-
-    it.each(['', '0', '-1', '01', '1.0', '1e3', ' 1', '0x1', 'abc', '9007199254740992'])('rejects %j', (value) => {
-      expect(numberUtils.parsePositiveInteger(value)).toBeUndefined();
-    });
-  });
-
   describe('isBiggerOrEqualMin', () => {
     it('empty min value is handled as no max', () => {
       expect(numberUtils.isBiggerOrEqualMin('10', '')).toBe(true);

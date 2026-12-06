@@ -162,18 +162,12 @@ test.describe('Paper form loading', () => {
     );
   });
 
-  test('shows the unavailable page for an invalid revision without loading the form', async ({ readyPage: page }) => {
-    let formRequested = false;
-    page.on('request', (request) => {
-      if (request.url().includes('/sendinn/api/forms/')) formRequested = true;
-    });
+  test('ignores an invalid revision and loads the current form', async ({ readyPage: page }) => {
+    const loaded = page.waitForResponse((response) => response.url().includes('/sendinn/api/forms/nav123456?'));
     await page.goto('/sendinn/nav123456?revision=abc');
-    await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
-    expect(formRequested).toBe(false);
-  });
-
-  test('rejects an invalid revision in the form API', async ({ request }) => {
-    const response = await request.get('/sendinn/api/forms/nav123456?revision=0');
-    expect(response.status()).toBe(400);
+    expect(new URL((await loaded).url()).searchParams.has('revision')).toBe(false);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Ettersend dokumentasjon til Sendinn form loading', exact: true }),
+    ).toBeVisible();
   });
 });

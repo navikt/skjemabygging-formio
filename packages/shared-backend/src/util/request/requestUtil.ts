@@ -1,4 +1,4 @@
-import { numberUtils, ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
+import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import { Request } from 'express';
 
 const getStringParam = (req: Request, name: string, optional?: boolean) => {
@@ -76,29 +76,6 @@ const getStringArrayQuery: GetStringArrayQuery = ((req: Request, name: string, o
   throw new ResponseError('BAD_REQUEST', `Query param "${name}" must be a string or a list of strings`);
 }) as GetStringArrayQuery;
 
-type GetPositiveIntegerQuery = {
-  (req: Request, name: string, optional?: false): number;
-  (req: Request, name: string, optional: true): number | undefined;
-};
-
-const getPositiveIntegerQuery: GetPositiveIntegerQuery = ((req: Request, name: string, optional?: boolean) => {
-  const value = req.query?.[name];
-  if (value === undefined && optional) {
-    return undefined;
-  }
-
-  if (value === undefined) {
-    throw new ResponseError('BAD_REQUEST', `Missing query param "${name}"`);
-  }
-
-  const number = typeof value === 'string' ? numberUtils.parsePositiveInteger(value) : undefined;
-  if (number === undefined) {
-    throw new ResponseError('BAD_REQUEST', `Query param "${name}" must be a positive integer`);
-  }
-
-  return number;
-}) as GetPositiveIntegerQuery;
-
 type GetQueryValue = {
   <T = unknown>(req: Request, name: string): T;
   <T = unknown>(req: Request, name: string, optional: false): T;
@@ -173,7 +150,6 @@ const requestUtil = {
   getFile,
   getPdfAccessToken,
   getQueryObject,
-  getPositiveIntegerQuery,
   getStringParam,
   getStringArrayQuery,
   getStringQuery,

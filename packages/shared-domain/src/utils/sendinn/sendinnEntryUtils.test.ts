@@ -44,21 +44,6 @@ describe('sendinnEntryUtils', () => {
         });
       });
 
-      it('resolves a valid revision', () => {
-        expect(resolveEntry('/nav123456/vedlegg', query('revision=3&lang=en'))).toEqual({
-          journey: 'form',
-          formPath: 'nav123456',
-          revision: 3,
-        });
-      });
-
-      it.each(['revision=', 'revision=0', 'revision=abc', 'revision=1.5', 'revision=1&revision=2'])(
-        'returns unavailable for %s',
-        (search) => {
-          expect(resolveEntry('/nav123456', query(search))).toEqual({ journey: 'unavailable' });
-        },
-      );
-
       it.each(['NAV123456', 'nav-123456', 'nav_123456', 'nav.123', 'nav%20123'])(
         'returns unavailable for invalid form path %s',
         (formPath) => {

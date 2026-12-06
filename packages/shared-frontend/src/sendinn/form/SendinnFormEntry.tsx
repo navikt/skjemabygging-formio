@@ -19,7 +19,6 @@ import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
 
 interface Props {
   formPath: string;
-  revision?: number;
   loadForm: LoadSendinnForm;
   runtimeServices: SendinnRuntimeServices;
   onLoadError: (error: unknown) => void;
@@ -36,11 +35,12 @@ const LoadedForm = () => {
   );
 };
 
-const SendinnFormEntry = ({ formPath, revision, loadForm, runtimeServices, onLoadError }: Props) => {
+const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const { config, logger } = useAppConfig();
   const params = new URLSearchParams(search);
   const language = sendinnLanguageUtils.getSelectedLanguage(params);
+  const revision = params.get('revision') ? parseInt(params.get('revision')!) : undefined;
   const filterKey = JSON.stringify(normalizeAttachmentCodeFilter(params.getAll('filter')));
   const request = useMemo(() => {
     return {

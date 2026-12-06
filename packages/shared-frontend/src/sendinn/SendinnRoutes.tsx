@@ -28,7 +28,6 @@ const SendinnRoutes = ({ services, onLoadError }: Props) => {
           element={
             <SendinnFormEntry
               formPath={entry.formPath}
-              revision={entry.revision}
               loadForm={services.loadForm}
               runtimeServices={services.runtime}
               onLoadError={onLoadError}
