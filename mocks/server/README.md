@@ -12,6 +12,13 @@ and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 - `pnpm start:fyllut:mocks-new [--scenario <spec folder>/<scenario>]` runs
   FyllUt by hand against the same mock data. The `start-dev-servers` skill
   lists the terminal commands.
+- `pnpm mocks:fyllut:new [--port <port>] [--scenario <spec folder>/<scenario>]`
+  starts only the mock server, on port 3300 like `pnpm mocks:fyllut`. Start
+  FyllUt yourself, for example with `pnpm start:fyllut` and the mock URLs in
+  your `.env`. The server reloads on changes, and the terminal takes the same
+  mock commands. The admin API is on the same port, under `/__admin`.
+  `bin/scenario-mocks.mjs <app>` starts the server for another app with spec
+  folders in `packages/<app>/playwright/e2e`.
 - `pnpm --dir mocks exec tsx server/index.ts --specs <dir> --check` loads the
   mock data, prints every problem and exits.
 
@@ -36,9 +43,9 @@ export default defineSpecMocks({
 });
 ```
 
-The server loads every `mocks.ts` under the folder given in `--specs`. The
-shared forms from `mocks/mocks/routes/formio-api.ts` are always loaded. A new
-spec folder needs no change here. The rules for form paths, drafts and
+The server loads every `mocks.ts` under the folder given in `--specs` and
+serves no other forms. The shared forms in `mocks/mocks/routes/formio-api.ts`
+belong to `@mocks-server`. A new spec folder needs no change here. The rules for form paths, drafts and
 scenarios are in the "Mock server" section of the `playwright-best-practices`
 skill.
 
@@ -100,18 +107,18 @@ services and gives the endpoint ids.
 
 ## Files
 
-| File                 | Purpose                                                        |
-| -------------------- | -------------------------------------------------------------- |
-| `index.ts`           | Command line: `--port`, `--scenario`, `--watch`, `--check`.    |
-| `app.ts`             | Express app, request log and the 501 fallback.                 |
-| `catalogue.ts`       | Loads shared forms and every `mocks.ts`, and checks the rules. |
-| `respond.ts`         | Picks the override, the scenario or the default response.      |
-| `state.ts`           | Active scenario, overrides and drafts saved during the run.    |
-| `admin.ts`           | Admin API under `/__admin`.                                    |
-| `watch.ts`           | Reloads in manual runs and keeps the last valid data.          |
-| `compareBodies.ts`   | Compares request bodies for `expectBody`.                      |
-| `defineSpecMocks.ts` | Typed default export for `mocks.ts`.                           |
-| `endpoints/`         | One folder for each upstream service. See "Endpoints".         |
+| File                 | Purpose                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `index.ts`           | Command line: `--port`, `--scenario`, `--watch`, `--check`. |
+| `app.ts`             | Express app, request log and the 501 fallback.              |
+| `catalogue.ts`       | Loads every `mocks.ts` and checks the rules.                |
+| `respond.ts`         | Picks the override, the scenario or the default response.   |
+| `state.ts`           | Active scenario, overrides and drafts saved during the run. |
+| `admin.ts`           | Admin API under `/__admin`.                                 |
+| `watch.ts`           | Reloads in manual runs and keeps the last valid data.       |
+| `compareBodies.ts`   | Compares request bodies for `expectBody`.                   |
+| `defineSpecMocks.ts` | Typed default export for `mocks.ts`.                        |
+| `endpoints/`         | One folder for each upstream service. See "Endpoints".      |
 
 ## Admin API
 

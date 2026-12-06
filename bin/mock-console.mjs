@@ -26,13 +26,12 @@ const request = async (adminURL, method, path, body) => {
 };
 
 const printList = ({ forms, drafts, scenarios }) => {
-  const specForms = forms.filter(({ owner }) => owner.endsWith('mocks.ts'));
   console.log('Scenarios:');
   scenarios.forEach(({ id }) => console.log(`  ${id}`));
   console.log('Drafts:');
   drafts.forEach(({ innsendingsId, owner }) => console.log(`  ${innsendingsId}  ${owner}`));
-  console.log(`Forms from spec folders (${forms.length - specForms.length} shared forms not listed):`);
-  specForms.forEach(({ path, title }) => console.log(`  ${path}  ${title}`));
+  console.log('Forms:');
+  forms.forEach(({ path, title }) => console.log(`  ${path}  ${title}`));
 };
 
 const parseResponse = (status, body) => {

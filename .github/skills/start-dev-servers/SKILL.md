@@ -25,8 +25,8 @@ Starts:
 
 `pnpm start:fyllut:mocks-new [--scenario <spec folder>/<scenario>]` starts the
 scenario mock server in `mocks/server/` instead of `@mocks-server`. It serves
-the shared forms and the forms, drafts and scenarios from the `mocks.ts` files
-in `packages/fyllut/playwright/e2e/`. Example:
+only the forms, drafts and scenarios from the `mocks.ts` files in
+`packages/fyllut/playwright/e2e/`. Example:
 `pnpm start:fyllut:mocks-new --scenario components/data-fetcher/no-activities`.
 
 - The mock server reloads when a file in a spec folder, `mocks/mocks` or
@@ -42,6 +42,10 @@ in `packages/fyllut/playwright/e2e/`. Example:
   during the run. `reset` removes all three.
 - A sub-agent without a terminal sends the same requests to the admin API:
   `curl -X PUT -H 'content-type: application/json' -d '{"id":"<scenario>"}' $FYLLUT_MOCK_ADMIN_URL/scenario`.
+- `pnpm mocks:fyllut:new` starts only the scenario mock server, on port 3300,
+  with reload and the same mock commands. Developers use it with their own
+  `pnpm start:fyllut` and `.env`. Agents use `pnpm start:fyllut:mocks-new`,
+  which picks free ports.
 
 ### Bygger
 

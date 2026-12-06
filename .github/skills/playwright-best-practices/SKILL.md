@@ -138,8 +138,9 @@ export default defineSpecMocks({
   never depends on another spec's form. A draft that the app creates or saves
   during a test belongs to that worker's server and is removed before the next
   test.
-- Shared forms from `mocks/mocks/routes/formio-api.ts` are still available.
-  New specs put their forms in the spec folder.
+- The server serves only the forms from spec folders. The shared forms in
+  `mocks/mocks/routes/formio-api.ts` are for Cypress and Sendinn, which use
+  `@mocks-server`.
 - Run `pnpm --dir mocks exec tsx server/index.ts --specs packages/fyllut/playwright/e2e --check` to check the mock
   data without starting servers.
 

@@ -1,11 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { allForms } from '../mocks/routes/formio-api';
 import { isEndpointId } from './endpoints';
 import type { Catalogue, MockForm, MockFormDefinition, SpecMocks } from './types';
 
-const SHARED_FORMS_OWNER = 'mocks/mocks/routes/formio-api.ts';
 const SPEC_MOCKS_FILE = 'mocks.ts';
 
 /** `components/bank-account` gives `componentsbankaccount`. */
@@ -30,7 +28,7 @@ const importSpecMocks = async (file: string): Promise<SpecMocks> => {
 };
 
 /**
- * Collects shared forms and the forms, drafts and scenarios from every mocks.ts under specRoot.
+ * Collects the forms, drafts and scenarios from every mocks.ts under specRoot.
  * Throws one error that lists every broken rule, so the server never starts with ambiguous data.
  */
 const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoot: string }): Promise<Catalogue> => {
@@ -42,8 +40,6 @@ const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoo
     if (existing) errors.push(`Form path ${entry.form.path} is defined in both ${existing.owner} and ${owner}`);
     else catalogue.forms.set(entry.form.path, { ...entry, owner });
   };
-
-  allForms.forEach(({ form, translations }) => addForm({ form, translations }, SHARED_FORMS_OWNER));
 
   for (const file of findSpecMocksFiles(specRoot)) {
     const owner = relative(repoRoot, file).split(sep).join('/');

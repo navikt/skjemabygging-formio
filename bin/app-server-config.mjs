@@ -7,6 +7,26 @@ import { resolve } from 'node:path';
 const countPorts = (mockServer) => (mockServer === 'scenario' ? 3 : 4);
 
 /**
+ * The command that starts the scenario mock server in mocks/server with the spec folders in packages/<app>/playwright/e2e.
+ * @param {{repoRoot: string, app: string, port: number, args?: string[]}} options
+ * @returns {[string, string[], Record<string, string>, string]}
+ */
+const createScenarioMockCommand = ({ repoRoot, app, port, args = [] }) => [
+  process.execPath,
+  [
+    resolve(repoRoot, 'mocks/node_modules/tsx/dist/cli.mjs'),
+    'server/index.ts',
+    '--specs',
+    `packages/${app}/playwright/e2e`,
+    '--port',
+    String(port),
+    ...args,
+  ],
+  {},
+  resolve(repoRoot, 'mocks'),
+];
+
+/**
  * Mocks, backend and frontend commands for an app served under /<app> by packages/<app>-backend,
  * with its frontend in packages/<app>.
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean, app: string,
@@ -54,20 +74,7 @@ const createAppServerConfig = ({
     routesCachedByBackend,
     commands: [
       mockServer === 'scenario'
-        ? [
-            process.execPath,
-            [
-              resolve(repoRoot, 'mocks/node_modules/tsx/dist/cli.mjs'),
-              'server/index.ts',
-              '--specs',
-              `packages/${app}/playwright/e2e`,
-              '--port',
-              String(mockPort),
-              ...mockArgs,
-            ],
-            {},
-            resolve(repoRoot, 'mocks'),
-          ]
+        ? createScenarioMockCommand({ repoRoot, app, port: mockPort, args: mockArgs })
         : [
             process.execPath,
             [
@@ -110,4 +117,4 @@ const createAppServerConfig = ({
   };
 };
 
-export { countPorts, createAppServerConfig };
+export { countPorts, createAppServerConfig, createScenarioMockCommand };
