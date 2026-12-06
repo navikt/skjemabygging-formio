@@ -26,11 +26,6 @@ nologin:
   token-lifetime-hours: 1
 captcha:
   pow-difficulty: 16
-environmentVars:
-  - name: FORMIO_API_SERVICE
-    value: http://formio-api
-  - name: FORMIO_PROJECT_NAME
-    value: jvcemxwcpghcqjn
 azure:
   application:
     tenant: trygdeetaten.no

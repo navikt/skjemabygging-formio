@@ -6,7 +6,7 @@ const toLanguageCode = (language: string) => {
   return 'en';
 };
 
-/** Converts formio-api translations to the forms-api format: one entry per key. */
+/** Converts a mock form's translations, stored in the formio format, to the forms-api format: one entry per key. */
 const toFormsApiTranslations = (translations?: MockFormTranslations) => {
   if (!translations) return [];
   const languageCode = toLanguageCode(translations.data.language);

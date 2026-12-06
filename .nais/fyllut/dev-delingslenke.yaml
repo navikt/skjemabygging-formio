@@ -29,11 +29,6 @@ captcha:
 azure:
   application:
     tenant: trygdeetaten.no
-environmentVars:
-  - name: FORMIO_API_SERVICE
-    value: http://formio-enterprise-server
-  - name: FORMIO_PROJECT_NAME
-    value: jvcemxwcpghcqjn
 accessPolicy:
   inbound:
     rules:

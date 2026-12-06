@@ -1,5 +1,4 @@
 import { authEndpoints } from './auth/authEndpoints';
-import { formioApiEndpoints } from './formio-api/formioApiEndpoints';
 import { formsApiEndpoints } from './forms-api/formsApiEndpoints';
 import { innsendingApiEndpoints } from './innsending-api/innsendingApiEndpoints';
 import { kodeverkEndpoints } from './kodeverk/kodeverkEndpoints';
@@ -10,7 +9,6 @@ import { registerDataEndpoints } from './register-data/registerDataEndpoints';
 /** Every endpoint the mock server answers, by id. Scenarios and terminal commands pick a response by these ids. */
 const endpoints = {
   ...formsApiEndpoints,
-  ...formioApiEndpoints,
   ...innsendingApiEndpoints,
   ...registerDataEndpoints,
   ...kodeverkEndpoints,
