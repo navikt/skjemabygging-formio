@@ -247,6 +247,23 @@ test.describe('Generated paper journey', () => {
     await expect(page.getByTestId('form-summary-panel').first()).toContainText('Nav Gamma');
   });
 
+  test('retains answers when changing language after global translations failed to load', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 500 }));
+    await useRouteVariant('get-form:sendinn-forced-unit');
+    await page.goto('/sendinn/sendinnjourney?filter=N1&lang=en');
+    const englishUnit = page.getByRole('combobox', {
+      name: 'Select the NAV unit that will process your case',
+      exact: true,
+    });
+    await englishUnit.selectOption('0101');
+    await selectDecoratorLanguage(page, 'nb');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'nb');
+    await expect(unitSelect(page)).toHaveValue('0101');
+  });
+
   test('retains answers and the canonical filter when changing language during navigation', async ({
     readyPage: page,
     useRouteVariant,

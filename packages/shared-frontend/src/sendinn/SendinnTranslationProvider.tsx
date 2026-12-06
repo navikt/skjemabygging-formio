@@ -20,28 +20,33 @@ interface Props {
   onLoadError?: (error: unknown) => void;
 }
 
+interface LoadedTranslations {
+  language: TranslationLang;
+  translations: FormsApiTranslationMap;
+  error?: unknown;
+}
+
 const noTranslations: FormsApiTranslationMap = {};
 
 const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const currentLanguage = sendinnLanguageUtils.getSelectedLanguage(new URLSearchParams(search));
-  const resource = useAsyncResource(
-    async () => ({
-      language: currentLanguage,
-      translations: currentLanguage === 'nb' ? noTranslations : await loadGlobalTranslations(currentLanguage),
-    }),
-    [currentLanguage, loadGlobalTranslations],
-  );
-  const loadError = resource.status === 'error' ? resource.error : undefined;
-  const sessionExpired = http.isAuthenticationError(loadError);
+  const resource = useAsyncResource<LoadedTranslations>(async () => {
+    if (currentLanguage === 'nb') return { language: currentLanguage, translations: noTranslations };
+    try {
+      return { language: currentLanguage, translations: await loadGlobalTranslations(currentLanguage) };
+    } catch (error) {
+      if (http.isAuthenticationError(error)) throw error;
+      return { language: currentLanguage, translations: noTranslations, error };
+    }
+  }, [currentLanguage, loadGlobalTranslations]);
+  const fallbackError = resource.data?.error;
 
   useEffect(() => {
-    if (loadError && !http.isAuthenticationError(loadError)) onLoadError?.(loadError);
-  }, [loadError, onLoadError]);
+    if (fallbackError) onLoadError?.(fallbackError);
+  }, [fallbackError, onLoadError]);
 
-  const fallback = { language: currentLanguage, translations: noTranslations };
-  const { language, translations } = resource.status === 'error' ? fallback : (resource.data ?? fallback);
-  const ready = resource.status === 'error' || resource.data !== undefined;
+  const { language, translations } = resource.data ?? { language: currentLanguage, translations: noTranslations };
   const loginUrl = sendinnEntryUtils.createLoginUrl(`${sendinnEntryUtils.basePath}${pathname}${search}`);
 
   return (
@@ -51,8 +56,8 @@ const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadEr
       availableLanguages={sendinnLanguageUtils.languages}
     >
       <AkselProvider locale={getAkselLocale(language)}>
-        {sessionExpired && <SessionExpiredMessage loginUrl={loginUrl} />}
-        {!sessionExpired && (ready ? children : <SkeletonList size={3} />)}
+        {resource.status === 'error' && <SessionExpiredMessage loginUrl={loginUrl} />}
+        {resource.status !== 'error' && (resource.data ? children : <SkeletonList size={3} />)}
       </AkselProvider>
     </LanguageProvider>
   );
