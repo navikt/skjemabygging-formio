@@ -1,4 +1,4 @@
-import { DependencyList, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 type AsyncResourceOutcome<T> = { status: 'success'; data: T } | { status: 'error'; error: unknown };
 
@@ -7,20 +7,17 @@ type AsyncResource<T> = (
 ) & { retry: () => void };
 
 interface Settled<T> {
-  deps: DependencyList;
+  load: () => Promise<T>;
   attempt: number;
   outcome: AsyncResourceOutcome<T>;
   lastData?: T;
 }
 
-const areDepsEqual = (a: DependencyList, b: DependencyList) =>
-  a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
-
 /**
- * Loads again when a dependency changes or on retry, and ignores results from earlier loads.
- * `data` keeps the last successful result while a new load runs or after it fails.
+ * Loads again when `load` changes or on retry, and ignores results from earlier loads. Pass a stable `load`, for
+ * example from `useCallback`. `data` keeps the last successful result while a new load runs or after it fails.
  */
-const useAsyncResource = <T>(load: () => Promise<T>, deps: DependencyList): AsyncResource<T> => {
+const useAsyncResource = <T>(load: () => Promise<T>): AsyncResource<T> => {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<Settled<T>>();
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
@@ -29,12 +26,12 @@ const useAsyncResource = <T>(load: () => Promise<T>, deps: DependencyList): Asyn
     let current = true;
     load().then(
       (data) => {
-        if (current) setSettled({ deps, attempt, outcome: { status: 'success', data }, lastData: data });
+        if (current) setSettled({ load, attempt, outcome: { status: 'success', data }, lastData: data });
       },
       (error: unknown) => {
         if (current) {
           setSettled((previous) => ({
-            deps,
+            load,
             attempt,
             outcome: { status: 'error', error },
             lastData: previous?.lastData,
@@ -45,10 +42,9 @@ const useAsyncResource = <T>(load: () => Promise<T>, deps: DependencyList): Asyn
     return () => {
       current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, attempt]);
+  }, [load, attempt]);
 
-  if (!settled || settled.attempt !== attempt || !areDepsEqual(settled.deps, deps)) {
+  if (!settled || settled.attempt !== attempt || settled.load !== load) {
     return { status: 'loading', data: settled?.lastData, retry };
   }
   if (settled.outcome.status === 'error') {

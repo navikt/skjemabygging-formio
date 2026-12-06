@@ -5,7 +5,7 @@ import {
   sendinnLanguageUtils,
   TranslationLang,
 } from '@navikt/skjemadigitalisering-shared-domain';
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useCallback, useEffect } from 'react';
 import { useLocation } from 'react-router';
 import { SessionExpiredMessage } from '../app/error/SessionExpiredMessage';
 import http from '../app/http/http';
@@ -31,7 +31,7 @@ const noTranslations: FormsApiTranslationMap = {};
 const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const currentLanguage = sendinnLanguageUtils.getSelectedLanguage(new URLSearchParams(search));
-  const resource = useAsyncResource<LoadedTranslations>(async () => {
+  const loadTranslations = useCallback(async (): Promise<LoadedTranslations> => {
     if (currentLanguage === 'nb') return { language: currentLanguage, translations: noTranslations };
     try {
       return { language: currentLanguage, translations: await loadGlobalTranslations(currentLanguage) };
@@ -40,6 +40,7 @@ const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadEr
       return { language: currentLanguage, translations: noTranslations, error };
     }
   }, [currentLanguage, loadGlobalTranslations]);
+  const resource = useAsyncResource(loadTranslations);
   const fallbackError = resource.data?.error;
 
   useEffect(() => {
