@@ -17,6 +17,7 @@ describe('Datagrid', () => {
   });
 
   describe('Optional fields in datagrid', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > row state and React components > preserves edited React field values when adding and removing a row after returning from summary
     it('does not reset values in react rendered fields inside datagrid when adding a new row', () => {
       cy.visit('/fyllut/datagridreact?sub=digital');
       cy.defaultWaits();
@@ -70,6 +71,7 @@ describe('Datagrid', () => {
       cy.findByRole('textbox', { name: 'IBAN' }).should('have.value', 'NO93 8401 1117 333');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > optional fields and summary > does not show validation errors for optional fields and omits empty rows from summary
     it('does not trigger validation error on optional fields in datagrid rows (if datagrid has required: false)', () => {
       cy.visit('/fyllut/datagrid123?sub=digital');
       cy.defaultWaits();
@@ -82,6 +84,7 @@ describe('Datagrid', () => {
       cy.findByText('Dette er ikke et gyldig fødselsnummer eller D-nummer').should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > optional fields and summary > does not show validation errors for optional fields and omits empty rows from summary
     it('does not display empty datagrid rows on summary page', () => {
       cy.visit('/fyllut/datagrid123?sub=digital');
       cy.defaultWaits();
@@ -94,6 +97,7 @@ describe('Datagrid', () => {
   });
 
   describe('Datagrid inside container', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > nested inside conditional container > displays datagrid values from a conditional container on summary
     it('displays fields on summary page', () => {
       cy.visit('/fyllut/containerdatagrid123?sub=digital');
       cy.defaultWaits();
@@ -110,6 +114,7 @@ describe('Datagrid', () => {
       cy.findByText('12.02.2024').shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > nested inside conditional container > hydrates multiple datagrid rows inside a conditional container from a saved digital draft
     it('gets populated with values from mellomlagring', () => {
       cy.mocksUseRouteVariant('get-soknad:containerdatagrid123-complete');
       cy.visit(
@@ -125,6 +130,7 @@ describe('Datagrid', () => {
   });
 
   describe('Datagrid logic bug', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > conditional logic and validation > keeps typed digits in a conditional currency field inside a datagrid
     it('make sure we can enter values without logic refresh', () => {
       cy.visit('/fyllut/datagridlogicbug/reisemateOgUtgifter?sub=paper');
       cy.defaultWaits();
@@ -135,6 +141,7 @@ describe('Datagrid', () => {
   });
 
   describe('Datagrid and fieldsets', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > conditional logic and validation > validates required fields inside a datagrid with and without a fieldset and focuses fields from errors
     it('validates components inside lone fieldset inside datagrid on click next step', () => {
       cy.visit('/fyllut/datagrid001/dinSituasjon?sub=paper');
       cy.defaultWaits();
@@ -153,6 +160,7 @@ describe('Datagrid', () => {
       cy.url().should('include', '/kjaeledyr');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > conditional logic and validation > validates required fields inside a datagrid with and without a fieldset and focuses fields from errors
     it('validates components inside datagrid (no fieldset) on click next step', () => {
       cy.visit('/fyllut/datagrid001/kjaeledyr?sub=paper');
       cy.defaultWaits();
@@ -173,6 +181,7 @@ describe('Datagrid', () => {
   });
 
   describe('Datagrid with selectboxes and conditionals', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-grid/data-grid.spec.ts | DataGrid > conditional logic and validation > keeps focus on selectbox checkboxes when toggling conditional components inside a datagrid
     it('keeps focus on checkbox', () => {
       cy.visit('/fyllut/datagrid001/diverse?sub=paper');
       cy.defaultWaits();
