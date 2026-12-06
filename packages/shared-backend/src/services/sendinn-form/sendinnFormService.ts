@@ -8,7 +8,7 @@ import { ContentService } from '../content';
 import { addTranslationDefaults } from '../translation/translationMapper';
 
 interface SendinnFormService {
-  getForm: (request: SendinnFormRequest & { revision?: number }) => Promise<SendinnFormResult>;
+  getForm: (request: SendinnFormRequest) => Promise<SendinnFormResult>;
 }
 
 const createSendinnFormService = ({

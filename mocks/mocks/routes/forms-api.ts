@@ -137,6 +137,17 @@ export default [
         },
       },
       {
+        id: 'sendinn-revision',
+        type: 'middleware',
+        options: {
+          middleware: (req, res) => {
+            const form = sendinnJourneyForm();
+            const revision = req.query.revision ? Number(req.query.revision) : form.revision;
+            res.status(200).json({ ...form, title: `${form.title} revision ${revision}`, revision });
+          },
+        },
+      },
+      {
         id: 'sendinn-hidden-user-type',
         type: 'middleware',
         options: {

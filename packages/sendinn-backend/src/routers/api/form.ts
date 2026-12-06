@@ -14,9 +14,11 @@ const getForm = async (req: Request, res: Response) => {
     throw new ResponseError('BAD_REQUEST', 'Unsupported language');
   }
   const filter = requestUtil.getStringArrayQuery(req, 'filter', true);
+  const revision = requestUtil.getPositiveIntegerQuery(req, 'revision', true);
 
   const result = await sendinnFormService.getForm({
     formPath,
+    revision,
     language,
     attachmentFilter: normalizeAttachmentCodeFilter(filter),
   });

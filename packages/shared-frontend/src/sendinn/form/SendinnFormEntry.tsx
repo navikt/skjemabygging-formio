@@ -19,6 +19,7 @@ import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
 
 interface Props {
   formPath: string;
+  revision?: number;
   loadForm: LoadSendinnForm;
   runtimeServices: SendinnRuntimeServices;
   onLoadError: (error: unknown) => void;
@@ -35,7 +36,7 @@ const LoadedForm = () => {
   );
 };
 
-const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: Props) => {
+const SendinnFormEntry = ({ formPath, revision, loadForm, runtimeServices, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
   const { config, logger } = useAppConfig();
   const params = new URLSearchParams(search);
@@ -44,17 +45,18 @@ const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: 
   const request = useMemo(() => {
     return {
       formPath,
+      revision,
       language,
       attachmentFilter: JSON.parse(filterKey) as string[],
     };
-  }, [formPath, language, filterKey]);
+  }, [formPath, revision, language, filterKey]);
   const loginUrl = sendinnEntryUtils.createLoginUrl(`${sendinnEntryUtils.basePath}${pathname}${search}`);
 
   return (
     <ApplicationProvider logger={logger} environment={config.isProdGcp ? 'production' : 'development'}>
       <RuntimeServicesProvider services={runtimeServices}>
         <NavUnitsProvider>
-          <SubmissionStateProvider key={`${formPath}:${filterKey}`}>
+          <SubmissionStateProvider key={`${formPath}:${revision}:${filterKey}`}>
             <SendinnFormProvider
               key={JSON.stringify(request)}
               request={request}

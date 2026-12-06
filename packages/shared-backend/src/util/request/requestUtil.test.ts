@@ -146,6 +146,28 @@ describe('requestUtil', () => {
     });
   });
 
+  describe('getPositiveIntegerQuery', () => {
+    it('returns the value as a number', () => {
+      expect(requestUtil.getPositiveIntegerQuery(mockRequest({ query: { revision: '3' } }), 'revision')).toBe(3);
+    });
+
+    it('throws when the query param is missing', () => {
+      expect(() => requestUtil.getPositiveIntegerQuery(mockRequest({ query: {} }), 'revision')).toThrow(
+        'Missing query param "revision"',
+      );
+    });
+
+    it('returns undefined when the optional query param is missing', () => {
+      expect(requestUtil.getPositiveIntegerQuery(mockRequest({ query: {} }), 'revision', true)).toBeUndefined();
+    });
+
+    it.each(['', '0', 'abc', '1.5', ['1', '2'], { value: '1' }])('throws when the query param is %j', (revision) => {
+      expect(() => requestUtil.getPositiveIntegerQuery(mockRequest({ query: { revision } }), 'revision', true)).toThrow(
+        'Query param "revision" must be a positive integer',
+      );
+    });
+  });
+
   describe('getQueryObject', () => {
     it('returns the query object', () => {
       expect(requestUtil.getQueryObject(mockRequest({ query: { properties: 'sokerFornavn' } }))).toEqual({

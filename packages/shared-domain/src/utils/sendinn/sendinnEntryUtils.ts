@@ -1,4 +1,5 @@
 import { validatorUtils } from '../form/validatorUtils';
+import { numberUtils } from '../number/numberUtils';
 import { submissionUtils } from '../submission/submissionUtils';
 
 const BASE_PATH = '/sendinn';
@@ -7,7 +8,7 @@ const NOT_FOUND_PATH = '/404';
 
 type SendinnEntry =
   | { journey: 'standalone' }
-  | { journey: 'form'; formPath: string }
+  | { journey: 'form'; formPath: string; revision?: number }
   | { journey: 'formWithTask'; formPath: string; submissionId: string }
   | { journey: 'task'; submissionId: string }
   | { journey: 'taskLink'; submissionId: string }
@@ -23,13 +24,23 @@ const resolveTask = (searchParams: URLSearchParams): SendinnEntry => {
   return { journey: 'task', submissionId };
 };
 
+const resolveRevision = (formPath: string, searchParams: URLSearchParams): SendinnEntry => {
+  const values = searchParams.getAll('revision');
+  if (values.length === 0) {
+    return { journey: 'form', formPath };
+  }
+
+  const revision = values.length === 1 ? numberUtils.parsePositiveInteger(values[0]) : undefined;
+  return revision === undefined ? unavailable : { journey: 'form', formPath, revision };
+};
+
 const resolveForm = (formPath: string, searchParams: URLSearchParams): SendinnEntry => {
   if (!validatorUtils.isValidFormPath(formPath)) {
     return unavailable;
   }
 
   if (!searchParams.has('innsendingsId')) {
-    return { journey: 'form', formPath };
+    return resolveRevision(formPath, searchParams);
   }
 
   const submissionId = submissionUtils.getValidSubmissionId(searchParams);

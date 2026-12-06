@@ -6,6 +6,15 @@ const isValidInteger = (value: string) => {
   return /^-?\d+$/.test(value);
 };
 
+const parsePositiveInteger = (value: string): number | undefined => {
+  if (!/^[1-9]\d*$/.test(value)) {
+    return undefined;
+  }
+
+  const number = Number(value);
+  return Number.isSafeInteger(number) ? number : undefined;
+};
+
 const isBiggerOrEqualMin = (value?: string | number, min?: string | number) => {
   if (min === undefined || min === null || min === '') {
     return true;
@@ -60,6 +69,7 @@ const toLocaleString = (
 const numberUtils = {
   isValidDecimal,
   isValidInteger,
+  parsePositiveInteger,
   isBiggerOrEqualMin,
   isSmallerOrEqualMax,
   toLocaleString,

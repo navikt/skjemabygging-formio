@@ -3,6 +3,7 @@ import { FormsApiTranslationMap, TranslationLang } from '../translation';
 
 interface SendinnFormRequest {
   formPath: string;
+  revision?: number;
   language: TranslationLang;
   attachmentFilter: readonly string[];
 }

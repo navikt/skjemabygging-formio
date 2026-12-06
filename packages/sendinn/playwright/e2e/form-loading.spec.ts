@@ -1,3 +1,4 @@
+import type { Response } from '@playwright/test';
 import { expect, test } from '../fixtures/test';
 import { selectDecoratorLanguage } from '../helpers/language';
 
@@ -131,5 +132,48 @@ test.describe('Paper form loading', () => {
       'href',
       `/sendinn/oauth2/login?redirect=${encodeURIComponent('/sendinn/nav123456?filter=N2')}`,
     );
+  });
+
+  test('loads the revision from the URL and keeps it when the language changes', async ({
+    readyPage: page,
+    useRouteVariant,
+  }) => {
+    await useRouteVariant('get-form:sendinn-revision');
+    const isFormRequest = (lang: string) => (response: Response) => {
+      const url = new URL(response.url());
+      return url.pathname === '/sendinn/api/forms/sendinnjourney' && url.searchParams.get('lang') === lang;
+    };
+    const loaded = page.waitForResponse(isFormRequest('nb'));
+    await page.goto('/sendinn/sendinnjourney?revision=7');
+    const response = await loaded;
+    expect(new URL(response.url()).searchParams.get('revision')).toBe('7');
+    expect((await response.json()).form.revision).toBe(7);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Ettersend dokumentasjon til Sendinn journey revision 7' }),
+    ).toBeVisible();
+    await expect(page).toHaveURL((url) => url.searchParams.get('revision') === '7');
+
+    const reloaded = page.waitForResponse(isFormRequest('en'));
+    await selectDecoratorLanguage(page, 'en');
+    expect(new URL((await reloaded).url()).searchParams.get('revision')).toBe('7');
+    await expect(page.getByRole('heading', { level: 1, name: /Sendinn journey revision 7/ })).toBeVisible();
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get('revision') === '7' && url.searchParams.get('lang') === 'en',
+    );
+  });
+
+  test('shows the unavailable page for an invalid revision without loading the form', async ({ readyPage: page }) => {
+    let formRequested = false;
+    page.on('request', (request) => {
+      if (request.url().includes('/sendinn/api/forms/')) formRequested = true;
+    });
+    await page.goto('/sendinn/nav123456?revision=abc');
+    await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
+    expect(formRequested).toBe(false);
+  });
+
+  test('rejects an invalid revision in the form API', async ({ request }) => {
+    const response = await request.get('/sendinn/api/forms/nav123456?revision=0');
+    expect(response.status()).toBe(400);
   });
 });
