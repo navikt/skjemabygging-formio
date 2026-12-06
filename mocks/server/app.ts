@@ -40,7 +40,7 @@ const createApp = ({ catalogue, state }: { catalogue: Catalogue; state: ServerSt
   });
 
   app.use((error: Error, req: Request, res: Response, _next: NextFunction) => {
-    console.error(`${req.method} ${req.originalUrl} failed:`, error);
+    console.error('%s %s failed:', req.method, req.originalUrl, error);
     res.status(500).json({ message: error.message });
   });
 
