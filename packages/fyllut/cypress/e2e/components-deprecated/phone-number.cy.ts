@@ -24,6 +24,7 @@ describe('Phone number with area code', () => {
       }
     };
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Validation > validates required, digits-only, and 8-digit Norwegian phone number with accessible error link
     it('triggers errors', () => {
       cy.clickSaveAndContinue();
 
@@ -54,6 +55,7 @@ describe('Phone number with area code', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Form > formats +47 area code with spacing on direct jump to summary
     it('should format phone number when area code is +47 and phone numer length is 8', () => {
       fillForm('12345678', '+47');
       cy.findByRole('combobox', { name: areaCodeLabel }).should('have.value', '+47');
@@ -65,6 +67,7 @@ describe('Phone number with area code', () => {
       cy.findByText('12345678').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Form > formats +47 numbers, keeps non-Norwegian numbers unformatted, omits untouched optional field, and downloads values
     it('should not format phone number when area code is +48 and phone number length is 8', () => {
       fillForm('12345678', '+48');
       cy.findByRole('combobox', { name: areaCodeLabel }).should('have.value', '+48');
@@ -76,6 +79,7 @@ describe('Phone number with area code', () => {
       cy.findByText('12345678').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Display > renders phone number labels inside and outside a datagrid
     it('displays phone number label inside datagrid', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Telefonnummer og datagrid' }).click();
@@ -92,6 +96,7 @@ describe('Phone number with area code', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Validation > removes validation error when conditional phone number is hidden
     it('removes error when input is hidden', () => {
       cy.clickNextStep();
 

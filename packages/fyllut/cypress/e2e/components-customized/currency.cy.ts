@@ -9,6 +9,7 @@ describe('Currency', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Display > defaults to decimal inputmode, supports numeric inputType, and shows descriptions
     it('should be visible and interactable', () => {
       cy.findByRole('textbox', { name: 'Beløp' }).should('exist');
       cy.findByLabelText('Beløp').shouldBeVisible();
@@ -16,10 +17,12 @@ describe('Currency', () => {
       cy.findByLabelText('Beløp').should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Display > defaults to decimal inputmode, supports numeric inputType, and shows descriptions
     it('should default to decimal inputmode', () => {
       cy.findByLabelText('Beløp').should('have.attr', 'inputmode', 'decimal');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Display > defaults to decimal inputmode, supports numeric inputType, and shows descriptions
     it('should have description and additional description', () => {
       const label = 'Beløp med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -31,6 +34,7 @@ describe('Currency', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Display > defaults to decimal inputmode, supports numeric inputType, and shows descriptions
     it('should support numeric inputType for integer fields', () => {
       cy.findByLabelText('Heltall').should('have.attr', 'inputmode', 'numeric');
     });
@@ -42,6 +46,7 @@ describe('Currency', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Data > calculates a read-only sum from two currency fields
     it('should calculate value', () => {
       cy.findByLabelText('Kalkulert sum').should('have.value', '');
       cy.findByRole('textbox', { name: 'Beløp A' }).type('100');
@@ -57,6 +62,7 @@ describe('Currency', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Validation > requires only the required currency field and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Beløp påkrevd';
       cy.clickNextStep();
@@ -67,6 +73,7 @@ describe('Currency', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Validation > requires only the required currency field and moves focus from the error link
     it('should not be required', () => {
       const label = 'Beløp ikke påkrevd';
       cy.clickNextStep();
@@ -74,6 +81,7 @@ describe('Currency', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Validation > rejects non-numeric decimal input and moves focus from the error link
     it('should validate that decimal field rejects invalid input', () => {
       const label = 'Beløp påkrevd';
       const errorMessage = 'Oppgi et tall med maksimalt to desimaler.';
@@ -94,6 +102,7 @@ describe('Currency', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency/currency.spec.ts | Currency > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Beløp med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

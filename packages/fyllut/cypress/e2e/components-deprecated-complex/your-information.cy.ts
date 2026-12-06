@@ -40,6 +40,7 @@ describe('Your information', () => {
           cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > prefills Norwegian resident data across pages and shows clean summary
         it('Should prefill data for new application on the first page (name)', () => {
           cy.findByRole('textbox', { name: 'Fornavn' }).should('have.value', 'Ola');
           cy.findByRole('textbox', { name: 'Etternavn' }).should('have.value', 'Nordmann');
@@ -50,6 +51,7 @@ describe('Your information', () => {
           cy.get('.aksel-alert').should('have.length', 1);
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > prefills Norwegian resident data across pages and shows clean summary
         it('Should prefill data for new application on the second page (name)', () => {
           cy.clickSaveAndContinue();
 
@@ -58,6 +60,7 @@ describe('Your information', () => {
           cy.findByRole('textbox', { name: 'Etternavn' }).should('have.value', 'Nordmann');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > prefills Norwegian resident data across pages and shows clean summary
         it('Should not have any validation messages on summary page when using prefill', () => {
           cy.findByRole('textbox', { name: 'Fornavn' }).should('have.value', 'Ola');
           cy.findByRole('textbox', { name: 'Etternavn' }).should('have.value', 'Nordmann');
@@ -89,6 +92,7 @@ describe('Your information', () => {
           cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > does not fail validation on locked empty fields when prefill data is empty
         it('Should not validate the locked fields that prefill left empty', () => {
           cy.findByRole('textbox', { name: 'Fornavn' }).should('have.value', '').and('have.attr', 'readonly');
           cy.findByRole('textbox', { name: 'Etternavn' }).should('have.value', '').and('have.attr', 'readonly');
@@ -113,6 +117,7 @@ describe('Your information', () => {
           cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > prefills foreign USA address and shows formatted address in summary
         it('Lives abroad', () => {
           cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).should('not.exist');
           cy.findByRole('textbox', { name: 'Fornavn' }).should('have.value', 'John');
@@ -145,6 +150,7 @@ describe('Your information', () => {
         cy.wait('@getPrefillData');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > overrides saved draft names with current prefill data on both pages
       it('Should prefill data for existing application on the first page', () => {
         cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
         cy.findByRole('textbox', { name: 'Fornavn' }).should('have.value', 'Ola');
@@ -160,6 +166,7 @@ describe('Your information', () => {
         cy.findByRole('textbox', { name: 'Etternavn' }).should('not.have.value', 'Doe');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Digital > overrides saved draft names with current prefill data on both pages
       it('Should prefill data for existing application on the second page (name)', () => {
         cy.clickSaveAndContinue();
 
@@ -184,6 +191,7 @@ describe('Your information', () => {
       cy.findByRole('textbox', { name: 'Etternavn' }).type('Nordmann');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > does not request prefill data in paper mode and handles SSN flow
     it('Should not prefill data for new application if submissionMethod is paper', () => {
       // Should not make a request to get prefill data
       cy.get('@getPrefillData').then((interception) => {
@@ -191,6 +199,7 @@ describe('Your information', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > does not request prefill data in paper mode and handles SSN flow
     it('Social security number', () => {
       cy.findByRole('radiogroup', { name: 'Har du norsk fødselsnummer eller d-nummer?' }).within(($radio) =>
         cy.findByLabelText('Ja').check(),
@@ -210,11 +219,13 @@ describe('Your information', () => {
         );
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > handles no-SSN abroad, Norwegian street, and Norwegian PO box flows
       it('Does not show alert nor input for ssn', () => {
         cy.get('.aksel-alert').should('have.length', 0);
         cy.findByRole('textbox', { name: 'Fødselsnummer eller d-nummer' }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > handles no-SSN abroad, Norwegian street, and Norwegian PO box flows
       it('Lives abroad', () => {
         cy.findByRole('textbox', { name: /Fødselsdato/ }).type('01.01.1980');
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Nei').check());
@@ -235,6 +246,7 @@ describe('Your information', () => {
         cy.findByRole('heading', { name: 'Navn' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > handles no-SSN abroad, Norwegian street, and Norwegian PO box flows
       it('Lives in Norway with address', () => {
         cy.findByRole('textbox', { name: /Fødselsdato/ }).type('01.01.1980');
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Ja').check());
@@ -259,6 +271,7 @@ describe('Your information', () => {
         cy.findByRole('heading', { name: 'Navn' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > handles no-SSN abroad, Norwegian street, and Norwegian PO box flows
       it('Lives in Norway with po address', () => {
         cy.findByRole('textbox', { name: /Fødselsdato/ }).type('01.01.1980');
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Ja').check());
@@ -284,6 +297,7 @@ describe('Your information', () => {
       });
 
       describe('Validation of Birth date and Lives in Norway', () => {
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > shows accessible validation errors near birthdate and address radios and moves focus from error links
         it('Shows validation messages near input', () => {
           cy.clickNextStep();
 
@@ -316,6 +330,7 @@ describe('Your information', () => {
             });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > shows accessible validation errors near birthdate and address radios and moves focus from error links
         it('Shows message in error summary and focus input on click', () => {
           cy.clickNextStep();
 
@@ -338,6 +353,7 @@ describe('Your information', () => {
           cy.clickNextStep();
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > shows accessible validation errors near birthdate and address radios and moves focus from error links
         it('Shows validation message beneath radio', () => {
           cy.findByRole('radiogroup', { name: 'Er kontaktadressen en vegadresse eller postboksadresse?' })
             .should('exist')
@@ -355,6 +371,7 @@ describe('Your information', () => {
             });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Paper > shows accessible validation errors near birthdate and address radios and moves focus from error links
         it('Shows validation message in error summary and focus radio on click', () => {
           // eslint-disable-next-line cypress/no-unnecessary-waiting
           cy.wait(100);
@@ -387,6 +404,7 @@ describe('Your information', () => {
         );
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Validation > rejects invalid characters across Norwegian street, Norwegian PO box, and foreign address fields
       it('validates invalid characters for Norwegian street address fields', () => {
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Ja').check());
 
@@ -427,6 +445,7 @@ describe('Your information', () => {
           });
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Validation > rejects invalid characters across Norwegian street, Norwegian PO box, and foreign address fields
       it('validates invalid characters for Norwegian PO box address fields', () => {
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Ja').check());
 
@@ -467,6 +486,7 @@ describe('Your information', () => {
           });
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Validation > rejects invalid characters across Norwegian street, Norwegian PO box, and foreign address fields
       it('validates invalid characters for Foreign address fields', () => {
         cy.findByRole('radiogroup', { name: 'Bor du i Norge?' }).within(($radio) => cy.findByLabelText('Nei').check());
 
@@ -523,6 +543,7 @@ describe('Your information', () => {
         cy.findByRole('textbox', { name: 'Last name' }).type('Nordmann');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Validation > renders English validation messages for no-SSN and SSN paths
       it('renders validation messages in error summary when no ssn', () => {
         cy.findByRole('radiogroup', {
           name: 'Do you have a Norwegian national identification number or d number?',
@@ -541,6 +562,7 @@ describe('Your information', () => {
           });
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/your-information/your-information.spec.ts | YourInformation > Validation > renders English validation messages for no-SSN and SSN paths
       it('renders validation messages in error summary when ssn', () => {
         cy.findByRole('radiogroup', {
           name: 'Do you have a Norwegian national identification number or d number?',
