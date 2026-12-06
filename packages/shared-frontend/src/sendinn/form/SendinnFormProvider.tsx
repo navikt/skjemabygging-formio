@@ -1,6 +1,6 @@
 import { Provider as AkselProvider } from '@navikt/ds-react';
 import { ResponseError, SendinnFormRequest, SendinnFormResult } from '@navikt/skjemadigitalisering-shared-domain';
-import { createContext, ReactNode, useContext, useEffect } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect } from 'react';
 import { ErrorPage } from '../../app/error/ErrorPage';
 import { SessionExpiredMessage } from '../../app/error/SessionExpiredMessage';
 import { UnavailablePage } from '../../app/error/UnavailablePage';
@@ -24,7 +24,7 @@ const SendinnFormContext = createContext<SendinnFormResult | undefined>(undefine
 const isNotFoundError = (error: unknown) => error instanceof ResponseError && error.errorCode === 'NOT_FOUND';
 
 const SendinnFormProvider = ({ request, loadForm, onLoadError, loginUrl, children }: Props) => {
-  const resource = useAsyncResource(() => loadForm(request), [loadForm, request]);
+  const resource = useAsyncResource(useCallback(() => loadForm(request), [loadForm, request]));
   const loadError = resource.status === 'error' ? resource.error : undefined;
 
   useEffect(() => {
