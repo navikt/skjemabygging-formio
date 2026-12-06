@@ -20,24 +20,30 @@ More specific, advanced, or workflow/package-specific guidance belongs in skills
 ALWAYS invoke the `backend-development` skill before changing or reviewing
 backend code. This includes server-side TypeScript, API routes, middleware,
 services, external clients, authentication, backend configuration, logging,
-metrics, and backend tests in `shared-backend`, `fyllut-backend`,
-`bygger-backend`, `form-spec-api`, or another server package. Do not use the
-file extension as the only signal.
+and metrics in `shared-backend`, `fyllut-backend`, `bygger-backend`,
+`form-spec-api`, or another server package. Do not use the file extension as
+the only signal.
 
 The skill is the source of truth for backend package direction, API and error
-handling defaults, specialist routing, observability, security, and backend
-test choice.
+handling defaults, specialist routing, observability, and security.
 
 ## Frontend
 
 ALWAYS invoke the `frontend-development` skill before changing or reviewing
 frontend code. This includes `.tsx` and `.jsx` files, browser-facing `.ts` and
-`.js`, styles, UI components, hooks, state, form behavior, validation, focus,
-and Cypress and Playwright UI tests. Do not use the file extension as the only
-signal.
+`.js`, styles, UI components, hooks, state, form behavior, validation, and
+focus. Do not use the file extension as the only signal.
 
 The skill is the source of truth for frontend package direction, Aksel and
-accessibility routing, form interaction defaults, and frontend test choice.
+accessibility routing, and form interaction defaults.
+
+## Testing
+
+ALWAYS invoke the `testing` skill before writing, changing, reviewing,
+running, or deleting a test, and before deciding whether a change needs one.
+It decides the test type and how many tests a change gets. Its rules take
+precedence over general testing instructions, such as coverage targets.
+Cypress is legacy. Never add a Cypress test.
 
 ## Starting dev servers (sub-agents)
 

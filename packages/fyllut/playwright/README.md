@@ -1,12 +1,13 @@
 # FyllUt Playwright tests
 
 End-to-end tests for FyllUt's new renderer, using the real backend and the
-mock server. Cypress remains active alongside Playwright during migration.
+mock server. The Cypress specs are legacy and move here in migration slices.
 
-Follow the repository skill
-[playwright-best-practices](../../../.github/skills/playwright-best-practices/SKILL.md)
-for writing, migrating and running tests, parallel tests, servers and
-reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
+Follow the repository skill [testing](../../../.github/skills/testing/SKILL.md)
+and its [Playwright](../../../.github/skills/testing/references/playwright.md)
+and [mock server](../../../.github/skills/testing/references/mock-server.md)
+references for writing, migrating and running tests, parallel tests, servers
+and reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
 
 ## Rules for FyllUt
 
@@ -20,8 +21,8 @@ reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
   `?sub=digital` to open a step directly.
 - `getByTestId` matches the `data-cy` attribute.
 - Each spec has its own folder with `form.ts` and `mocks.ts`. Select a
-  response with `useScenario`, not `useRouteVariant`. See "Mock server" in the
-  skill.
+  response with `useScenario`, not `useRouteVariant`. See the mock server
+  reference.
 - `pnpm start:fyllut:mocks-new` runs FyllUt manually against the same mock
   data. See the `start-dev-servers` skill.
 

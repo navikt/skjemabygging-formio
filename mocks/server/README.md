@@ -59,8 +59,8 @@ Playwright tsconfig that type-checks `mocks.ts` files needs the same three
 The server loads every `mocks.ts` under the folder given in `--specs` and
 serves no other forms. The shared forms in `mocks/mocks/routes/formio-api.ts`
 belong to `@mocks-server`. A new spec folder needs no change here. The rules
-for form paths, drafts and scenarios are in the "Mock server" section of the
-`playwright-best-practices` skill.
+for form paths, drafts and scenarios are in
+`.github/skills/testing/references/mock-server.md`.
 
 ## Several apps
 

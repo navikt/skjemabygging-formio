@@ -3,8 +3,7 @@ name: frontend-development
 description: >-
     Mandatory repository guidance for every frontend change or review. Always use
     for browser code, styles, UI components, hooks, state, forms, validation,
-    focus, accessibility, and Cypress and Playwright UI tests in fyllut, bygger,
-    or shared frontend packages.
+    focus, and accessibility in fyllut, bygger, or shared frontend packages.
 ---
 
 # Frontend development
@@ -12,9 +11,8 @@ description: >-
 Use this skill before investigating, planning, editing, or reviewing frontend
 behavior. Its rules are repository defaults, not questions for the user.
 
-This applies to browser-facing TypeScript and JavaScript, TSX/JSX, styles, UI
-state, and Cypress and Playwright tests. A `.ts` extension alone does not make
-backend code frontend work.
+This applies to browser-facing TypeScript and JavaScript, TSX/JSX, styles, and
+UI state. A `.ts` extension alone does not make backend code frontend work.
 
 ## Package direction
 
@@ -118,20 +116,8 @@ intentionally changes them.
 
 ## Testing
 
-- Write new Fyllut browser tests in Playwright by following
-  `playwright-best-practices`. Change an existing Fyllut Cypress test in
-  Cypress until a migration slice moves that file.
-- Use Cypress for Bygger UI behavior, interactions, focus, and end-to-end
-  flows.
-- Use Vitest only for isolated non-UI logic such as mappers, formatters,
-  validators, and reducers.
-- Do not add or expand `@testing-library` tests. Prefer replacing affected
-  legacy coverage with browser tests.
-- Cover changed failure and recovery behavior as well as the normal journey.
-
-Use `playwright-best-practices` for Playwright specs. For Cypress, use
-`cypress-write-test` for test authoring, `start-dev-servers` for startup,
-and `cypress-repo-workflow` for execution and debugging.
+Load the `testing` skill for every test change. It decides what gets a
+Playwright test and what gets a Vitest test.
 
 ## Asking and exceptions
 
