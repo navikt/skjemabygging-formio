@@ -38,10 +38,10 @@ Use the first locator in this list that identifies the element:
 - Add `exact: true` when one name is the start of another.
 - Narrow a search with `filter({ has })`, `filter({ hasText })` or by
   chaining from a container found by role, such as a dialog or a group.
-- Only shared helpers in `playwright/helpers/` may find elements by CSS or
-  XPath. A function inside a spec file is not a shared helper. Name the helper
-  after what it finds, and add a comment that says why no user-facing locator
-  works.
+- Only shared helpers in `playwright/helpers/` may find elements by CSS. A
+  function inside a spec file is not a shared helper. Name the helper after
+  what it finds, and add a comment that says why no user-facing locator works.
+- Never use XPath, not even in a helper.
 - Lint fails when a spec calls `locator()`, an element handle such as `$`,
   `waitForSelector` or a page action with a selector. `eslint.config.mjs`
   lists the specs the rule applies to.

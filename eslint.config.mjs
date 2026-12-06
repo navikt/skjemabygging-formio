@@ -175,7 +175,7 @@ export default tseslint.config(
     },
   },
   {
-    // See .github/skills/testing/references/playwright.md. CSS and XPath belong in shared helpers, not in specs.
+    // See .github/skills/testing/references/playwright.md. CSS selectors belong in shared helpers, not in specs.
     files: ['packages/fyllut/playwright/e2e/**/*.spec.ts', 'packages/sendinn/playwright/e2e/**/*.spec.ts'],
     ...pluginPlaywright.configs['flat/recommended'],
     rules: {
@@ -185,7 +185,7 @@ export default tseslint.config(
         {
           selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='locator']",
           message:
-            'Find elements by role, label, placeholder, text, alt text, title or test ID. Move CSS and XPath selectors to a shared helper in playwright/helpers/.',
+            'Find elements by role, label, placeholder, text, alt text, title or test ID. Move CSS selectors to a shared helper in playwright/helpers/.',
         },
       ],
       'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect[A-Z]'] }],
