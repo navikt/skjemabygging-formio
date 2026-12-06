@@ -121,12 +121,14 @@ describe('Basic form', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Paper submission > displays form title, navigates to step 2, and blocks step 3 with focusable validation errors
     it('visits the correct form', () => {
       cy.contains('Skjema for Cucumber-testing').should('not.exist');
       cy.contains('Skjema for Cypress-testing').should('exist');
     });
 
     describe('Step navigation', () => {
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Paper submission > displays form title, navigates to step 2, and blocks step 3 with focusable validation errors
       it("navigates to step 2 when 'neste steg' is clicked", { defaultCommandTimeout: 10000 }, () => {
         cy.findByRole('heading', { level: 2, name: 'Veiledning' }).should('exist');
 
@@ -134,6 +136,7 @@ describe('Basic form', () => {
         cy.findByRole('heading', { level: 2, name: 'Dine opplysninger' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Paper submission > displays form title, navigates to step 2, and blocks step 3 with focusable validation errors
       it('validation errors stops navigation to step 3', () => {
         cy.clickNextStep();
         cy.clickNextStep();
@@ -149,6 +152,7 @@ describe('Basic form', () => {
     });
 
     describe('Fill in form', () => {
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Paper submission > fills in form, visits summary, revisits steps, and verifies summary values
       it('fill in - go to summary - edit form - navigate back to summary', () => {
         fillInForm('paper');
       });
@@ -162,6 +166,7 @@ describe('Basic form', () => {
     });
 
     describe('Fill in form', () => {
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Digital submission > creates draft, uses prefilled identity, and verifies summary roundtrip
       it('fill in - go to summary - edit form - navigate back to summary', () => {
         cy.clickStart();
         cy.wait('@createMellomlagring');
@@ -177,6 +182,7 @@ describe('Basic form', () => {
     });
 
     describe('Fill in form', () => {
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects paper submission from chooser and completes form roundtrip
       it('select submission method paper - fill in - go to summary - edit form - navigate back to summary', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).click();
         cy.findByRole('heading', { name: TEXTS.statiske.introPage.title });
@@ -184,6 +190,7 @@ describe('Basic form', () => {
         fillInForm('paper');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects digital submission from chooser and completes form roundtrip
       it('select submission method digital - fill in - go to summary - edit form - navigate back to summary', () => {
         cy.clickSendDigital();
         cy.findByRole('heading', { name: TEXTS.statiske.introPage.title });

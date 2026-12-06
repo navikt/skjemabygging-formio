@@ -25,6 +25,11 @@ const updateDraft: Respond = (req, res, { state }) => {
   sendJson(res, toApplicationResponse(draft));
 };
 
+const deleteDraft: Respond = (req, res, { state }) => {
+  state.drafts.delete(String(req.params.innsendingsId));
+  res.sendStatus(204);
+};
+
 const getDraft: Respond = (req, res, { catalogue, state }) => {
   const innsendingsId = String(req.params.innsendingsId);
   const draft = state.drafts.get(innsendingsId) ?? catalogue.drafts.get(innsendingsId)?.draft;
@@ -53,6 +58,7 @@ const submitApplication: Respond = (req, res) =>
 
 export {
   createDraft,
+  deleteDraft,
   downloadFile,
   getActivities,
   getDraft,

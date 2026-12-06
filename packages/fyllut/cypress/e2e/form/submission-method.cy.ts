@@ -17,6 +17,7 @@ describe('Submission method', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-method/submission-method.spec.ts | Submission method > Digital > renders stepper with links to all panels
     it('Renders stepper with links to all panels', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Veiledning' }).should('exist');
@@ -48,6 +49,7 @@ describe('Submission method', () => {
         cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-method/submission-method.spec.ts | Submission method > Digital > renders stepper on summary page and submits zero conditional attachments with otherDocumentation
       it('renders stepper with links to all panels on summary page', () => {
         cy.clickShowAllSteps();
         cy.findByRole('link', { name: 'Veiledning' }).should('exist');
@@ -56,6 +58,7 @@ describe('Submission method', () => {
         cy.findByRole('link', { name: 'Oppsummering' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-method/submission-method.spec.ts | Submission method > Digital > renders stepper on summary page and submits zero conditional attachments with otherDocumentation
       it('includes zero attachments, but has flag otherDocumentation', () => {
         cy.submitApplication((req) => {
           const { submission } = req.body;
@@ -68,6 +71,7 @@ describe('Submission method', () => {
         cy.wait('@submitApplication');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-method/submission-method.spec.ts | Submission method > Digital > includes conditional attachment after editing answers from summary page
       it('includes one attachment, and has flag otherDocumentation', () => {
         cy.clickShowAllSteps();
         cy.submitApplication((req) => {
@@ -101,6 +105,7 @@ describe('Submission method', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-method/submission-method.spec.ts | Submission method > Paper > renders stepper with links to all panels
     it('Renders stepper with links to all panels', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Veiledning' }).should('exist');

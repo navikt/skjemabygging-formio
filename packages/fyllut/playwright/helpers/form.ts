@@ -21,7 +21,7 @@ const editSummaryGroup = async (page: Page, heading: string) => {
     .getByTestId('form-summary-panel')
     .filter({ has: page.getByRole('heading', { level: 3, name: heading, exact: true }) });
   await expect(group).toHaveCount(1);
-  await group.getByRole('link', { name: /^(Endre svar|Edit answers)$/ }).click();
+  await group.getByRole('link', { name: /^(Endre svar|Edit answer)$/ }).click();
 };
 
 const visitForm = async (page: Page, path: string) => {

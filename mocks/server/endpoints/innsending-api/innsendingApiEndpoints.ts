@@ -3,6 +3,7 @@ import { type EndpointGroup, json, noContent } from '../endpoint';
 import activeTasks from './data/mellomlagringOgEttersending.json';
 import {
   createDraft,
+  deleteDraft,
   downloadFile,
   getActivities,
   getDraft,
@@ -49,7 +50,7 @@ const innsendingApiEndpoints = {
     path: `${nologin}/attachments/:attachmentId/:fileId`,
     respond: noContent,
   },
-  'innsending.deleteDigitalApplication': { method: 'delete', path: digital, respond: noContent },
+  'innsending.deleteDigitalApplication': { method: 'delete', path: digital, respond: deleteDraft },
   'innsending.deleteNologinApplication': { method: 'delete', path: nologin, respond: noContent },
   'innsending.submitDigital': { method: 'post', path: digital, respond: submitApplication },
   'innsending.submitNologin': { method: 'post', path: nologin, respond: submitApplication },
