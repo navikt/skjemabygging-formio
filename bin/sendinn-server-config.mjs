@@ -2,7 +2,6 @@ import { createAppServerConfig } from './app-server-config.mjs';
 
 /**
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean, mockArgs?: string[]}} options
- *   Sendinn always uses the spec mock server.
  */
 const createSendinnServerConfig = (options) =>
   createAppServerConfig({
@@ -17,7 +16,6 @@ const createSendinnServerConfig = (options) =>
     }),
     mockHealthPath: '/forms-api/v1/published-global-translations/nb',
     backendHealthPath: '/sendinn/internal/isReady',
-    // Endpoint ids whose responses the backend keeps in memory. See publishedTranslationService.
     endpointsCachedByBackend: ['formsApi.publishedGlobalTranslations'],
   });
 
