@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@test';
+import { expect, test, type Page, type Response } from '@test';
 import { saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 
 const DRAFT_ID = '7ba1edc9-8635-47ac-864b-4d9033bb28c9';
@@ -27,7 +27,10 @@ const interceptDraftRoutes = async (
   first: Deferred,
   { next = first, failOn }: { next?: Deferred; failOn?: number } = {},
 ) => {
-  let storedSubmission: Record<string, unknown> = { data: { answer: 'Initial answer' }, selfDeclaration: true };
+  let storedSubmission: Record<string, unknown> = {
+    data: { answer: 'Initial answer', otherAnswer: 'Other answer' },
+    selfDeclaration: true,
+  };
   const requests: Record<string, unknown>[] = [];
 
   await page.route(`**${DRAFT_URL}`, async (route) => {
@@ -69,6 +72,25 @@ const interceptDraftRoutes = async (
 
   return requests;
 };
+
+const interceptSubmit = async (page: Page, { waitFor }: { waitFor?: Promise<void> } = {}) => {
+  const requests: unknown[] = [];
+  await page.route(`**/fyllut/api/send-inn/digital-application/${DRAFT_ID}`, async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.continue();
+      return;
+    }
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1 && waitFor) {
+      await waitFor;
+    }
+    await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'Down' }) });
+  });
+  return requests;
+};
+
+const isSubmitResponse = (response: Response) =>
+  response.request().method() === 'POST' && response.url().includes(`/send-inn/digital-application/${DRAFT_ID}`);
 
 test.describe('Edits during draft saving', () => {
   test('waits for the latest edit, uses the latest panel order, and restores the saved answer on resume', async ({
@@ -206,6 +228,76 @@ test.describe('Edits during draft saving', () => {
 
     first.resolve();
     await saveResponse;
+    await expect(page.getByRole('heading', { name: 'Oppsummering', level: 2 })).toBeVisible();
+  });
+
+  test('submits once on double click and allows retry after failure', async ({ page }) => {
+    const save = deferred();
+    const saves = await interceptDraftRoutes(page, save);
+    const submits = await interceptSubmit(page);
+
+    await visitForm(page, ANSWERS_URL);
+    await expect(page.getByRole('textbox', { name: 'Answer' })).toHaveValue('Initial answer');
+    await saveAndContinue(page);
+    await expect.poll(() => saves.length).toBe(1);
+
+    await showAllSteps(page);
+    await page.getByRole('link', { name: 'Oppsummering' }).click();
+    const sendButton = page.getByRole('button', { name: 'Send til Nav', exact: true });
+    await sendButton.dblclick();
+    await expect(page.getByRole('button', { name: 'Venter…', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Avbryt og slett', exact: true })).toBeDisabled();
+    expect(submits).toHaveLength(0);
+
+    const firstSubmit = page.waitForResponse(isSubmitResponse);
+    save.resolve();
+    expect((await firstSubmit).status()).toBe(503);
+    await expect(page.getByText('Beklager, det oppsto en feil')).toBeVisible();
+    expect(submits).toHaveLength(1);
+
+    const retry = page.waitForResponse(isSubmitResponse);
+    await sendButton.click();
+    expect((await retry).status()).toBe(503);
+    expect(submits).toHaveLength(2);
+    expect(saves).toHaveLength(1);
+  });
+
+  test('blocks draft saves while submitting and enables saving after failure', async ({ page }) => {
+    const save = deferred();
+    save.resolve();
+    const saves = await interceptDraftRoutes(page, save);
+    const submit = deferred();
+    await interceptSubmit(page, { waitFor: submit.promise });
+
+    await visitForm(page, ANSWERS_URL);
+    await expect(page.getByRole('textbox', { name: 'Answer' })).toHaveValue('Initial answer');
+    await showAllSteps(page);
+    await page.getByRole('link', { name: 'Oppsummering' }).click();
+
+    const submitResponse = page.waitForResponse(isSubmitResponse);
+    await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Venter…', exact: true })).toBeDisabled();
+    const saveDraftButton = page.getByRole('button', { name: 'Lagre utkast og fortsett senere', exact: true });
+    const cancelButton = page.getByRole('button', { name: 'Avbryt og slett', exact: true });
+    await expect(saveDraftButton).toBeDisabled();
+    await expect(cancelButton).toBeDisabled();
+
+    await page.getByRole('button', { name: /^(Forrige steg|Previous step)$/ }).click();
+    await expect(page.getByRole('heading', { name: 'Next page', level: 2 })).toBeVisible();
+    await saveAndContinue(page);
+
+    submit.resolve();
+    expect((await submitResponse).status()).toBe(503);
+    await expect(page.getByText('Beklager, det oppsto en feil')).toBeVisible();
+    expect(saves).toHaveLength(0);
+    await expect(saveDraftButton).toBeEnabled();
+    await expect(cancelButton).toBeEnabled();
+
+    const saveResponse = page.waitForResponse(
+      (response) => response.request().method() === 'PUT' && response.url().endsWith('/fyllut/api/send-inn/soknad'),
+    );
+    await saveAndContinue(page);
+    expect((await saveResponse).status()).toBe(200);
     await expect(page.getByRole('heading', { name: 'Oppsummering', level: 2 })).toBeVisible();
   });
 
