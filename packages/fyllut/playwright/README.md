@@ -22,8 +22,7 @@ and reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
 - `getByTestId` matches the `data-cy` attribute.
 - Each spec has its own folder with `forms/<formpath>.ts` and `mocks.ts`.
   Override an upstream endpoint with `mockEndpoint` and assert upstream request
-  bodies with `expectMockRequest`, not `useRouteVariant`. See the mock server
-  reference.
+  bodies with `expectMockRequest`. See the mock server reference.
 - `pnpm start:fyllut:mocks-new` runs FyllUt manually against the same mock
   data. See the `start-dev-servers` skill.
 

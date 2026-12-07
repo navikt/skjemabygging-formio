@@ -1,5 +1,5 @@
 import { expect, signedInHeaders, skipUnlessBuilt, test } from '@test';
-import { submissionId } from '../helpers/test-data';
+import { submissionId } from '../../helpers/test-data';
 
 const taskUrl = `/sendinn/oppgave?innsendingsId=${submissionId}`;
 const formWithTaskUrl = `/sendinn/nav123456?innsendingsId=${submissionId}`;

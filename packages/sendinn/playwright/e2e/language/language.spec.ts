@@ -1,6 +1,6 @@
 import { expect, test } from '@test';
-import { selectDecoratorLanguage } from '../helpers/language';
-import { submissionId } from '../helpers/test-data';
+import { selectDecoratorLanguage } from '../../helpers/language';
+import { submissionId } from '../../helpers/test-data';
 
 test.describe('Language', () => {
   test.beforeEach(async ({ signIn }) => {
@@ -33,6 +33,8 @@ test.describe('Language', () => {
   });
 
   test('falls back to bokmål when translations fail to load', async ({ page }) => {
+    // The backend never fails this call. When forms-api fails, it serves empty translations,
+    // so no upstream mock gives a 500.
     await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 500 }));
     await page.goto('/sendinn/lospost?lang=en');
     await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();

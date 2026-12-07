@@ -179,7 +179,7 @@ export default tseslint.config(
       },
     },
     rules: {
-      // Playwright's use() and useRouteVariant() are fixture helpers, not React hooks.
+      // Playwright's use() is a fixture helper, not a React hook.
       'react-hooks/rules-of-hooks': 'off',
       '@typescript-eslint/no-floating-promises': 'error',
     },

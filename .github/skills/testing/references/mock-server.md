@@ -9,8 +9,8 @@ uses `@mocks-server` with the routes in `mocks/mocks/routes/`.
 
 ## Spec folders and endpoint overrides
 
-Each FyllUt spec has its own folder with the mock data it needs. Sendinn specs
-have no mock data yet, so they need no folder and use inline overrides only.
+Each spec has its own folder with the mock data it needs. A spec without mock
+data, such as the Sendinn specs, has only the spec file in its folder.
 
 ```text
 packages/fyllut/playwright/e2e/your-information/

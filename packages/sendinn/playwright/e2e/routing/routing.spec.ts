@@ -1,5 +1,5 @@
 import { expect, test } from '@test';
-import { submissionId } from '../helpers/test-data';
+import { submissionId } from '../../helpers/test-data';
 
 test.describe('Entry routing', () => {
   test.beforeEach(async ({ signIn }) => {

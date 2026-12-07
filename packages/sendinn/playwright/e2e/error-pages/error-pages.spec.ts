@@ -30,6 +30,7 @@ test.describe('Error pages', () => {
 
   test.describe('Error page', () => {
     test('shows content, title and focuses the heading when config fails to load', async ({ page }) => {
+      // The config comes from the backend's own settings, so no upstream mock can make it fail.
       await page.route('**/sendinn/api/config', (route) => route.fulfill({ status: 500 }));
       await page.goto('/sendinn/lospost');
 
@@ -41,6 +42,7 @@ test.describe('Error pages', () => {
 
   test.describe('Session expired', () => {
     test('shows a login link back to the current page when the session has expired', async ({ page }) => {
+      // The global translations route needs no session, so no upstream mock gives a 401.
       await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 401 }));
       await page.goto('/sendinn/lospost?lang=en');
 

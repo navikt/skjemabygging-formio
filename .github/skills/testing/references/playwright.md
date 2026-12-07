@@ -129,10 +129,9 @@ Specs are in `packages/<app>/playwright/e2e/`.
 - There are no group folders. Each spec is named after the component or the
   flow it tests, in kebab-case, such as `date-picker` or
   `resumed-draft-prefill`. A component has one spec.
-- FyllUt puts each spec in its own folder with its mock data:
-  `e2e/date-picker/date-picker.spec.ts`. Sendinn has no mock data yet and
-  uses `e2e/<topic>.spec.ts`. The rules for mock data are in
-  [mock-server.md](mock-server.md).
+- Each spec has its own folder: `e2e/date-picker/date-picker.spec.ts`. A spec
+  with mock data has `forms/` and `mocks.ts` in the same folder. The rules for
+  mock data are in [mock-server.md](mock-server.md).
 - To run several related specs together, list their folders or use `--grep`.
 - Shared helpers are in `playwright/helpers/` and fixtures in
   `playwright/fixtures/`.
