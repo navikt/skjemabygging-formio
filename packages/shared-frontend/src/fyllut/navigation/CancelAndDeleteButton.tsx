@@ -8,6 +8,7 @@ import { useFormDefinitionSubmissionMethod } from '../../context/form-definition
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
 import { useSubmissionActions } from '../../context/state/SubmissionStateContext';
+import { useFormActions } from '../context/form-actions/FormActionsContext';
 import { formatDraftLogMessage, getDraftFailureMetadata, shouldLogDraftFailure } from '../draft/draftFailureUtils';
 import ConfirmationModal from './ConfirmationModal';
 import { getExitUrl } from './navUrls';
@@ -23,13 +24,17 @@ const CancelAndDeleteButton = ({ exitOnly = false }: Props) => {
   const { translate } = useLanguage();
   const { search } = useLocation();
   const { setSubmission } = useSubmissionActions();
+  const { status } = useFormActions();
   const { handleDeleteAllFiles } = useAttachmentUpload();
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
   const exitUrl = getExitUrl(window.location.href);
   const innsendingsId = new URLSearchParams(search).get('innsendingsId');
+  const isSubmitting = status === 'submitting';
 
   const handleCancel = async () => {
+    if (isSubmitting) return false;
+
     if (submissionMethod === 'digital' && innsendingsId) {
       await applications.deleteDraft(innsendingsId);
     } else if (submissionMethod === 'digitalnologin') {
@@ -58,6 +63,7 @@ const CancelAndDeleteButton = ({ exitOnly = false }: Props) => {
     <>
       <Button
         variant="tertiary"
+        disabled={!exitOnly && isSubmitting}
         onClick={() => {
           setDeleteError(undefined);
           setCancelModalOpen(true);
