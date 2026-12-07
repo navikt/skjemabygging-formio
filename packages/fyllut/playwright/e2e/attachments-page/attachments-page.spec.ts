@@ -312,9 +312,10 @@ test.describe('Attachments page (digital no login)', () => {
       const heldResponse = new Promise<void>((resolve) => {
         releaseUpload = resolve;
       });
-      let resolveUploadedFileId!: (fileId: string) => void;
-      const uploadedFileIdPromise = new Promise<string>((resolve) => {
-        resolveUploadedFileId = resolve;
+      type UploadResult = { status: number; body: { attachmentId: string; fileId: string } };
+      let resolveUpload!: (upload: UploadResult) => void;
+      const uploadPromise = new Promise<UploadResult>((resolve) => {
+        resolveUpload = resolve;
       });
 
       await page.route('**/fyllut/api/send-inn/nologin-application/attachments/ez0ub3y-1', async (route) => {
@@ -323,10 +324,7 @@ test.describe('Attachments page (digital no login)', () => {
           return;
         }
         const response = await route.fetch();
-        const body = (await response.json()) as { attachmentId: string; fileId: string };
-        expect(response.status()).toBe(201);
-        expect(body.attachmentId).toBe('ez0ub3y-1');
-        resolveUploadedFileId(body.fileId);
+        resolveUpload({ status: response.status(), body: await response.json() });
         await heldResponse;
         await route.fulfill({ response });
       });
@@ -348,7 +346,10 @@ test.describe('Attachments page (digital no login)', () => {
 
       const other = getOtherAttachment(page);
       await fileInput(other).last().setInputFiles(textFile('small-file.txt'));
-      const uploadedFileId = await uploadedFileIdPromise;
+      const upload = await uploadPromise;
+      expect(upload.status).toBe(201);
+      expect(upload.body.attachmentId).toBe('ez0ub3y-1');
+      const uploadedFileId = upload.body.fileId;
       expect(uploadedFileId).toBeTruthy();
 
       await expect(other.getByText('small-file.txt')).toBeVisible();

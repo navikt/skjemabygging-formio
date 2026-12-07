@@ -70,6 +70,7 @@ test.describe('Address', () => {
 
     test('requires addressType when addressTypeWizard is predefined', async ({ page }) => {
       await visitForm(page, '/fyllut/address/utenprefillpredefinedutentype?sub=paper');
+      await expect(page.getByRole('heading', { level: 2, name: 'Utenprefillpredefinedutentype' })).toBeVisible();
       await expect(page.getByRole('radiogroup', { name: 'Bor du i Norge?', exact: true })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Vegadresse', exact: true })).toHaveCount(0);
 
@@ -79,6 +80,7 @@ test.describe('Address', () => {
 
     test('requires addressType when addressTypeWizard is undefined', async ({ page }) => {
       await visitForm(page, '/fyllut/address/utenprefillundefinedutentype?sub=paper');
+      await expect(page.getByRole('heading', { level: 2, name: 'Utenprefillundefinedutentype' })).toBeVisible();
       await expect(page.getByRole('radiogroup', { name: 'Bor du i Norge?', exact: true })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Vegadresse', exact: true })).toHaveCount(0);
 

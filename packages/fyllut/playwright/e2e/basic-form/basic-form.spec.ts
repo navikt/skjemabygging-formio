@@ -9,7 +9,8 @@ import {
   visitForm,
 } from '../../helpers/form';
 
-const thisYear = new Date().getFullYear();
+const now = new Date('2025-06-15T12:00:00');
+const thisYear = now.getFullYear();
 
 const advanceStep = async (page: Page, submissionMethod: 'paper' | 'digital') => {
   if (submissionMethod === 'paper') {
@@ -102,6 +103,10 @@ const fillBasicFormAndVerifyRoundtrip = async (page: Page, submissionMethod: 'pa
 };
 
 test.describe('Basic form', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(now);
+  });
+
   test.describe('Paper submission', () => {
     test('displays form title, navigates to step 2, and blocks step 3 with focusable validation errors', async ({
       page,

@@ -388,12 +388,16 @@ test.describe('Mellomlagring', () => {
         await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
       });
 
-      test('retrieves mellomlagring once and still submits full data when retrieval is slow', async ({ page }) => {
+      test('retrieves mellomlagring once and still submits full data when retrieval is slow', async ({
+        page,
+        mockEndpoint,
+      }) => {
+        await mockEndpoint('innsending.getDraft', { delayMs: 400 });
         let fetchCount = 0;
-        await page.route(`**/fyllut/api/send-inn/soknad/${VALID_MAIN_ID}`, async (route) => {
-          fetchCount += 1;
-          await new Promise((resolve) => setTimeout(resolve, 400));
-          await route.continue();
+        page.on('request', (request) => {
+          if (request.method() === 'GET' && request.url().includes(`/fyllut/api/send-inn/soknad/${VALID_MAIN_ID}`)) {
+            fetchCount += 1;
+          }
         });
 
         await visitForm(page, `/fyllut/mellomlagringmain?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`);
