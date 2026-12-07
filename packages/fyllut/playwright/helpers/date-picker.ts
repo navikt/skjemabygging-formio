@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from '@test';
 
 // The open button has no accessible link to its input, so find the innermost element that holds both.
 const openPicker = async (page: Page, label: string, buttonName: RegExp | string) => {

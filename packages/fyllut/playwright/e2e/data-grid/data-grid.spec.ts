@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { editSummaryGroup, expectSummaryGroup, nextStep, visitForm } from '../../helpers/form';
 
 const CONTAINER_DRAFT_ID = 'b2c3d4e5-2f3a-4b6c-9d0e-1f2a3b4c5d6e';

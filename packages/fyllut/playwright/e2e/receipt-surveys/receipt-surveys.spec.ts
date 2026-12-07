@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { nextStep, saveAndContinue, skyraSurvey, uxSignalsEmbed, visitForm } from '../../helpers/form';
 import { SKYRA_SURVEY_SLUG } from './form';
 

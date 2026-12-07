@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { expectAlert } from '../../helpers/alert';
 import { visitForm } from '../../helpers/form';
 

@@ -9,7 +9,10 @@
     "noEmit": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@test": ["./fixtures/test.ts"]
+    }
   },
   "include": ["**/*.ts", "../playwright.config.ts"]
 }

@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { nextStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 
 const TINY_JPEG = Buffer.from(

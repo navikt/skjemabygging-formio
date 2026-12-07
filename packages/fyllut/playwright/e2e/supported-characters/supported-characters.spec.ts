@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { attachmentUploadSection, fileInput, nextStep, saveAndContinue, visitForm } from '../../helpers/form';
 
 const ATTACHMENT_TITLE_LABEL = 'Gi vedlegget et beskrivende navn';

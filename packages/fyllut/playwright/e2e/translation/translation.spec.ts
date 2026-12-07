@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
+import { expect, skipUnlessBuilt, test, type Page } from '@test';
 import { componentByKey, nextStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 import { PENDING_EN_DRAFT_ID, PUBLISHED_EN_DRAFT_ID, PUBLISHED_NN_DRAFT_ID } from './mocks';
 

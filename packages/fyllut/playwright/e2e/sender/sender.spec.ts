@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { expectSummaryGroup, nextStep, visitForm } from '../../helpers/form';
 
 type SenderField = {

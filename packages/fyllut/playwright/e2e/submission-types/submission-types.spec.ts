@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
+import { expect, skipUnlessBuilt, test, type Page } from '@test';
 import {
   editSummaryGroup,
   expectSummaryGroup,

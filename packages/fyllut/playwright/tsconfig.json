@@ -12,6 +12,7 @@
     "resolveJsonModule": true,
     "types": ["node"],
     "paths": {
+      "@test": ["./fixtures/test.ts"],
       "@navikt/skjemadigitalisering-shared-domain": ["../../shared-domain/src"],
       "@mocks/builders": ["../../../mocks/builders/index.ts"],
       "@mocks/builders/form": ["../../../mocks/builders/form/index.ts"]

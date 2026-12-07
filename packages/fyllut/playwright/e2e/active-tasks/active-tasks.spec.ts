@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { visitForm } from '../../helpers/form';
 
 const EXISTING_DRAFT_ID = '11111111-add1-468f-b4bb-961cdfd1e599';

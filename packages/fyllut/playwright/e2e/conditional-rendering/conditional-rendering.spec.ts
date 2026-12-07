@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { editSummaryGroup, expectSummaryGroup, nextStep, showAllSteps, visitForm } from '../../helpers/form';
 
 const startFromIntroPage = async (page: Page) => {

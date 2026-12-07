@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { showAllSteps, visitForm } from '../../helpers/form';
 
 test.describe('Mellomlagring nested values', () => {

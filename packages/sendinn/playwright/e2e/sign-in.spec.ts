@@ -1,4 +1,4 @@
-import { expect, signedInHeaders, skipUnlessBuilt, test } from '../fixtures/test';
+import { expect, signedInHeaders, skipUnlessBuilt, test } from '@test';
 import { submissionId } from '../helpers/test-data';
 
 const taskUrl = `/sendinn/oppgave?innsendingsId=${submissionId}`;

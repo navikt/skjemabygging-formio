@@ -1,7 +1,7 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, type Page, test } from '@test';
 import { editSummaryGroup, saveAndContinue, visitForm } from '../../helpers/form';
 
-const waitForDraftUpdate = (page: import('@playwright/test').Page) =>
+const waitForDraftUpdate = (page: Page) =>
   page.waitForResponse(
     (response) => response.request().method() === 'PUT' && response.url().includes('/fyllut/api/send-inn/soknad'),
   );

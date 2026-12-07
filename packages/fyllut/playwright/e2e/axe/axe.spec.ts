@@ -1,6 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { showAllSteps, visitForm } from '../../helpers/form';
 
 const expectNoAxeViolations = async (page: Page) => {

@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 
 const DRAFT_ID = '7ba1edc9-8635-47ac-864b-4d9033bb28c9';

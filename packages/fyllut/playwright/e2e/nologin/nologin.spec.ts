@@ -1,5 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
+import { expect, skipUnlessBuilt, test, type Locator, type Page } from '@test';
 import { nextStep, showAllSteps, visitForm } from '../../helpers/form';
 
 const TINY_JPEG = Buffer.from(

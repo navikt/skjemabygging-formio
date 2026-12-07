@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, test } from '@test';
 
 test.describe('Error pages', () => {
   test.describe('Unavailable page', () => {

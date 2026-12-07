@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { openDatePicker } from '../../helpers/date-picker';
 import { editSummaryGroup, expectSummaryGroup, nextStep, showAllSteps, visitForm } from '../../helpers/form';
 

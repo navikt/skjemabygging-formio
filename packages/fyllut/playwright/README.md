@@ -28,8 +28,8 @@ and reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
 
 ## Helpers
 
-| File                                             | Purpose                                         |
-| ------------------------------------------------ | ----------------------------------------------- |
-| [fixtures/test.ts](fixtures/test.ts)             | `test` and `expect` with the shared fixtures.   |
-| [helpers/form.ts](helpers/form.ts)               | Shared form actions and network assertions.     |
-| [helpers/date-picker.ts](helpers/date-picker.ts) | Open the date picker for a labelled date field. |
+| File                                             | Purpose                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| [fixtures/test.ts](fixtures/test.ts)             | Shared fixtures and `@playwright/test` re-exports, imported as `@test`. |
+| [helpers/form.ts](helpers/form.ts)               | Shared form actions and network assertions.                             |
+| [helpers/date-picker.ts](helpers/date-picker.ts) | Open the date picker for a labelled date field.                         |

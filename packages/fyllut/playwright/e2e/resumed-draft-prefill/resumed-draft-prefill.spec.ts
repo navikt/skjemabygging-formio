@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Page } from '@test';
 import { visitForm } from '../../helpers/form';
 
 const isDraftUpdate = (method: string, url: string) => method === 'PUT' && url.includes('/fyllut/api/send-inn/soknad');

@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 import { createSendinnServerConfig } from '../../../../bin/sendinn-server-config.mjs';
 import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
@@ -22,4 +22,5 @@ const skipUnlessBuilt = () => {
   );
 };
 
-export { expect, signedInHeaders, skipUnlessBuilt, test };
+export * from '@playwright/test';
+export { signedInHeaders, skipUnlessBuilt, test };

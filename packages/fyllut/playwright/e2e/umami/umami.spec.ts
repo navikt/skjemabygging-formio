@@ -1,5 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
-import { expect, test } from '../../fixtures/test';
+import { expect, test, type Locator, type Page } from '@test';
 import { attachmentUploadSection, nextStep, saveAndContinue, visitForm } from '../../helpers/form';
 
 type UmamiEvent = {

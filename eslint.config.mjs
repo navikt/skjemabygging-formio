@@ -24,6 +24,29 @@ const noFormioPaths = [
 const noFormioPatterns = [
   { group: ['formiojs', 'formiojs/*'], message: 'Formio is only used by the legacy renderer.' },
 ];
+const noSendinnLegacyPatterns = [
+  ...noFormioPatterns,
+  {
+    group: ['@navikt/skjemadigitalisering-shared-components', '@navikt/skjemadigitalisering-shared-components/*'],
+    message: 'shared-components is legacy. Move what you need to shared-frontend/src/app.',
+  },
+  {
+    group: ['**/fyllut', '**/fyllut/**'],
+    message: 'Do not depend on shared-frontend/src/fyllut from sendinn or the app shell.',
+  },
+];
+const noDirectPlaywrightPaths = [
+  {
+    name: '@playwright/test',
+    message: "Import from '@test' instead of '@playwright/test'.",
+  },
+];
+const noRelativeFixturesPatterns = [
+  {
+    group: ['**/fixtures/test', '**/fixtures/test.ts'],
+    message: "Import from '@test' instead of a relative path to fixtures/test.",
+  },
+];
 
 export default tseslint.config(
   {
@@ -126,20 +149,7 @@ export default tseslint.config(
         'error',
         {
           paths: noFormioPaths,
-          patterns: [
-            ...noFormioPatterns,
-            {
-              group: [
-                '@navikt/skjemadigitalisering-shared-components',
-                '@navikt/skjemadigitalisering-shared-components/*',
-              ],
-              message: 'shared-components is legacy. Move what you need to shared-frontend/src/app.',
-            },
-            {
-              group: ['**/fyllut', '**/fyllut/**'],
-              message: 'Do not depend on shared-frontend/src/fyllut from sendinn or the app shell.',
-            },
-          ],
+          patterns: noSendinnLegacyPatterns,
         },
       ],
     },
@@ -172,6 +182,32 @@ export default tseslint.config(
       // Playwright's use() and useRouteVariant() are fixture helpers, not React hooks.
       'react-hooks/rules-of-hooks': 'off',
       '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['packages/fyllut/playwright/**/*.ts'],
+    ignores: ['**/fixtures/test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: noDirectPlaywrightPaths,
+          patterns: noRelativeFixturesPatterns,
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/sendinn/playwright/**/*.ts'],
+    ignores: ['**/fixtures/test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...noFormioPaths, ...noDirectPlaywrightPaths],
+          patterns: [...noSendinnLegacyPatterns, ...noRelativeFixturesPatterns],
+        },
+      ],
     },
   },
   {

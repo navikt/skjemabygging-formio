@@ -1,4 +1,4 @@
-import { expect, test } from '../../fixtures/test';
+import { expect, test } from '@test';
 import { showAllSteps, visitForm } from '../../helpers/form';
 
 const draftId = 'a5230708-d0b1-4d2f-b30a-6c6519e67027';

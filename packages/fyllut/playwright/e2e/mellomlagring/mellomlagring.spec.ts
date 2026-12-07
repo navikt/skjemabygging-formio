@@ -1,5 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, skipUnlessBuilt, test } from '../../fixtures/test';
+import { expect, skipUnlessBuilt, test, type Page } from '@test';
 import { editSummaryGroup, nextStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 
 const VALID_MAIN_ID = '8e3c3621-76d7-4ebd-90d4-34448ebcccc3';
