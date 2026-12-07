@@ -10,21 +10,19 @@ import { RecipientService } from '../recipient';
 import { SendinnFormService } from './sendinnFormService';
 
 interface SendinnCoverPageService {
-  downloadCoverPage: (request: SendinnCoverPageRequest) => Promise<SendinnCoverPageResult>;
+  downloadCoverPage: (request: SendinnCoverPageRequest, accessToken: string) => Promise<SendinnCoverPageResult>;
 }
 
 const createSendinnCoverPageService = ({
   formService,
   coverPageService,
   recipientService,
-  getAccessToken,
 }: {
   formService: SendinnFormService;
   coverPageService: CoverPageService;
   recipientService: Pick<RecipientService, 'getRecipient'>;
-  getAccessToken: () => Promise<string>;
 }): SendinnCoverPageService => {
-  const downloadCoverPage: SendinnCoverPageService['downloadCoverPage'] = async (request) => {
+  const downloadCoverPage: SendinnCoverPageService['downloadCoverPage'] = async (request, accessToken) => {
     const { form, language, translations } = await formService.getForm({
       formPath: request.formPath,
       revision: request.revision,
@@ -44,7 +42,7 @@ const createSendinnCoverPageService = ({
     });
     const pdfBase64 = await coverPageService.downloadCoverPage({
       data,
-      accessToken: await getAccessToken(),
+      accessToken,
       languageCode: language,
       translate,
     });

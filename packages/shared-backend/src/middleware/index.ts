@@ -4,17 +4,32 @@ import errorHandler from './error/errorHandler';
 import paramValidation from './error/paramValidation';
 import { jsonParseErrorHandler } from './jsonParseErrorHandler';
 import { rateLimiter } from './rateLimiter';
-import { createIdportenAuth, createTokenxHandler, getIdportenUser, getTokenxToken } from './texas';
+import {
+  createEntraIdTokenHandler,
+  createIdportenAuth,
+  createTokenxHandler,
+  getEntraIdToken,
+  getIdportenUser,
+  getTokenxToken,
+} from './texas';
 
 export type { CreateEntraIdHandlerOptions, EntraIdHandlerLogger } from './entraIdHandler';
-export type { CreateIdportenAuthOptions, CreateTokenxHandlerOptions, IdportenAuth, IdportenUser } from './texas';
+export type {
+  CreateEntraIdTokenHandlerOptions,
+  CreateIdportenAuthOptions,
+  CreateTokenxHandlerOptions,
+  IdportenAuth,
+  IdportenUser,
+} from './texas';
 export {
   correlator,
   createEntraIdM2mHandler,
   createEntraIdOboHandler,
+  createEntraIdTokenHandler,
   createIdportenAuth,
   createTokenxHandler,
   errorHandler,
+  getEntraIdToken,
   getIdportenUser,
   getTokenxToken,
   jsonParseErrorHandler,
