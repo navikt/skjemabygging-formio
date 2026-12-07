@@ -6,6 +6,12 @@ const authEndpoints = {
     path: '/azure-openid/oauth2/v2.0/token',
     respond: json({ access_token: '12345' }),
   },
+  // Nais Texas sidecar. Sendinn-backend calls it only for requests with a bearer token.
+  'auth.texasIntrospect': {
+    method: 'post',
+    path: '/texas/introspect',
+    respond: json({ active: true, acr: 'idporten-loa-high', pid: '12345678911' }),
+  },
   'auth.tokenxWellKnown': {
     method: 'get',
     path: '/tokenx/.well-known',

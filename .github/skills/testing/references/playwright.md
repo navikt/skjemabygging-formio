@@ -92,7 +92,7 @@ rules:
    selected themselves.
 4. When a test ends, passed or failed, the mock responses it selected no
    longer apply.
-5. Endpoint overrides, recorded requests, route variants and saved drafts never
+5. Endpoint overrides, recorded requests and saved drafts never
    need a lock or `test.describe.serial`. They only change the worker's own
    servers.
 
@@ -110,12 +110,12 @@ test('<title>', { lock: '-exclusive-' }, async ({ page }) => {
 ```
 
 Some backend calls keep their response in memory, such as Sendinn's global
-translations. When a test selects a variant for such a route, the fixture
-restarts the worker's backend after the test. The route IDs are listed in
-`routesCachedByBackend` in `bin/<app>-server-config.mjs`. Add the route ID
-there when you add a backend cache for a mocked call. `mockEndpoint` does not
-restart the backend, because the FyllUt backend caches no mocked call. Moving
-Sendinn to the spec mock server needs that restart, see #2389.
+translations. When a test calls `mockEndpoint` for such an endpoint, the
+fixture restarts the worker's backend after the test. The endpoint IDs are
+listed in `endpointsCachedByBackend` in `bin/<app>-server-config.mjs`. Add the
+endpoint ID there when you add a backend cache for a mocked call. The restart
+comes after the test, so the backend may already have cached the default
+response when the test starts.
 
 CI runs several workers and retries a failed test up to two times. A test
 that passes on retry is flaky. The job passes, and the job summary lists the

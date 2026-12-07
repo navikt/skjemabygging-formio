@@ -3,6 +3,7 @@ import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs'
 import { dirname } from 'node:path';
 import { countPorts, type createAppServerConfig } from '../bin/app-server-config.mjs';
 import { isPortFree } from '../bin/ports.mjs';
+import type { EndpointId } from '../mocks/server/endpoints/endpointIds';
 import type { PlaywrightMode } from './app-config';
 
 // Per server. The worker fixture timeout covers three servers in dev mode.
@@ -64,14 +65,12 @@ type ServerOptions = {
 
 type ServerProcess = ReturnType<typeof spawnProcess>;
 
-type MockServer = 'legacy' | 'spec';
-
 type ServerConfigFactory = (options: {
   repoRoot: string;
   ports: number[];
   mode: PlaywrightMode;
   testMode: boolean;
-  mockServer: MockServer;
+  mockServer: 'spec';
 }) => ReturnType<typeof createAppServerConfig>;
 
 const spawnProcess = ({ name, command, args, env, cwd, readyURLs, logFile }: ServerOptions) => {
@@ -148,26 +147,24 @@ const signalGroup = (child: ChildProcess, signal: NodeJS.Signals) => {
 
 /**
  * Starts the mock server and the app backend, plus the Vite frontend in dev mode, for one Playwright worker.
- * Each worker gets its own ports, so mock route variants and backend caches never reach other workers.
+ * Each worker gets its own ports, so endpoint overrides and backend caches never reach other workers.
  */
 const startWorkerEnvironment = async ({
   repoRoot,
   mode,
   logFile,
   parallelIndex,
-  mockServer,
   createServerConfig,
 }: {
   repoRoot: string;
   mode: PlaywrightMode;
   logFile: string;
   parallelIndex: number;
-  mockServer: MockServer;
   createServerConfig: ServerConfigFactory;
 }) => {
   mkdirSync(dirname(logFile), { recursive: true });
-  const ports = await allocatePorts(countPorts(mockServer), parallelIndex);
-  const plan = createServerConfig({ repoRoot, ports, mode, testMode: true, mockServer });
+  const ports = await allocatePorts(countPorts('spec'), parallelIndex);
+  const plan = createServerConfig({ repoRoot, ports, mode, testMode: true, mockServer: 'spec' });
   const [mocks, backend, frontend] = plan.commands.map(([command, args, env, cwd], index): ServerOptions => ({
     name: ['Mocks', 'Backend', 'Frontend'][index],
     command,
@@ -198,13 +195,9 @@ const startWorkerEnvironment = async ({
     return {
       baseURL: plan.baseURL,
       adminURL: plan.adminURL,
-      mockServer: plan.mockServer,
-      /**
-       * Restarts the backend after a test that selected a variant for a route whose response the backend caches.
-       * @param variantIds route variant ids such as `get-soknad:success`
-       */
-      clearBackendCaches: async (variantIds: string[]) => {
-        if (!variantIds.some((id) => plan.routesCachedByBackend.includes(id.split(':')[0]))) return;
+      /** Restarts the backend after a test that mocked an endpoint whose response the backend caches. */
+      clearBackendCaches: async (endpoints: EndpointId[]) => {
+        if (!endpoints.some((endpoint) => plan.endpointsCachedByBackend.includes(endpoint))) return;
         await backendProcess.stop();
         running.delete(backendProcess);
         backendProcess = await start(backend);
@@ -222,4 +215,4 @@ const startWorkerEnvironment = async ({
 };
 
 export { startWorkerEnvironment };
-export type { MockServer, ServerConfigFactory };
+export type { ServerConfigFactory };

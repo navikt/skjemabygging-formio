@@ -1,9 +1,10 @@
 # Spec mock server
 
 A mock server for the upstream services our backends call: forms-api,
-innsending-api, kodeverk, register data, PDF services, token endpoints and
-logging. Playwright tests and manual runs use it. Today FyllUt uses it. Cypress
-and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
+innsending-api, kodeverk, register data, PDF services, token endpoints,
+Texas and logging. Playwright tests and manual runs use it. FyllUt and Sendinn
+use it. Cypress still uses `@mocks-server` with the routes in
+`mocks/mocks/routes/`.
 The server gets its name from the spec folders it reads forms and mocks from.
 
 ## Run
@@ -11,7 +12,8 @@ The server gets its name from the spec folders it reads forms and mocks from.
 - An app's Playwright fixtures start one server for each worker. Tests need no
   setup, and tests that override endpoints or assert recorded requests run in
   parallel without locks.
-- `pnpm start:fyllut:mocks-new` runs FyllUt by hand against the same mock data.
+- `pnpm start:fyllut:mocks-new` runs FyllUt by hand against the same mock data,
+  and `pnpm start:sendinn:mocks` runs Sendinn.
   The `start-dev-servers` skill lists the terminal commands.
 - `pnpm mocks:fyllut:new [--port <port>]` starts only the mock server, on port
   3300 like `pnpm mocks:fyllut`. Start FyllUt yourself, for example with

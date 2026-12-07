@@ -2,7 +2,7 @@ import { dirname, relative, resolve, sep } from 'node:path';
 import type { EndpointId } from '../mocks/server/endpoints/endpointIds';
 import type { MockResponse, RecordedRequest } from '../mocks/server/mockTypes';
 import { readPlaywrightMode } from './app-config';
-import { type MockServer, type ServerConfigFactory, startWorkerEnvironment } from './worker-environment';
+import { type ServerConfigFactory, startWorkerEnvironment } from './worker-environment';
 
 const MOCK_ADMIN_TIMEOUT_MS = 10000;
 
@@ -18,7 +18,6 @@ type ExpectMockRequestOptions = {
 type AppEnvironment = Awaited<ReturnType<typeof startWorkerEnvironment>>;
 type AppFixtures = {
   resetMocks: void;
-  useRouteVariant: (id: string) => Promise<void>;
   mockEndpoint: (endpoint: EndpointId, mock: string | MockResponse) => Promise<void>;
   expectMockRequest: (
     endpoint: EndpointId,
@@ -55,36 +54,6 @@ type PlaywrightExpect = {
   ) => {
     toBeGreaterThan: (expected: number) => Promise<void>;
   };
-};
-
-const restoreRouteVariants = async (adminURL: string) => {
-  const response = await fetch(`${adminURL}/api/mock/custom-route-variants`, {
-    method: 'DELETE',
-    signal: AbortSignal.timeout(MOCK_ADMIN_TIMEOUT_MS),
-  });
-  if (response.status !== 204) {
-    throw new Error(`Could not restore mock variants: HTTP ${response.status}`);
-  }
-};
-
-const selectRouteVariant = async (adminURL: string, id: string) => {
-  const response = await fetch(`${adminURL}/api/mock/custom-route-variants`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ id }),
-    signal: AbortSignal.timeout(MOCK_ADMIN_TIMEOUT_MS),
-  });
-  if (response.status !== 204) {
-    throw new Error(`Could not select mock variant ${id}: HTTP ${response.status}`);
-  }
-  const selected = await fetch(`${adminURL}/api/mock/custom-route-variants`, {
-    signal: AbortSignal.timeout(MOCK_ADMIN_TIMEOUT_MS),
-  });
-  if (!selected.ok) throw new Error(`Could not read mock variants: HTTP ${selected.status}`);
-  const variants = await selected.json();
-  if (!Array.isArray(variants) || !variants.includes(id)) {
-    throw new Error(`Mock variant ${id} was not activated`);
-  }
 };
 
 const resetSpecServer = async (adminURL: string) => {
@@ -146,12 +115,10 @@ const toSpecId = ({ file, project }: TestInfo) => relative(project.testDir, dirn
  */
 const createAppFixtures = <Page extends RoutablePage>({
   app,
-  mockServer = 'legacy',
   createServerConfig,
   expect,
 }: {
   app: string;
-  mockServer?: MockServer;
   createServerConfig: ServerConfigFactory;
   expect: PlaywrightExpect;
 }) => ({
@@ -164,7 +131,6 @@ const createAppFixtures = <Page extends RoutablePage>({
         mode: readPlaywrightMode(app),
         logFile: resolve(workerInfo.project.outputDir, '../servers', `worker-${workerInfo.workerIndex}.log`),
         parallelIndex: workerInfo.parallelIndex,
-        mockServer,
         createServerConfig,
       });
       await use(environment);
@@ -175,39 +141,27 @@ const createAppFixtures = <Page extends RoutablePage>({
   baseURL: async ({ appEnvironment }: AppWorkerFixtures, use: Use<string>) => {
     await use(appEnvironment.baseURL);
   },
-  // Restores seeded forms and drafts and clears endpoint overrides and recorded requests, or restores legacy variants.
+  // Restores seeded forms and drafts and clears endpoint overrides and recorded requests.
   resetMocks: [
     async ({ appEnvironment }: AppWorkerFixtures, use: Use<void>) => {
-      if (appEnvironment.mockServer === 'spec') await resetSpecServer(appEnvironment.adminURL);
-      else await restoreRouteVariants(appEnvironment.adminURL);
+      await resetSpecServer(appEnvironment.adminURL);
       await use();
     },
     { auto: true },
   ] satisfies [unknown, unknown],
-  useRouteVariant: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['useRouteVariant']>) => {
-    const selected: string[] = [];
-    await use(async (id) => {
-      if (appEnvironment.mockServer === 'spec') {
-        throw new Error(`${app} uses the new mock server. Call mockEndpoint instead of useRouteVariant.`);
-      }
-      selected.push(id);
-      await selectRouteVariant(appEnvironment.adminURL, id);
-    });
-    await appEnvironment.clearBackendCaches(selected);
-  },
   /**
    * Overrides a single mock endpoint with a named variant from the spec's mocks.ts, `'default'` to reset,
    * or an inline response object such as `{ status: 500 }`.
+   * Restarts the backend after the test when it caches the response from one of the endpoints.
    */
   mockEndpoint: async (
     { appEnvironment }: AppWorkerFixtures,
     use: Use<AppFixtures['mockEndpoint']>,
     testInfo: TestInfo,
   ) => {
+    const mocked = new Set<EndpointId>();
     await use(async (endpoint, mock) => {
-      if (appEnvironment.mockServer !== 'spec') {
-        throw new Error(`${app} uses the legacy mock server. Use useRouteVariant.`);
-      }
+      mocked.add(endpoint);
       if (mock === 'default') {
         await resetEndpointMock(appEnvironment.adminURL, endpoint);
       } else if (typeof mock === 'string') {
@@ -216,6 +170,7 @@ const createAppFixtures = <Page extends RoutablePage>({
         await setEndpointMock(appEnvironment.adminURL, endpoint, mock);
       }
     });
+    await appEnvironment.clearBackendCaches([...mocked]);
   },
   /**
    * Waits for an upstream request to the given endpoint and asserts its body.
@@ -225,9 +180,6 @@ const createAppFixtures = <Page extends RoutablePage>({
   expectMockRequest: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['expectMockRequest']>) => {
     const expectedOnce = new Set<EndpointId>();
     await use(async (endpoint, expectedBody, options) => {
-      if (appEnvironment.mockServer !== 'spec') {
-        throw new Error(`${app} uses the legacy mock server. expectMockRequest is not available.`);
-      }
       if (options?.nth === undefined) expectedOnce.add(endpoint);
       else expectedOnce.delete(endpoint);
       const targetIndex = options?.nth ?? 0;
@@ -265,9 +217,6 @@ const createAppFixtures = <Page extends RoutablePage>({
   /** Clears recorded requests for one endpoint or all endpoints. */
   clearMockRequests: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['clearMockRequests']>) => {
     await use(async (endpoint) => {
-      if (appEnvironment.mockServer !== 'spec') {
-        throw new Error(`${app} uses the legacy mock server. clearMockRequests is not available.`);
-      }
       await clearRecordedRequests(appEnvironment.adminURL, endpoint);
     });
   },

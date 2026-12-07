@@ -27,6 +27,7 @@ const endpointIds = [
   'auth.azureToken',
   'auth.tokenxWellKnown',
   'auth.tokenxToken',
+  'auth.texasIntrospect',
   'familiePdf.createPdf',
   'proxy.foersteside',
   'teamLogs.log',

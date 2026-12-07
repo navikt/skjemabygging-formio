@@ -39,18 +39,17 @@ test.describe('Sign-in', () => {
       expect(response.status()).toBe(200);
     });
 
-    test('redirects to login when the session is no longer active', async ({ request, useRouteVariant }) => {
-      await useRouteVariant('post-texas-introspect:signed-out');
+    test('redirects to login when the session is no longer active', async ({ request, mockEndpoint }) => {
+      await mockEndpoint('auth.texasIntrospect', { json: { active: false, error: 'token is expired' } });
       const response = await request.get(taskUrl, { maxRedirects: 0, headers: signedInHeaders });
       expect(response.status()).toBe(302);
       expect(response.headers().location).toBe(loginUrl(taskUrl));
     });
 
-    test('redirects to login when the session has a lower level than required', async ({
-      request,
-      useRouteVariant,
-    }) => {
-      await useRouteVariant('post-texas-introspect:wrong-level');
+    test('redirects to login when the session has a lower level than required', async ({ request, mockEndpoint }) => {
+      await mockEndpoint('auth.texasIntrospect', {
+        json: { active: true, acr: 'idporten-loa-substantial', pid: '12345678911' },
+      });
       const response = await request.get(taskUrl, { maxRedirects: 0, headers: signedInHeaders });
       expect(response.status()).toBe(302);
       expect(response.headers().location).toBe(loginUrl(taskUrl));

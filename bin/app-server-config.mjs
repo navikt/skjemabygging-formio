@@ -31,13 +31,13 @@ const createSpecMockCommand = ({ repoRoot, app, port, args = [] }) => [
  * with its frontend in packages/<app>.
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean, app: string,
  *   createBackendEnv: (mockURL: string) => Record<string, string>, mockServer?: 'legacy' | 'spec',
- *   mockArgs?: string[], mockHealthPath: string, backendHealthPath: string, routesCachedByBackend?: string[]}} options
+ *   mockArgs?: string[], mockHealthPath: string, backendHealthPath: string, endpointsCachedByBackend?: string[]}} options
  *   ports is [mock, backend, frontend, mock admin]. Only the legacy mock server uses the last one; see countPorts.
  *   mockServer 'spec' starts mocks/server with the spec folders in packages/<app>/playwright/e2e, instead of
  *   @mocks-server in mocks/mocks.
  * @returns {{baseURL: string, mockURL: string, adminURL: string, backendURL: string, mockServer: 'legacy' | 'spec',
  *   commands: [string, string[], Record<string, string>, string][], healthURLs: string[],
- *   routesCachedByBackend: string[]}}
+ *   endpointsCachedByBackend: string[]}}
  */
 const createAppServerConfig = ({
   repoRoot,
@@ -50,7 +50,7 @@ const createAppServerConfig = ({
   mockArgs = [],
   mockHealthPath,
   backendHealthPath,
-  routesCachedByBackend = [],
+  endpointsCachedByBackend = [],
 }) => {
   const [mockPort, backendPort, frontendPort, mockAdminPort] = ports;
   const mockURL = `http://127.0.0.1:${mockPort}`;
@@ -71,7 +71,7 @@ const createAppServerConfig = ({
     adminURL,
     backendURL,
     mockServer,
-    routesCachedByBackend,
+    endpointsCachedByBackend,
     commands: [
       mockServer === 'spec'
         ? createSpecMockCommand({ repoRoot, app, port: mockPort, args: mockArgs })

@@ -4,12 +4,13 @@ Rules for the mock data that Playwright specs use. Read
 [the testing skill](../SKILL.md) first. `mocks/server/README.md` describes
 the server itself: endpoints, the admin API and when to change the server.
 
-FyllUt uses the spec mock server in `mocks/server/`. Sendinn and Cypress
-still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
+FyllUt and Sendinn use the spec mock server in `mocks/server/`. Cypress still
+uses `@mocks-server` with the routes in `mocks/mocks/routes/`.
 
-## FyllUt: spec folders and endpoint overrides
+## Spec folders and endpoint overrides
 
-Each spec has its own folder with the mock data it needs:
+Each FyllUt spec has its own folder with the mock data it needs. Sendinn specs
+have no mock data yet, so they need no folder and use inline overrides only.
 
 ```text
 packages/fyllut/playwright/e2e/your-information/
@@ -90,7 +91,7 @@ export default defineSpecMocks({
   created, updated or deleted during a test belong to that worker's server and
   are reset to the seeded catalogue before the next test.
 - The server serves only the forms from spec folders. The shared forms in
-  `mocks/mocks/routes/formio-api.ts` are for Cypress and Sendinn, which use
+  `mocks/mocks/routes/formio-api.ts` are for Cypress, which uses
   `@mocks-server`.
 - Run `pnpm --dir mocks exec tsx server/index.ts --specs packages/fyllut/playwright/e2e --check` to check the mock
   data without starting servers.
@@ -99,11 +100,11 @@ An automatic fixture restores seeded forms and drafts and clears endpoint
 overrides and recorded requests before each test. A test does not clean up
 after itself.
 
-Use `page.route` only to change a response between the browser and FyllUt's
+Use `page.route` only to change a response between the browser and the app's
 own backend that no upstream response can produce. Prefer an upstream
 response, so the test covers the backend too.
 
-## FyllUt: upstream request assertions
+## Upstream request assertions
 
 The mock server records every handled upstream request in memory. Assert the
 body sent by the backend directly in the test with `expectMockRequest`:
@@ -129,20 +130,3 @@ await expectMockRequest('innsending.submitNologin', expectedSubmission);
   in a sibling `expected.ts` file next to the spec.
 - Write the expected body with a builder from `@mocks/builders` when one
   exists, and write out the values the test checks.
-
-## Sendinn: route variants
-
-Sendinn starts `@mocks-server` with its own collection in
-`mocks/mocks/collections.json`. The collection sets the default response for
-each route.
-
-- To get a different response, call the `useRouteVariant` fixture with a
-  variant ID, `<route-id>:<variant-id>`, before the action that triggers the
-  call. Example: `await useRouteVariant('get-register-data-activities:success-empty')`.
-- An automatic fixture resets all variants before each test.
-- Add a variant in `mocks/mocks/routes/` when no existing variant gives the
-  response the test needs.
-- A route can also pick its response from the request data, such as the form
-  path, an ID or a token. The test then needs no variant.
-- Sendinn moves to the spec server in #2389. Until then, a new Sendinn
-  spec may add a variant. The testing skill has the rules for Cypress.

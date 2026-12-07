@@ -33,14 +33,14 @@ In this repository:
 
 ## Choose the test type
 
-| What the change affects                                                                     | Test                                                                           |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Pure logic without UI, such as validation, value formatting, dates and condition evaluation | Vitest. These are the most important Vitest tests                              |
-| A backend service                                                                           | Vitest for the outcomes that matter. See [Backend services](#backend-services) |
-| Config validation, token handling and access checks, also in middleware                     | Vitest                                                                         |
-| UI, interaction, focus, navigation or a user flow in FyllUt, Sendinn or a new app           | Playwright                                                                     |
-| Other routes and middleware, and upstream requests, in fyllut-backend or sendinn-backend    | Playwright through the app. FyllUt checks the request with `expectMockRequest` |
-| Bygger or bygger-backend                                                                    | See [Bygger](#bygger)                                                          |
+| What the change affects                                                                     | Test                                                                            |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Pure logic without UI, such as validation, value formatting, dates and condition evaluation | Vitest. These are the most important Vitest tests                               |
+| A backend service                                                                           | Vitest for the outcomes that matter. See [Backend services](#backend-services)  |
+| Config validation, token handling and access checks, also in middleware                     | Vitest                                                                          |
+| UI, interaction, focus, navigation or a user flow in FyllUt, Sendinn or a new app           | Playwright                                                                      |
+| Other routes and middleware, and upstream requests, in fyllut-backend or sendinn-backend    | Playwright through the app. Check the upstream request with `expectMockRequest` |
+| Bygger or bygger-backend                                                                    | See [Bygger](#bygger)                                                           |
 
 - A mapper converts data from one format to another, such as to or from an
   upstream service. It gets no tests of its own. The test of the code that

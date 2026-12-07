@@ -23,7 +23,7 @@
  *   FYLLUT_BACKEND_URL=http://127.0.0.1:3001
  *   FYLLUT_FRONTEND_URL=http://127.0.0.1:3002
  *
- * fyllut-new uses the spec mock server in mocks/server with the mock data from the Fyllut Playwright
+ * fyllut-new and sendinn use the spec mock server in mocks/server with the mock data from the app's Playwright
  * spec folders. It reloads when the mock data changes and reads mock commands from the terminal.
  */
 
@@ -195,19 +195,23 @@ const configs = {
     };
   },
   sendinn: async () => {
-    const [mockPort, mockAdminPort, backendPort, frontendPort] = await getFreePorts(4);
-    const mockUrl = `http://127.0.0.1:${mockPort}`;
-    const backendUrl = `http://127.0.0.1:${backendPort}/sendinn`;
-    const frontendUrl = `http://127.0.0.1:${frontendPort}/sendinn`;
+    const [mockPort, backendPort, frontendPort] = await getFreePorts(3);
+    const serverConfig = createSendinnServerConfig({
+      repoRoot,
+      ports: [mockPort, backendPort, frontendPort],
+      mockArgs: ['--watch'],
+    });
     return {
-      ...createSendinnServerConfig({ repoRoot, ports: [mockPort, backendPort, frontendPort, mockAdminPort] }),
-      ports: [mockPort, mockAdminPort, backendPort, frontendPort],
+      commands: serverConfig.commands,
+      ports: [mockPort, backendPort, frontendPort],
+      stdin: 'ignore',
       summaryLines: [
-        `SENDINN_MOCK_URL=${mockUrl}`,
-        `SENDINN_MOCK_ADMIN_PORT=${mockAdminPort}`,
-        `SENDINN_BACKEND_URL=${backendUrl}`,
-        `SENDINN_FRONTEND_URL=${frontendUrl}`,
+        `SENDINN_MOCK_URL=${serverConfig.mockURL}`,
+        `SENDINN_MOCK_ADMIN_URL=${serverConfig.adminURL}`,
+        `SENDINN_BACKEND_URL=${serverConfig.backendURL}/sendinn`,
+        `SENDINN_FRONTEND_URL=http://127.0.0.1:${frontendPort}/sendinn`,
       ],
+      onReady: () => startMockConsole(serverConfig.adminURL),
     };
   },
 };
