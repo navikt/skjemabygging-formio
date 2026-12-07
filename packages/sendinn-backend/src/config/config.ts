@@ -50,7 +50,7 @@ const config = {
   norg2Url: env('NORG2_URL', 'https://norg2.dev.intern.nav.no'),
   contentSource: readContentSource(),
   skjemabyggingProxyUrl: env('SKJEMABYGGING_PROXY_URL', 'https://skjemabygging-proxy.dev-fss-pub.nais.io'),
-  skjemabyggingProxyClientId: env('SKJEMABYGGING_PROXY_CLIENT_ID', '95170319-b4d7-4190-8271-118ed19bafbf'),
+  skjemabyggingProxyTarget: `api://${env('SKJEMABYGGING_PROXY_CLIENT_ID', '95170319-b4d7-4190-8271-118ed19bafbf')}/.default`,
   // Mock runs ignore a pre-generated token from .env and get the token from the Texas mock instead.
   skjemabyggingProxyDevToken:
     isDevelopment && process.env.MOCKS_ENABLED !== 'true'
