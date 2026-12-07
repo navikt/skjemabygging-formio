@@ -27,8 +27,6 @@ export { createContentService, isContentSource } from './content';
 export type { ContentService, ContentSource } from './content';
 export { coverPageMapper, createCoverPageService } from './cover-page';
 export type { CoverPagePartyData, CoverPageService, ForstesideRequestBody } from './cover-page';
-export { createEntraIdTokenService } from './entra-id-token/entraIdTokenService';
-export type { EntraIdTokenService } from './entra-id-token/entraIdTokenService';
 export { createFormService } from './form';
 export type { FormService } from './form';
 export { createMergeFileService } from './merge-file';

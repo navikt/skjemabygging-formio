@@ -1,7 +1,7 @@
 import {
   createContentService,
   createCoverPageService,
-  createEntraIdTokenService,
+  createEntraIdTokenHandler,
   createRecipientService,
   createSendinnCoverPageService,
   createSendinnFormService,
@@ -11,12 +11,14 @@ import { Form } from '@navikt/skjemadigitalisering-shared-domain';
 import { createServer, Server } from 'node:http';
 import request from 'supertest';
 import { createApp } from '../../app';
+import { config } from '../../config/config';
 
-const { download } = vi.hoisted(() => ({ download: vi.fn() }));
+const { download, tokenHandler } = vi.hoisted(() => ({ download: vi.fn(), tokenHandler: vi.fn() }));
 vi.mock('../../services', async () => {
   const { Registry } = await import('prom-client');
   return {
     sendinnCoverPageService: { downloadCoverPage: download },
+    entraIdForSkjemabyggingProxy: tokenHandler,
     metricsRegister: new Registry(),
     decorator: { getDecorator: vi.fn() },
     idportenAuth: { authenticate: vi.fn() },
@@ -81,7 +83,6 @@ describe('Sendinn cover page HTTP boundaries', () => {
   let generatorStatus: number;
   let tokenStatus: number;
   let tokenResponse: unknown;
-  let tokenService: ReturnType<typeof createEntraIdTokenService>;
   let translationStatus: number;
   let generatorResponse: unknown;
   let requests: { path: string; body: string; correlation?: string; authorization?: string }[];
@@ -140,17 +141,19 @@ describe('Sendinn cover page HTTP boundaries', () => {
     generatorResponse = { foersteside: pdf, loepenummer: 'test-sequence' };
     requests = [];
     generated = [];
-    tokenService = createEntraIdTokenService({
-      tokenEndpoint: `${baseUrl}/texas/token`,
-      target: 'api://test-proxy/.default',
-    });
+    tokenHandler.mockImplementation(
+      createEntraIdTokenHandler({
+        tokenEndpoint: `${baseUrl}/texas/token`,
+        target: config.skjemabyggingProxyTarget,
+        logger: { warn: vi.fn() } as never,
+      }),
+    );
     const service = createSendinnCoverPageService({
       formService: createSendinnFormService({
         contentService: createContentService({ baseUrl: `${baseUrl}/forms-api`, source: 'latest' }),
       }),
       coverPageService: createCoverPageService({ baseUrl: `${baseUrl}/proxy` }),
       recipientService: createRecipientService({ baseUrl: `${baseUrl}/forms-api` }),
-      getAccessToken: () => tokenService.getAccessToken(),
     });
     download.mockClear();
     download.mockImplementation(service.downloadCoverPage);
@@ -182,17 +185,20 @@ describe('Sendinn cover page HTTP boundaries', () => {
     const tokenBody = new URLSearchParams(requests.find((entry) => entry.path === '/texas/token')?.body);
     expect(Object.fromEntries(tokenBody)).toEqual({
       identity_provider: 'entra_id',
-      target: 'api://test-proxy/.default',
+      target: config.skjemabyggingProxyTarget,
     });
     expect(requests.some((entry) => entry.path.includes('select='))).toBe(false);
   });
 
   it('uses a pre-generated proxy token without a Texas token request', async () => {
-    tokenService = createEntraIdTokenService({
-      tokenEndpoint: `${baseUrl}/texas/token`,
-      target: 'api://test-proxy/.default',
-      devToken: 'local-generator-token',
-    });
+    tokenHandler.mockImplementation(
+      createEntraIdTokenHandler({
+        tokenEndpoint: `${baseUrl}/texas/token`,
+        target: config.skjemabyggingProxyTarget,
+        devToken: 'local-generator-token',
+        logger: { warn: vi.fn() } as never,
+      }),
+    );
 
     const response = await request(createApp()).post('/sendinn/api/cover-page').send(body()).expect(200);
 
@@ -219,7 +225,7 @@ describe('Sendinn cover page HTTP boundaries', () => {
         .send({ ...body(), ...change })
         .expect(400);
       expect(response.body).toMatchObject({ errorCode: 'BAD_REQUEST', correlationId: expect.any(String) });
-      expect(requests).toEqual([]);
+      expect(requests.map((entry) => entry.path)).toEqual(['/texas/token']);
     },
   );
 
@@ -243,7 +249,6 @@ describe('Sendinn cover page HTTP boundaries', () => {
     if (mode === 'disabled') form.properties.subsequentSubmissionTypes = ['DIGITAL'];
     await request(createApp()).post('/sendinn/api/cover-page').send(body()).expect(404);
     expect(generated).toEqual([]);
-    expect(requests.some((entry) => entry.path === '/texas/token')).toBe(false);
   });
 
   it.each(['generator', 'token', 'empty-response', 'malformed-token', 'translations'])(

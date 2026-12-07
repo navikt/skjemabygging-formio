@@ -1,4 +1,4 @@
-import { dateUtils, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { useEffect, useMemo, useState } from 'react';
 import Alert from '../../components/alert/Alert';
 import DownloadPdfButton from '../../components/download-pdf-button/DownloadPdfButton';
@@ -12,6 +12,7 @@ import {
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
 import { useSubmissionState } from '../../context/state/SubmissionStateContext';
+import { createPdfFileName } from '../../utils/pdfFileName';
 import { useIntegration } from '../context/integration/IntegrationContext';
 import styles from './ApplicationDownloadSection.module.css';
 
@@ -41,7 +42,7 @@ const ApplicationDownloadSection = ({ documentType }: Props) => {
     enabled: requiresNavUnit,
     unitTypes: form.properties.enhetstyper,
   });
-  const fileName = useMemo(() => `${form.path}-${dateUtils.toLocaleDate().replace(/\./g, '')}.pdf`, [form.path]);
+  const fileName = useMemo(() => createPdfFileName(form.path), [form.path]);
 
   useEffect(() => {
     if (requiresNavUnit && !navUnitsLoading && !navUnitFetchError && filteredNavUnits?.length === 0) {

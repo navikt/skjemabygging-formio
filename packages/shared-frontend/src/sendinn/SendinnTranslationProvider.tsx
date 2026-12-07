@@ -11,7 +11,7 @@ import { SessionExpiredMessage } from '../app/error/SessionExpiredMessage';
 import http from '../app/http/http';
 import { getAkselLocale } from '../app/language/akselLocale';
 import SkeletonList from '../app/loading/SkeletonList';
-import { useAsyncResource } from '../app/loading/useAsyncResource';
+import { useResource } from '../app/loading/useResource';
 import { LanguageProvider } from '../context/language/LanguageContext';
 
 interface Props {
@@ -40,14 +40,14 @@ const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadEr
       return { language: currentLanguage, translations: noTranslations, error };
     }
   }, [currentLanguage, loadGlobalTranslations]);
-  const resource = useAsyncResource(loadTranslations);
-  const fallbackError = resource.data?.error;
+  const { data, error } = useResource(loadTranslations);
+  const fallbackError = data?.error;
 
   useEffect(() => {
     if (fallbackError) onLoadError?.(fallbackError);
   }, [fallbackError, onLoadError]);
 
-  const { language, translations } = resource.data ?? { language: currentLanguage, translations: noTranslations };
+  const { language, translations } = data ?? { language: currentLanguage, translations: noTranslations };
   const loginUrl = sendinnEntryUtils.createLoginUrl(`${sendinnEntryUtils.basePath}${pathname}${search}`);
 
   return (
@@ -57,8 +57,7 @@ const SendinnTranslationProvider = ({ children, loadGlobalTranslations, onLoadEr
       availableLanguages={sendinnLanguageUtils.languages}
     >
       <AkselProvider locale={getAkselLocale(language)}>
-        {resource.status === 'error' && <SessionExpiredMessage loginUrl={loginUrl} />}
-        {resource.status !== 'error' && (resource.data ? children : <SkeletonList size={3} />)}
+        {error ? <SessionExpiredMessage loginUrl={loginUrl} /> : data ? children : <SkeletonList size={3} />}
       </AkselProvider>
     </LanguageProvider>
   );
