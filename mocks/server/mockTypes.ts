@@ -9,6 +9,16 @@ type MockResponse = {
   delayMs?: number;
 };
 
+/**
+ * Response a test may pass inline to mockEndpoint: a status, a delay or empty data.
+ * A response with content belongs in a named variant in the spec's mocks.ts.
+ */
+type InlineMockResponse = {
+  status?: number;
+  json?: [] | Record<string, never>;
+  delayMs?: number;
+};
+
 /** Upstream request recorded by the mock server before responding. */
 type RecordedRequest = {
   endpoint: EndpointId;
@@ -19,4 +29,4 @@ type RecordedRequest = {
   body: unknown;
 };
 
-export type { MockResponse, RecordedRequest };
+export type { InlineMockResponse, MockResponse, RecordedRequest };

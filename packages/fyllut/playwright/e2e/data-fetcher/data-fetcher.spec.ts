@@ -116,7 +116,7 @@ test.describe('DataFetcher', () => {
       page,
       mockEndpoint,
     }) => {
-      await mockEndpoint('registerData.activities', { status: 500, json: { message: 'Internal server error' } });
+      await mockEndpoint('registerData.activities', { status: 500 });
       const activities = waitForActivities(page);
       await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
       await activities;
@@ -148,7 +148,7 @@ test.describe('DataFetcher', () => {
     });
 
     test('hides component and shows error alert when backend fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('registerData.activities', { status: 500, json: { message: 'Internal server error' } });
+      await mockEndpoint('registerData.activities', { status: 500 });
       const activities = waitForActivities(page);
       await visitForm(page, '/fyllut/datafetchercontainer/aktivitetsoversikt?sub=digital');
       await activities;
@@ -217,7 +217,7 @@ test.describe('DataFetcher', () => {
     });
 
     test('disregards required validation when fetch fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('registerData.activities', { status: 500, json: { message: 'Internal server error' } });
+      await mockEndpoint('registerData.activities', { status: 500 });
       const activities = waitForActivities(page);
       await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
       await activities;

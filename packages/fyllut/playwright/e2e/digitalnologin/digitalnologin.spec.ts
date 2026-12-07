@@ -162,7 +162,7 @@ test.describe('Digital no login', () => {
     });
 
     test('redirects user if ID upload returns 403', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.uploadFile', { status: 403, json: { errorCode: 'FORBIDDEN' } });
+      await mockEndpoint('innsending.uploadFile', { status: 403 });
       await page.getByLabel('Norsk pass').check();
 
       await uploadFile(page, page.getByRole('button', { name: 'Velg fil', exact: true }), textFile('test.txt'), 403);

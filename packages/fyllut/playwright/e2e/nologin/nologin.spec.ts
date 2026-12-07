@@ -303,10 +303,7 @@ test.describe('Digital submission without user login', () => {
     });
 
     test('shows service unavailable error when id upload fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.uploadFile', {
-        status: 503,
-        json: { message: 'NOLOGIN is not available', errorCode: 'temporarilyUnavailable' },
-      });
+      await mockEndpoint('innsending.uploadFile', 'temporarily-unavailable');
       const upload = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
@@ -327,10 +324,7 @@ test.describe('Digital submission without user login', () => {
     });
 
     test('shows service unavailable error when submission fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.submitNologin', {
-        status: 503,
-        json: { message: 'NOLOGIN is not available', errorCode: 'temporarilyUnavailable' },
-      });
+      await mockEndpoint('innsending.submitNologin', 'temporarily-unavailable');
       await uploadFile(page, page.getByRole('button', { name: 'Velg fil', exact: true }).first(), {
         name: 'id-billy-bruker.jpg',
         mimeType: 'image/jpeg',

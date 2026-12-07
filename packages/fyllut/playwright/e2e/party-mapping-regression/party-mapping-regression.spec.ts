@@ -111,7 +111,7 @@ test.describe('Party mapping regression', () => {
     mockEndpoint,
     expectMockRequest,
   }) => {
-    await mockEndpoint('innsending.prefillData', { status: 500, text: 'Internal Server Error' });
+    await mockEndpoint('innsending.prefillData', { status: 500 });
     const prefill = page.waitForResponse(
       (response) =>
         response.request().method() === 'GET' && response.url().includes('/fyllut/api/send-inn/prefill-data'),

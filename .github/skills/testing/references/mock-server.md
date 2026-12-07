@@ -53,20 +53,22 @@ export default defineSpecMocks({
   `mocks/server/endpoints/endpointIds.ts`. When a test gets a 501, the backend
   calls an endpoint the server does not know. `mocks/server/README.md`
   describes how to add it.
-    - Pass an inline `MockResponse` for simple status codes or small bodies,
-      such as `await mockEndpoint('innsending.prefillData', { status: 500 })`
-      or `await mockEndpoint('registerData.activities', { json: [] })`.
+    - Pass an inline override only for a status, a delay or empty data:
+      `{ status: 500 }`, `{ delayMs: 400 }`, `{ json: [] }` or `{ json: {} }`.
+      The `InlineMockResponse` type rejects anything else.
     - Pass a named variant defined under `endpoints[endpointId]` in the spec's
-      `mocks.ts` when the response has a larger payload or needs a custom
-      handler function, such as
+      `mocks.ts` for every response with content, such as an error body the
+      backend reads, text, headers or a custom handler function:
       `await mockEndpoint('innsending.prefillData', 'foreign-address')`.
+    - Leave out an error body the backend does not read. `{ status: 500 }`
+      gives an empty body.
     - Pass `'default'` to remove an override mid-test and fall back to the
       endpoint's default response. Variant names in `mocks.ts` cannot be
       `'default'`.
     - Multiple `mockEndpoint` calls compose independently: overriding one
       endpoint leaves other overrides in place.
-- A `MockResponse` accepts `status`, `json`, `text`, `headers` and `delayMs`.
-  A response with only `delayMs` delays the request and then gives the default
+- A variant in `mocks.ts` is a `MockResponse`, which accepts `status`, `json`,
+  `text`, `headers` and `delayMs`. A response with only `delayMs` delays the request and then gives the default
   response.
 - The server answers in this order: an active override for the endpoint, then
   the default response for the endpoint. A request that no endpoint handles

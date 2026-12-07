@@ -43,7 +43,7 @@ test.describe('Resumed draft and prefill data', () => {
   });
 
   test('stops the user when prefill data fails', async ({ page, mockEndpoint }) => {
-    await mockEndpoint('innsending.prefillData', { status: 400, json: { message: 'Ugyldig forespørsel' } });
+    await mockEndpoint('innsending.prefillData', { status: 400 });
     const savedOrSubmitted: string[] = [];
     page.on('request', (request) => {
       if (isDraftUpdate(request.method(), request.url()) || isSubmission(request.method(), request.url())) {

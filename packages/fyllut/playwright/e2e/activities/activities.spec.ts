@@ -295,10 +295,7 @@ test.describe('Activities', () => {
       page,
       mockEndpoint,
     }) => {
-      await mockEndpoint('innsending.activities', {
-        status: 500,
-        json: { message: 'Serverfeil ved henting av aktiviteter', errorCode: 'arenaError' },
-      });
+      await mockEndpoint('innsending.activities', { status: 500 });
 
       await visitForm(page, '/fyllut/activitiescomplex?sub=digital');
       const activities = waitForActivities(page);

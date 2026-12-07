@@ -1,6 +1,6 @@
 import { dirname, relative, resolve, sep } from 'node:path';
 import type { EndpointId } from '../mocks/server/endpoints/endpointIds';
-import type { MockResponse, RecordedRequest } from '../mocks/server/mockTypes';
+import type { InlineMockResponse, RecordedRequest } from '../mocks/server/mockTypes';
 import { readPlaywrightMode } from './app-config';
 import { type MockServer, type ServerConfigFactory, startWorkerEnvironment } from './worker-environment';
 
@@ -19,7 +19,7 @@ type AppEnvironment = Awaited<ReturnType<typeof startWorkerEnvironment>>;
 type AppFixtures = {
   resetMocks: void;
   useRouteVariant: (id: string) => Promise<void>;
-  mockEndpoint: (endpoint: EndpointId, mock: string | MockResponse) => Promise<void>;
+  mockEndpoint: (endpoint: EndpointId, mock: string | InlineMockResponse) => Promise<void>;
   expectMockRequest: (
     endpoint: EndpointId,
     expectedBody: unknown,
@@ -95,7 +95,11 @@ const resetSpecServer = async (adminURL: string) => {
   if (response.status !== 204) throw new Error(`Could not reset the mock server: HTTP ${response.status}`);
 };
 
-const setEndpointMock = async (adminURL: string, endpoint: EndpointId, body: { variant: string } | MockResponse) => {
+const setEndpointMock = async (
+  adminURL: string,
+  endpoint: EndpointId,
+  body: { variant: string } | InlineMockResponse,
+) => {
   const response = await fetch(`${adminURL}/endpoints/${endpoint}`, {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
