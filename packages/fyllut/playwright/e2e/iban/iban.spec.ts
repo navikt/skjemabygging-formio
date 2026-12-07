@@ -15,6 +15,16 @@ test.describe('IBAN', () => {
       await expect(described).toHaveAccessibleDescription('Dette er en beskrivelse');
       await expect(page.getByText('Dette er en beskrivelse', { exact: true })).toBeVisible();
     });
+
+    test('formats the IBAN when the field loses focus', async ({ page }) => {
+      await visitForm(page, '/fyllut/iban/visning?sub=paper');
+
+      const field = page.getByRole('textbox', { name: 'IBAN', exact: true });
+      await field.fill('NO9386011117947');
+      await expect(field).toHaveValue('NO9386011117947');
+      await field.blur();
+      await expect(field).toHaveValue('NO93 8601 1117 947');
+    });
   });
 
   test.describe('Validation', () => {
