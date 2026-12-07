@@ -6,9 +6,9 @@ const draftId = 'a5230708-d0b1-4d2f-b30a-6c6519e67027';
 test.describe('Renderer initialization redirects', () => {
   test('consumes a draft redirect once and retains initialization and edits across page navigation', async ({
     page,
-    useScenario,
+    mockEndpoint,
   }) => {
-    await useScenario('saved-draft');
+    await mockEndpoint('innsending.createDraft', 'saved-draft');
 
     const requests = { create: 0, load: 0 };
     page.on('request', (request) => {

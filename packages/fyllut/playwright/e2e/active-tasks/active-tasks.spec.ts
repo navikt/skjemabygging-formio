@@ -5,8 +5,9 @@ const EXISTING_DRAFT_ID = '11111111-add1-468f-b4bb-961cdfd1e599';
 
 test.describe('Active tasks', () => {
   test.describe('When draft already exists on creation', () => {
-    test('redirects to /paabegynt when visiting with sub=digital', async ({ page, useScenario }) => {
-      await useScenario('already-exists');
+    test('redirects to /paabegynt when visiting with sub=digital', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.createDraft', 'already-exists');
+      await mockEndpoint('innsending.activeTasks', 'only-draft');
       const activeTasks = page.waitForResponse(
         (response) =>
           response.request().method() === 'GET' &&
@@ -21,9 +22,10 @@ test.describe('Active tasks', () => {
 
     test('redirects to /paabegynt without forceMellomlagring when choosing digital from chooser', async ({
       page,
-      useScenario,
+      mockEndpoint,
     }) => {
-      await useScenario('already-exists');
+      await mockEndpoint('innsending.createDraft', 'already-exists');
+      await mockEndpoint('innsending.activeTasks', 'only-draft');
       await visitForm(page, '/fyllut/activetasks');
 
       const createDraft = page.waitForRequest(
@@ -43,8 +45,8 @@ test.describe('Active tasks', () => {
     });
   });
 
-  test('does not create a draft when visiting /paabegynt directly', async ({ page, useScenario }) => {
-    await useScenario('only-draft');
+  test('does not create a draft when visiting /paabegynt directly', async ({ page, mockEndpoint }) => {
+    await mockEndpoint('innsending.activeTasks', 'only-draft');
     const createRequests: string[] = [];
     page.on('request', (request) => {
       if (request.method() === 'POST' && request.url().includes('/fyllut/api/send-inn/soknad')) {
@@ -64,8 +66,11 @@ test.describe('Active tasks', () => {
     expect(createRequests).toEqual([]);
   });
 
-  test('shows both draft and ettersending links and lets the user start a new draft', async ({ page, useScenario }) => {
-    await useScenario('draft-and-ettersending');
+  test('shows both draft and ettersending links and lets the user start a new draft', async ({
+    page,
+    mockEndpoint,
+  }) => {
+    await mockEndpoint('innsending.activeTasks', 'draft-and-ettersending');
     await visitForm(page, '/fyllut/activetasks/paabegynt?sub=digital');
 
     const continueLink = page.getByRole('link', { name: 'Fortsett på utkast' });
@@ -85,9 +90,9 @@ test.describe('Active tasks', () => {
 
   test('shows only draft actions, opens the existing draft summary, and starts a new draft', async ({
     page,
-    useScenario,
+    mockEndpoint,
   }) => {
-    await useScenario('only-draft');
+    await mockEndpoint('innsending.activeTasks', 'only-draft');
     await visitForm(page, '/fyllut/activetasks/paabegynt?sub=digital');
 
     await expect(page.getByRole('heading', { name: 'Du har ett påbegynt utkast' })).toBeVisible();
@@ -108,8 +113,8 @@ test.describe('Active tasks', () => {
     await expect(page).toHaveURL(/innsendingsId=/);
   });
 
-  test('shows only ettersending section and lets the user start a new draft', async ({ page, useScenario }) => {
-    await useScenario('only-ettersending');
+  test('shows only ettersending section and lets the user start a new draft', async ({ page, mockEndpoint }) => {
+    await mockEndpoint('innsending.activeTasks', 'only-ettersending');
     await visitForm(page, '/fyllut/activetasks/paabegynt?sub=digital');
 
     await expect(

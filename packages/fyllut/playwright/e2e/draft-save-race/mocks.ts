@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { draftSaveRaceForm, draftSaveRaceTranslations } from './form';
+import { draftSaveRaceForm, draftSaveRaceTranslations } from './forms/draftsaverace';
 
 const form = draftSaveRaceForm();
 const DRAFT_ID = '7ba1edc9-8635-47ac-864b-4d9033bb28c9';

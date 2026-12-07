@@ -1,17 +1,19 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import {
-  mellomlagringIntroForm,
-  mellomlagringLargeForm,
-  mellomlagringLargeTranslations,
-  mellomlagringLegacyForm,
-  mellomlagringLegacyTranslations,
-  mellomlagringMainForm,
-  mellomlagringMainV2Form,
-  mellomlagringPartialForm,
-  mellomlagringPartialTranslations,
-  mellomlagringSelectForm,
-  mellomlagringSelectV2Form,
-} from './form';
+import { mellomlagringIntroForm } from './forms/mellomlagringintro';
+
+import { mellomlagringLargeForm, mellomlagringLargeTranslations } from './forms/mellomlagringlarge';
+
+import { mellomlagringLegacyForm, mellomlagringLegacyTranslations } from './forms/mellomlagringlegacy';
+
+import { mellomlagringMainForm } from './forms/mellomlagringmain';
+
+import { mellomlagringMainV2Form } from './forms/mellomlagringmainv2';
+
+import { mellomlagringPartialForm, mellomlagringPartialTranslations } from './forms/mellomlagringpartial';
+
+import { mellomlagringSelectForm } from './forms/mellomlagringselect';
+
+import { mellomlagringSelectV2Form } from './forms/mellomlagringselectv2';
 
 const mainForm = mellomlagringMainForm();
 const mainV2Form = mellomlagringMainV2Form();
@@ -222,15 +224,4 @@ export default defineSpecMocks({
       },
     }),
   ],
-  scenarios: {
-    'draft-not-found': {
-      'innsending.getDraft': { status: 404, json: { errorCode: 'NOT_FOUND' } },
-    },
-    'delete-draft-failure': {
-      'innsending.deleteDigitalApplication': { status: 500, json: { message: 'Delete failed' } },
-    },
-    'update-draft-failure': {
-      'innsending.updateDraft': { status: 500, json: { message: 'Update failed' } },
-    },
-  },
 });

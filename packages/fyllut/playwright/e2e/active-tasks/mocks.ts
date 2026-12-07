@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { activeTasksForm, activeTasksTranslations } from './form';
+import { activeTasksForm, activeTasksTranslations } from './forms/activetasks';
 
 const form = activeTasksForm();
 const EXISTING_DRAFT_ID = '11111111-add1-468f-b4bb-961cdfd1e599';
@@ -63,25 +63,20 @@ export default defineSpecMocks({
       submission: { data: { navn: 'Ola Nordmann' } },
     }),
   ],
-  scenarios: {
-    'already-exists': {
-      'innsending.createDraft': async (req, res, { sendDefault }) => {
+  endpoints: {
+    'innsending.createDraft': {
+      'already-exists': async (req, res, { sendDefault }) => {
         if (req.query.force === 'true') {
           await sendDefault();
           return;
         }
         res.status(200).json({ status: 'soknadAlreadyExists' });
       },
-      'innsending.activeTasks': { json: [activeDraftTask] },
     },
-    'draft-and-ettersending': {
-      'innsending.activeTasks': { json: [activeDraftTask, activeEttersendingTask] },
-    },
-    'only-draft': {
-      'innsending.activeTasks': { json: [activeDraftTask] },
-    },
-    'only-ettersending': {
-      'innsending.activeTasks': { json: [activeEttersendingTask] },
+    'innsending.activeTasks': {
+      'draft-and-ettersending': { json: [activeDraftTask, activeEttersendingTask] },
+      'only-draft': { json: [activeDraftTask] },
+      'only-ettersending': { json: [activeEttersendingTask] },
     },
   },
 });

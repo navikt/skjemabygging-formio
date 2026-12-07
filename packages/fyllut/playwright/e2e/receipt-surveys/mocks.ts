@@ -1,12 +1,7 @@
 import { defineSpecMocks } from '@mocks/builders';
-import {
-  receiptSurveysNoLoginForm,
-  receiptSurveysNoLoginTranslations,
-  skyraSurveyForm,
-  skyraSurveyNoSlugForm,
-  skyraSurveyNoSlugTranslations,
-  skyraSurveyTranslations,
-} from './form';
+import { receiptSurveysNoLoginForm, receiptSurveysNoLoginTranslations } from './forms/receiptsurveysnologin';
+import { skyraSurveyForm, skyraSurveyTranslations } from './forms/receiptsurveysskyra';
+import { skyraSurveyNoSlugForm, skyraSurveyNoSlugTranslations } from './forms/receiptsurveysskyranoslug';
 
 export default defineSpecMocks({
   forms: [

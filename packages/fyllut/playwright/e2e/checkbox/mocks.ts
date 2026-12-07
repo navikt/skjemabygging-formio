@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { checkboxForm, checkboxTranslations } from './form';
+import { checkboxForm, checkboxTranslations } from './forms/checkbox';
 
 const form = checkboxForm();
 

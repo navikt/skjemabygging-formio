@@ -1,5 +1,10 @@
 import { expect, test, type Page } from '@test';
 import { nextStep, saveAndContinue, visitForm } from '../../helpers/form';
+import {
+  expectedOrganizationSenderSubmission,
+  expectedPersonSenderSubmission,
+  expectedPrefillUnavailableSubmission,
+} from './expected';
 
 const TINY_JPEG = Buffer.from(
   '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
@@ -44,8 +49,7 @@ const submitNoLoginAndExpectReceipt = async (page: Page) => {
 };
 
 test.describe('Party mapping regression', () => {
-  test('submits a person sender and an identified concerned user', async ({ page, useScenario }) => {
-    await useScenario('person-sender');
+  test('submits a person sender and an identified concerned user', async ({ page, expectMockRequest }) => {
     await startNoLoginSubmission(page, 'partymappingregressionpersonsender');
 
     await page.getByRole('textbox', { name: 'Fornavn' }).fill('Ola');
@@ -63,11 +67,11 @@ test.describe('Party mapping regression', () => {
     await nextStep(page);
 
     await submitNoLoginAndExpectReceipt(page);
+    await expectMockRequest('innsending.submitNologin', expectedPersonSenderSubmission);
     await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
   });
 
-  test('submits an organization sender and an unidentified concerned user', async ({ page, useScenario }) => {
-    await useScenario('organization-sender');
+  test('submits an organization sender and an unidentified concerned user', async ({ page, expectMockRequest }) => {
     await startNoLoginSubmission(page, 'partymappingregressionorganizationsender');
 
     await page.getByRole('textbox', { name: 'Fornavn' }).fill('Ola');
@@ -97,14 +101,17 @@ test.describe('Party mapping regression', () => {
     await nextStep(page);
 
     await submitNoLoginAndExpectReceipt(page);
+    const submission = await expectMockRequest('innsending.submitNologin', expectedOrganizationSenderSubmission);
+    expect(submission.body).not.toHaveProperty('bruker');
     await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
   });
 
   test('submits the national identity number from the token as user when prefill data is unavailable', async ({
     page,
-    useScenario,
+    mockEndpoint,
+    expectMockRequest,
   }) => {
-    await useScenario('prefill-unavailable');
+    await mockEndpoint('innsending.prefillData', { status: 500, text: 'Internal Server Error' });
     const prefill = page.waitForResponse(
       (response) =>
         response.request().method() === 'GET' && response.url().includes('/fyllut/api/send-inn/prefill-data'),
@@ -135,6 +142,8 @@ test.describe('Party mapping regression', () => {
     );
     await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
     expect((await submit).status()).toBe(200);
+    const submission = await expectMockRequest('innsending.submitDigital', expectedPrefillUnavailableSubmission);
+    expect(submission.body).not.toHaveProperty('avsender');
     await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
   });
 });

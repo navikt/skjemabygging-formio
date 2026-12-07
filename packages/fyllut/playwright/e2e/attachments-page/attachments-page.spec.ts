@@ -7,6 +7,7 @@ import {
   summaryGroup,
   visitForm,
 } from '../../helpers/form';
+import { expectedSubmissionWithoutDeletedAttachment } from './expected';
 
 const TINY_JPEG = {
   name: 'id-billy-bruker.jpg',
@@ -106,8 +107,7 @@ test.describe('Attachments page (digital no login)', () => {
   const getMainAttachment = (page: Page) =>
     attachmentUploadSection(page, 'Informasjon om din næringsinntekt fra Norge eller utlandet');
 
-  const prepareRepeatedAttachmentSubmission = async (page: Page, useScenario: (name: string) => Promise<void>) => {
-    await useScenario('submit-tc22');
+  const prepareRepeatedAttachmentSubmission = async (page: Page) => {
     await page.getByRole('link', { name: 'Dine opplysninger', exact: true }).click();
     await page.getByRole('textbox', { name: 'Fornavn' }).fill('Ola');
     await page.getByRole('textbox', { name: 'Etternavn' }).fill('Nordmann');
@@ -304,9 +304,9 @@ test.describe('Attachments page (digital no login)', () => {
 
     test('cleans up a late upload without restoring or submitting the cancelled attachment', async ({
       page,
-      useScenario,
+      expectMockRequest,
     }) => {
-      await prepareRepeatedAttachmentSubmission(page, useScenario);
+      await prepareRepeatedAttachmentSubmission(page);
 
       let releaseUpload!: () => void;
       const heldResponse = new Promise<void>((resolve) => {
@@ -375,6 +375,7 @@ test.describe('Attachments page (digital no login)', () => {
       await expect(other.getByRole('button', { name: 'Slett filen' })).toHaveCount(1);
 
       await submitWithoutDeletedAttachment(page);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithoutDeletedAttachment);
     });
 
     test('lets you add more attachments after visiting summary page', async ({ page }) => {
@@ -416,8 +417,8 @@ test.describe('Attachments page (digital no login)', () => {
       await expect(page.getByText('test.txt')).toHaveCount(4);
     });
 
-    test('does not submit a deleted attachment without uploaded files', async ({ page, useScenario }) => {
-      await prepareRepeatedAttachmentSubmission(page, useScenario);
+    test('does not submit a deleted attachment without uploaded files', async ({ page, expectMockRequest }) => {
+      await prepareRepeatedAttachmentSubmission(page);
       const deleteRequests: string[] = [];
       page.on('request', (request) => {
         if (
@@ -435,6 +436,7 @@ test.describe('Attachments page (digital no login)', () => {
       expect(deleteRequests).toHaveLength(0);
 
       await submitWithoutDeletedAttachment(page);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithoutDeletedAttachment);
     });
 
     test('lets you delete an uploaded attachment', async ({ page }) => {

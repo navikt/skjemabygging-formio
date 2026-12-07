@@ -1,10 +1,6 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import {
-  summaryPageComponentsForm,
-  summaryPageComponentsTranslations,
-  summaryPageDownloadForm,
-  summaryPageDownloadTranslations,
-} from './form';
+import { summaryPageComponentsForm, summaryPageComponentsTranslations } from './forms/summarypagecomponents';
+import { summaryPageDownloadForm, summaryPageDownloadTranslations } from './forms/summarypagedownload';
 
 const componentsForm = summaryPageComponentsForm();
 const UNFINISHED_SUMMARY_DRAFT_ID = '5b2d0001-76d7-4ebd-90d4-34448ebcccc9';

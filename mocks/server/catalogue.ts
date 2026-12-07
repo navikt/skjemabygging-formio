@@ -57,11 +57,11 @@ const importSpecMocks = async (file: string): Promise<SpecMocks> => {
 };
 
 /**
- * Collects the forms, drafts and scenarios from every mocks.ts under specRoot.
+ * Collects the forms, drafts and endpoint variants from every mocks.ts under specRoot.
  * Throws one error that lists every broken rule, so the server never starts with ambiguous data.
  */
 const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoot: string }): Promise<Catalogue> => {
-  const catalogue: Catalogue = { forms: new Map(), drafts: new Map(), scenarios: new Map() };
+  const catalogue: Catalogue = { forms: new Map(), drafts: new Map(), endpoints: new Map() };
   const errors: string[] = [];
 
   const addForm = (entry: MockForm, owner: string) => {
@@ -103,15 +103,26 @@ const loadCatalogue = async ({ repoRoot, specRoot }: { repoRoot: string; specRoo
       if (existing) errors.push(`Draft ${draft.innsendingsId} is defined in both ${existing.owner} and ${owner}`);
       else catalogue.drafts.set(draft.innsendingsId, { draft, owner });
     });
-    Object.entries(mocks.scenarios ?? {}).forEach(([name, scenario]) => {
-      if (!/^[a-z0-9-]+$/.test(name)) {
-        errors.push(`${owner}: scenario name ${name} may only contain lowercase letters, digits and hyphens`);
+    Object.entries(mocks.endpoints ?? {}).forEach(([endpointId, variants]) => {
+      if (!isEndpointId(endpointId)) {
+        errors.push(`${owner}: endpoints uses unknown endpoint ${endpointId}`);
+        return;
       }
-      Object.keys(scenario).forEach((endpointId) => {
-        if (!isEndpointId(endpointId)) errors.push(`${owner}: scenario ${name} uses unknown endpoint ${endpointId}`);
+      const endpointVariants = catalogue.endpoints.get(endpointId) ?? new Map();
+      catalogue.endpoints.set(endpointId, endpointVariants);
+      Object.entries(variants ?? {}).forEach(([name, mock]) => {
+        if (name === 'default') {
+          errors.push(`${owner}: endpoint ${endpointId} variant cannot be named "default"`);
+          return;
+        }
+        if (!/^[a-z0-9-]+$/.test(name)) {
+          errors.push(
+            `${owner}: endpoint ${endpointId} variant name ${name} may only contain lowercase letters, digits and hyphens`,
+          );
+        }
+        const id = `${specId}/${name}`;
+        endpointVariants.set(id, { id, endpoint: endpointId, owner, mock });
       });
-      const id = `${specId}/${name}`;
-      catalogue.scenarios.set(id, { id, owner, scenario });
     });
   }
 

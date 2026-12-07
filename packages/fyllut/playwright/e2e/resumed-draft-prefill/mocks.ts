@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft, prefillData } from '@mocks/builders';
-import { resumedDraftPrefillForm, resumedDraftPrefillTranslations } from './form';
+import { resumedDraftPrefillForm, resumedDraftPrefillTranslations } from './forms/resumeddraftprefill';
 
 const form = resumedDraftPrefillForm();
 const prefillIdentityNumber = '08842748500';
@@ -39,9 +39,9 @@ export default defineSpecMocks({
       },
     }),
   ],
-  scenarios: {
-    'current-prefill': {
-      'innsending.prefillData': {
+  endpoints: {
+    'innsending.prefillData': {
+      'current-prefill': {
         json: prefillData({
           sokerFornavn: 'Ola',
           sokerEtternavn: 'Nordmann',
@@ -57,9 +57,6 @@ export default defineSpecMocks({
           },
         }),
       },
-    },
-    'prefill-fails': {
-      'innsending.prefillData': { status: 400, json: { message: 'Ugyldig forespørsel' } },
     },
   },
 });

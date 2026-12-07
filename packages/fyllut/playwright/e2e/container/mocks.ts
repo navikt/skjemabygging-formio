@@ -1,5 +1,6 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { containerForm, containerNestedForm, containerNestedTranslations, containerTranslations } from './form';
+import { containerForm, containerTranslations } from './forms/container';
+import { containerNestedForm, containerNestedTranslations } from './forms/containernested';
 
 const nestedForm = containerNestedForm();
 

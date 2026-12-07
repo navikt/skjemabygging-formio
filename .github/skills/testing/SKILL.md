@@ -39,7 +39,7 @@ In this repository:
 | A backend service                                                                           | Vitest for the outcomes that matter. See [Backend services](#backend-services) |
 | Config validation, token handling and access checks, also in middleware                     | Vitest                                                                         |
 | UI, interaction, focus, navigation or a user flow in FyllUt, Sendinn or a new app           | Playwright                                                                     |
-| Other routes and middleware, and upstream requests, in fyllut-backend or sendinn-backend    | Playwright through the app. FyllUt checks the request with `expectBody`        |
+| Other routes and middleware, and upstream requests, in fyllut-backend or sendinn-backend    | Playwright through the app. FyllUt checks the request with `expectMockRequest` |
 | Bygger or bygger-backend                                                                    | See [Bygger](#bygger)                                                          |
 
 - A mapper converts data from one format to another, such as to or from an
@@ -69,7 +69,7 @@ own.
 
 The service test owns these outcomes, even when a Playwright test passes
 through the service. Playwright owns the user flow and the request values in
-`expectBody`. A normal result that both reach is not a duplicate.
+`expectMockRequest`. A normal result that both reach is not a duplicate.
 
 ## How many tests
 
@@ -110,9 +110,6 @@ Do not test:
 - behavior of a library, Aksel or the framework
 - log lines
 - every combination of input when one case shows the rule
-
-When you finish, list each new or changed test and the behavior it covers, in
-the reply and in the pull request description.
 
 ## Deleting existing tests
 

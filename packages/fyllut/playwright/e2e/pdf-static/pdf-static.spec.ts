@@ -1,5 +1,6 @@
 import { expect, skipUnlessBuilt, test, type Page } from '@test';
 import { visitForm } from '../../helpers/form';
+import { expectedEttersendingCoverPage } from './expected';
 
 const formPath = 'pdfstatic';
 
@@ -133,8 +134,7 @@ test.describe('Static PDF', () => {
     expect(request).toMatchObject({ user: { nationalIdentityNumber: '22015614475' } });
   });
 
-  test('supports ettersending after selecting an attachment', async ({ page, useScenario }) => {
-    await useScenario('ettersending');
+  test('supports ettersending after selecting an attachment', async ({ page, expectMockRequest }) => {
     await visitStaticPdfPage(page, '?type=ettersending');
     await expect(page.getByRole('heading', { name: 'Ettersend dokumentasjon', level: 2 })).toBeVisible();
     await page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true }).fill('22015614475');
@@ -142,9 +142,13 @@ test.describe('Static PDF', () => {
     await expect(page.getByRole('link', { name: 'Du må fylle ut: Vedlegg' })).toBeVisible();
     await expect(page.getByText('Du må fylle ut: Vedlegg', { exact: true })).toHaveCount(2);
     await page.getByRole('checkbox', { name: 'Vedlegg 1', exact: true }).check();
+    const fnr = (
+      await page.getByRole('textbox', { name: 'Fødselsnummer eller d-nummer', exact: true }).inputValue()
+    ).replace(/\s+/g, '');
     await page.getByRole('link', { name: 'Fortsett', exact: true }).click();
     const request = await downloadStaticPdf(page);
     expect(request).toMatchObject({ type: 'ETTERSENDELSE' });
+    await expectMockRequest('proxy.foersteside', expectedEttersendingCoverPage(fnr), { strict: true });
     await expect(page.getByText('Fyll ut skjema. Husk å signere til slutt.')).toHaveCount(0);
   });
 

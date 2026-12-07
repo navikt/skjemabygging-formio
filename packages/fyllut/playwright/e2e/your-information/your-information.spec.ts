@@ -46,9 +46,9 @@ test.describe('YourInformation', () => {
 
     test('does not fail validation on locked empty fields when prefill data is empty', async ({
       page,
-      useScenario,
+      mockEndpoint,
     }) => {
-      await useScenario('empty-prefill');
+      await mockEndpoint('innsending.prefillData', { json: {} });
       await startDigitalApplication(page);
 
       const firstName = page.getByRole('textbox', { name: 'Fornavn', exact: true });
@@ -65,8 +65,8 @@ test.describe('YourInformation', () => {
       await expect(page.getByRole('img', { name: /Feil|Advarsel|Informasjon/ })).toHaveCount(0);
     });
 
-    test('prefills foreign USA address and shows formatted address in summary', async ({ page, useScenario }) => {
-      await useScenario('usa-prefill');
+    test('prefills foreign USA address and shows formatted address in summary', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.prefillData', 'usa-prefill');
       await startDigitalApplication(page);
 
       await expect(page.getByRole('radiogroup', { name: 'Bor du i Norge?' })).toHaveCount(0);

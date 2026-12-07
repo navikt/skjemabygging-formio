@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { createFyllutServerConfig } from '../../../../bin/fyllut-server-config.mjs';
 import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
@@ -7,6 +7,7 @@ const test = base.extend<AppFixtures, AppWorkerFixtures>(
     app: 'fyllut',
     mockServer: 'scenario',
     createServerConfig: createFyllutServerConfig,
+    expect,
   }),
 );
 

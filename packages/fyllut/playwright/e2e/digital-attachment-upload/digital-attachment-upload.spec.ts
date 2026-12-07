@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@test';
 import { previousStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
+import { expectedDigitalSubmission, expectedPdfRequest } from './expected';
 
 const TEXT_FILE = (name: string) => ({
   name,
@@ -340,8 +341,7 @@ test.describe('Digital submission with attachments uploaded in Fyllut', () => {
       );
     });
 
-    test('submits attachments and grants the user digital access', async ({ page, useScenario }) => {
-      await useScenario('submit-tc07');
+    test('submits attachments and grants the user digital access', async ({ page, expectMockRequest }) => {
       const submit = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
@@ -350,6 +350,9 @@ test.describe('Digital submission with attachments uploaded in Fyllut', () => {
       );
       await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
       expect((await submit).status()).toBe(200);
+
+      await expectMockRequest('familiePdf.createPdf', expectedPdfRequest);
+      await expectMockRequest('innsending.submitDigital', expectedDigitalSubmission);
 
       await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
       await expect(page.getByText('Vedlegg 1', { exact: true })).toBeVisible();

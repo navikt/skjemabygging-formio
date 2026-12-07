@@ -1,12 +1,10 @@
 import { defineSpecMocks } from '@mocks/builders';
+import { basicForm, basicFormTranslations } from './forms/basicform';
+import { basicFormCustomComps, basicFormCustomCompsTranslations } from './forms/basicformcustomcomps';
 import {
-  basicForm,
-  basicFormCustomComps,
   basicFormCustomCompsDataGrid,
   basicFormCustomCompsDataGridTranslations,
-  basicFormCustomCompsTranslations,
-  basicFormTranslations,
-} from './form';
+} from './forms/basicformcustomcompsdatagrid';
 
 export default defineSpecMocks({
   forms: [

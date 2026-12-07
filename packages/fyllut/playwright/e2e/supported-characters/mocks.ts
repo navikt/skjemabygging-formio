@@ -2,13 +2,10 @@ import { defineSpecMocks } from '@mocks/builders';
 import {
   supportedCharsAttachmentForm,
   supportedCharsAttachmentTranslations,
-  supportedCharsFieldsForm,
-  supportedCharsFieldsTranslations,
-  supportedCharsNestedForm,
-  supportedCharsNestedTranslations,
-  supportedCharsSenderForm,
-  supportedCharsSenderTranslations,
-} from './form';
+} from './forms/supportedcharactersattachment';
+import { supportedCharsFieldsForm, supportedCharsFieldsTranslations } from './forms/supportedcharactersfields';
+import { supportedCharsNestedForm, supportedCharsNestedTranslations } from './forms/supportedcharactersnested';
+import { supportedCharsSenderForm, supportedCharsSenderTranslations } from './forms/supportedcharacterssender';
 
 export default defineSpecMocks({
   forms: [

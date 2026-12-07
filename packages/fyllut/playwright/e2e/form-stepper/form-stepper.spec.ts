@@ -27,8 +27,8 @@ test.describe('Form stepper', () => {
     await expect(page.getByRole('link', { name: 'Viktige data', exact: true })).toBeVisible();
   });
 
-  test('evaluates dataFetcher condition in panel conditional', async ({ page, useScenario }) => {
-    await useScenario('two-activities');
+  test('evaluates dataFetcher condition in panel conditional', async ({ page, mockEndpoint }) => {
+    await mockEndpoint('registerData.activities', 'two-activities');
     await visitForm(page, '/fyllut/formsteppercheckcondition?sub=digital');
 
     await saveAndContinue(page);

@@ -1,5 +1,6 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { monthPickerDraftForm, monthPickerDraftTranslations, monthPickerForm, monthPickerTranslations } from './form';
+import { monthPickerForm, monthPickerTranslations } from './forms/monthpicker';
+import { monthPickerDraftForm, monthPickerDraftTranslations } from './forms/monthpickerdraft';
 
 const draftForm = monthPickerDraftForm();
 

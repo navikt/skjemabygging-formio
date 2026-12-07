@@ -7,13 +7,13 @@ type Endpoint = {
   method: 'get' | 'post' | 'put' | 'delete';
   path: string | string[];
   middleware?: RequestHandler[];
-  /** The response when no scenario or override sets one. */
+  /** The response when no endpoint override sets one. */
   respond: (req: Request, res: Response, context: DefaultContext) => void | Promise<void>;
 };
 
 type Respond = Endpoint['respond'];
 
-/** Each group uses `satisfies EndpointGroup`, so endpoints/index.ts can derive the endpoint ids from the keys. */
+/** Each group uses `satisfies EndpointGroup`, so `endpoints/index.ts` can verify its keys match `endpointIds`. */
 type EndpointGroup = Record<string, Endpoint>;
 
 const sendJson = (res: Response, body: unknown, status = 200) => {
@@ -29,7 +29,7 @@ const noContent: Respond = (_req, res) => {
   res.status(204).end();
 };
 
-const formDefinitions = (catalogue: Catalogue) => [...catalogue.forms.values()].map(({ form }) => form);
+const formDefinitions = (state: ServerState) => [...state.forms.values()].map(({ form }) => form);
 
 const notFound = (res: Response, message: string) => sendJson(res, { message, errorCode: 'resourceNotFound' }, 404);
 

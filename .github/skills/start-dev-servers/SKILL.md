@@ -23,25 +23,24 @@ Starts:
 
 ### Fyllut with the scenario mock server
 
-`pnpm start:fyllut:mocks-new [--scenario <spec folder>/<scenario>]` starts the
-scenario mock server in `mocks/server/` instead of `@mocks-server`. It serves
-only the forms, drafts and scenarios from the `mocks.ts` files in
-`packages/fyllut/playwright/e2e/`. Example:
-`pnpm start:fyllut:mocks-new --scenario data-fetcher/no-activities`.
+`pnpm start:fyllut:mocks-new` starts the scenario mock server in `mocks/server/`
+instead of `@mocks-server`. It serves only the forms, drafts and endpoint
+variants from the `mocks.ts` files in `packages/fyllut/playwright/e2e/`.
 
 - The mock server reloads when a file in a spec folder, `mocks/builders` or
-  `mocks/server` changes. The scenario, the overrides and the saved drafts
-  survive the reload. When the new data has an error, the server prints it
+  `mocks/server` changes. Active endpoint overrides and drafts saved during the
+  run survive the reload. When the new data has an error, the server prints it
   and keeps the last valid data.
 - The output has `FYLLUT_MOCK_ADMIN_URL` instead of `FYLLUT_MOCK_ADMIN_PORT`,
   and the command writes no Cypress runtime config.
 - The terminal takes mock commands. Type `help` for the list:
-  `list`, `endpoints`, `state`, `use <scenario>`, `use none`,
-  `set <endpoint> <status> [json]`, `unset <endpoint>`, `clear` and `reset`.
-  `use none` clears the scenario and keeps the overrides and the drafts saved
-  during the run. `reset` removes all three.
+  `list`, `endpoints`, `state`, `requests [endpoint]`,
+  `use <endpoint> <variant>`, `set <endpoint> <status> [json]`,
+  `unset <endpoint>`, `clear` and `reset`. `reset` restores seeded forms and
+  drafts and clears overrides and recorded requests.
 - A sub-agent without a terminal sends the same requests to the admin API:
-  `curl -X PUT -H 'content-type: application/json' -d '{"id":"<scenario>"}' $FYLLUT_MOCK_ADMIN_URL/scenario`.
+  `curl -X PUT -H 'content-type: application/json' -d '{"variant":"<spec>/<name>"}' $FYLLUT_MOCK_ADMIN_URL/endpoints/<endpointId>`
+  or `-d '{"status":500}'` for an inline override.
 - `pnpm mocks:fyllut:new` starts only the scenario mock server, on port 3300,
   with reload and the same mock commands. Developers use it with their own
   `pnpm start:fyllut` and `.env`. Agents use `pnpm start:fyllut:mocks-new`,

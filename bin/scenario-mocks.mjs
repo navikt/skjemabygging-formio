@@ -2,7 +2,7 @@
  * Starts the scenario mock server for one app on a fixed port, with reload and the mock console.
  * Start the app separately, for example with `pnpm start:fyllut`, with the mock URLs in its .env.
  *
- *   node bin/scenario-mocks.mjs <app> [--port <port>] [--scenario <spec folder>/<scenario>]
+ *   node bin/scenario-mocks.mjs <app> [--port <port>]
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { startMockConsole } from './mock-console.mjs';
 import { isPortFree } from './ports.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const usage = 'Usage: node bin/scenario-mocks.mjs <app> [--port <port>] [--scenario <spec folder>/<scenario>]';
+const usage = 'Usage: node bin/scenario-mocks.mjs <app> [--port <port>]';
 
 const fail = (message) => {
   console.error(message);
@@ -25,7 +25,7 @@ const parseOptions = () => {
   try {
     return parseArgs({
       allowPositionals: true,
-      options: { port: { type: 'string', default: '3300' }, scenario: { type: 'string' } },
+      options: { port: { type: 'string', default: '3300' } },
     });
   } catch (error) {
     return fail(`${error.message}\n${usage}`);
@@ -59,7 +59,7 @@ const main = async () => {
   }
   if (!(await isPortFree(port))) fail(`Port ${port} is in use. Stop the other mock server or choose one with --port.`);
 
-  const args = ['--watch', ...(values.scenario ? ['--scenario', values.scenario] : [])];
+  const args = ['--watch'];
   const [command, commandArgs, , cwd] = createScenarioMockCommand({ repoRoot, app, port, args });
   // stdin stays with this process, so the mock console can read it.
   const server = spawn(command, commandArgs, { cwd, stdio: ['ignore', 'inherit', 'inherit'] });

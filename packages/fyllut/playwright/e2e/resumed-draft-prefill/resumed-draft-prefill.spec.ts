@@ -12,9 +12,9 @@ const saveAndContinue = async (page: Page) => {
 test.describe('Resumed draft and prefill data', () => {
   test('replaces the saved identity and fills empty person data with the current prefill', async ({
     page,
-    useScenario,
+    mockEndpoint,
   }) => {
-    await useScenario('current-prefill');
+    await mockEndpoint('innsending.prefillData', 'current-prefill');
     await visitForm(
       page,
       '/fyllut/resumeddraftprefill/dineOpplysninger?sub=digital&innsendingsId=8e1d4b7a-2422-4c3e-b6f0-1a9e5d2c7f30',
@@ -42,8 +42,8 @@ test.describe('Resumed draft and prefill data', () => {
     });
   });
 
-  test('stops the user when prefill data fails', async ({ page, useScenario }) => {
-    await useScenario('prefill-fails');
+  test('stops the user when prefill data fails', async ({ page, mockEndpoint }) => {
+    await mockEndpoint('innsending.prefillData', { status: 400, json: { message: 'Ugyldig forespørsel' } });
     const savedOrSubmitted: string[] = [];
     page.on('request', (request) => {
       if (isDraftUpdate(request.method(), request.url()) || isSubmission(request.method(), request.url())) {

@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { selectBoxesForm, selectBoxesTranslations } from './form';
+import { selectBoxesForm, selectBoxesTranslations } from './forms/selectboxes';
 
 const form = selectBoxesForm();
 

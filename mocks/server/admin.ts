@@ -1,9 +1,16 @@
 import { Router } from 'express';
 import { endpointIds, isEndpointId } from './endpoints';
-import { activateScenario, resetState, toSnapshot } from './state';
+import { activateEndpointVariant, resetState, setInlineOverride, toSnapshot } from './state';
 import type { Catalogue, MockResponse, ServerState } from './types';
 
-const responseKeys = ['status', 'json', 'text', 'headers', 'delayMs', 'expectBody'];
+const responseKeys = ['status', 'json', 'text', 'headers', 'delayMs'];
+
+const isVariantBody = (value: unknown): value is { variant: string } =>
+  !!value &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  Object.keys(value).length === 1 &&
+  typeof (value as { variant?: unknown }).variant === 'string';
 
 const isMockResponse = (value: unknown): value is MockResponse =>
   !!value &&
@@ -13,8 +20,8 @@ const isMockResponse = (value: unknown): value is MockResponse =>
   ((value as MockResponse).status === undefined || Number.isInteger((value as MockResponse).status));
 
 /**
- * The fixtures and the terminal commands in bin/start.mjs use these routes to pick scenarios and responses.
- * POST /reset clears the scenario, the overrides and the drafts saved during the run.
+ * The fixtures and the terminal commands in bin/start.mjs use these routes to override endpoints and inspect requests.
+ * POST /reset restores seeded forms and drafts and clears endpoint overrides and recorded requests.
  */
 const createAdminRouter = ({ catalogue, state }: { catalogue: Catalogue; state: ServerState }) => {
   const router = Router();
@@ -27,31 +34,19 @@ const createAdminRouter = ({ catalogue, state }: { catalogue: Catalogue; state: 
     res.json({
       forms: [...catalogue.forms.values()].map(({ form, owner }) => ({ path: form.path, title: form.title, owner })),
       drafts: [...catalogue.drafts.values()].map(({ draft, owner }) => ({ innsendingsId: draft.innsendingsId, owner })),
-      scenarios: [...catalogue.scenarios.values()].map(({ id, owner }) => ({ id, owner })),
+      variants: [...catalogue.endpoints.values()].flatMap((variants) =>
+        [...variants.values()].map(({ endpoint, id, owner }) => ({ endpoint, id, owner })),
+      ),
       endpoints: endpointIds,
     });
   });
 
   router.get('/state', (_req, res) => {
-    res.json(toSnapshot(state));
+    res.json(toSnapshot(state, catalogue));
   });
 
   router.post('/reset', (_req, res) => {
-    resetState(state);
-    res.status(204).end();
-  });
-
-  router.put('/scenario', (req, res) => {
-    const id = req.body?.id;
-    if (typeof id !== 'string' || !activateScenario(state, catalogue, id)) {
-      res.status(404).json({ message: `Unknown scenario ${id}`, scenarios: [...catalogue.scenarios.keys()] });
-      return;
-    }
-    res.status(204).end();
-  });
-
-  router.delete('/scenario', (_req, res) => {
-    state.scenario = undefined;
+    resetState(state, catalogue);
     res.status(204).end();
   });
 
@@ -61,11 +56,22 @@ const createAdminRouter = ({ catalogue, state }: { catalogue: Catalogue; state: 
       res.status(404).json({ message: `Unknown endpoint ${id}`, endpoints: endpointIds });
       return;
     }
-    if (!isMockResponse(req.body)) {
-      res.status(400).json({ message: `The body must be an object with only these keys: ${responseKeys.join(', ')}` });
+    if (isVariantBody(req.body)) {
+      if (!activateEndpointVariant(state, catalogue, id, req.body.variant)) {
+        const known = [...(catalogue.endpoints.get(id)?.keys() ?? [])];
+        res.status(404).json({ message: `Unknown variant ${req.body.variant} for endpoint ${id}`, variants: known });
+        return;
+      }
+      res.status(204).end();
       return;
     }
-    state.overrides.set(id, req.body);
+    if (!isMockResponse(req.body)) {
+      res.status(400).json({
+        message: `The body must be { variant } or an object with only these keys: ${responseKeys.join(', ')}`,
+      });
+      return;
+    }
+    setInlineOverride(state, id, req.body);
     res.status(204).end();
   });
 
@@ -77,6 +83,26 @@ const createAdminRouter = ({ catalogue, state }: { catalogue: Catalogue; state: 
 
   router.delete('/endpoints', (_req, res) => {
     state.overrides.clear();
+    res.status(204).end();
+  });
+
+  router.get('/requests', (req, res) => {
+    const endpoint = typeof req.query.endpoint === 'string' ? req.query.endpoint : undefined;
+    if (endpoint !== undefined && !isEndpointId(endpoint)) {
+      res.status(400).json({ message: `Unknown endpoint ${endpoint}`, endpoints: endpointIds });
+      return;
+    }
+    const requests = endpoint ? state.requests.filter((entry) => entry.endpoint === endpoint) : state.requests;
+    res.json(requests);
+  });
+
+  router.delete('/requests', (req, res) => {
+    const endpoint = typeof req.query.endpoint === 'string' ? req.query.endpoint : undefined;
+    if (endpoint !== undefined && !isEndpointId(endpoint)) {
+      res.status(400).json({ message: `Unknown endpoint ${endpoint}`, endpoints: endpointIds });
+      return;
+    }
+    state.requests = endpoint ? state.requests.filter((entry) => entry.endpoint !== endpoint) : [];
     res.status(204).end();
   });
 

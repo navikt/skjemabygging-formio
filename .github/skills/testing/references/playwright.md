@@ -92,8 +92,9 @@ rules:
    selected themselves.
 4. When a test ends, passed or failed, the mock responses it selected no
    longer apply.
-5. Scenarios, route variants and saved drafts never need a lock or
-   `test.describe.serial`. They only change the worker's own servers.
+5. Endpoint overrides, recorded requests, route variants and saved drafts never
+   need a lock or `test.describe.serial`. They only change the worker's own
+   servers.
 
 Rules 3 and 4 hold because each worker has its own mock server and backend,
 an automatic test fixture resets the mock responses before each test, and
@@ -112,9 +113,9 @@ Some backend calls keep their response in memory, such as Sendinn's global
 translations. When a test selects a variant for such a route, the fixture
 restarts the worker's backend after the test. The route IDs are listed in
 `routesCachedByBackend` in `bin/<app>-server-config.mjs`. Add the route ID
-there when you add a backend cache for a mocked call. `useScenario` does not
+there when you add a backend cache for a mocked call. `mockEndpoint` does not
 restart the backend, because the FyllUt backend caches no mocked call. Moving
-Sendinn to scenarios needs that restart, see #2389.
+Sendinn to the scenario mock server needs that restart, see #2389.
 
 CI runs several workers and retries a failed test up to two times. A test
 that passes on retry is flaky. The job passes, and the job summary lists the

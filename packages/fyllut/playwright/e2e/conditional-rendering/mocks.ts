@@ -2,17 +2,29 @@ import { defineSpecMocks, draft } from '@mocks/builders';
 import {
   conditionalRenderingChristmasForm,
   conditionalRenderingChristmasTranslations,
+} from './forms/conditionalrenderingchristmas';
+
+import {
   conditionalRenderingDatagridForm,
   conditionalRenderingDatagridTranslations,
+} from './forms/conditionalrenderingdatagrid';
+
+import {
   conditionalRenderingHiddenForm,
   conditionalRenderingHiddenTranslations,
+} from './forms/conditionalrenderinghidden';
+
+import {
   conditionalRenderingMellomlagringForm,
   conditionalRenderingMellomlagringTranslations,
-  conditionalRenderingRowForm,
-  conditionalRenderingRowTranslations,
+} from './forms/conditionalrenderingmellomlagring';
+
+import { conditionalRenderingRowForm, conditionalRenderingRowTranslations } from './forms/conditionalrenderingrow';
+
+import {
   conditionalRenderingSimpleForm,
   conditionalRenderingSimpleTranslations,
-} from './form';
+} from './forms/conditionalrenderingsimple';
 
 const mellomlagringForm = conditionalRenderingMellomlagringForm();
 

@@ -30,9 +30,9 @@ const deleteDraft: Respond = (req, res, { state }) => {
   res.sendStatus(204);
 };
 
-const getDraft: Respond = (req, res, { catalogue, state }) => {
+const getDraft: Respond = (req, res, { state }) => {
   const innsendingsId = String(req.params.innsendingsId);
-  const draft = state.drafts.get(innsendingsId) ?? catalogue.drafts.get(innsendingsId)?.draft;
+  const draft = state.drafts.get(innsendingsId);
   if (draft) sendJson(res, toApplicationResponse(draft));
   else notFound(res, `Fant ikke søknad med innsendingsid ${innsendingsId}`);
 };

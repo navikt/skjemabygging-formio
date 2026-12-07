@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft, prefillData } from '@mocks/builders';
-import { yourInformationForm, yourInformationTranslations } from './form';
+import { yourInformationForm, yourInformationTranslations } from './forms/yourinformation';
 
 const form = yourInformationForm();
 
@@ -19,12 +19,9 @@ export default defineSpecMocks({
       },
     }),
   ],
-  scenarios: {
-    'empty-prefill': {
-      'innsending.prefillData': { json: {} },
-    },
-    'usa-prefill': {
-      'innsending.prefillData': {
+  endpoints: {
+    'innsending.prefillData': {
+      'usa-prefill': {
         json: prefillData({
           sokerFornavn: 'John',
           sokerEtternavn: 'Doe',

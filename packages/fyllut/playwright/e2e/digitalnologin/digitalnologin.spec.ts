@@ -161,8 +161,8 @@ test.describe('Digital no login', () => {
       await expect(page.getByRole('heading', { name: 'Dine opplysninger' })).toBeVisible();
     });
 
-    test('redirects user if ID upload returns 403', async ({ page, useScenario }) => {
-      await useScenario('upload-forbidden');
+    test('redirects user if ID upload returns 403', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.uploadFile', { status: 403, json: { errorCode: 'FORBIDDEN' } });
       await page.getByLabel('Norsk pass').check();
 
       await uploadFile(page, page.getByRole('button', { name: 'Velg fil', exact: true }), textFile('test.txt'), 403);

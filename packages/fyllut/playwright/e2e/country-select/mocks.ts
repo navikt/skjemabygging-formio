@@ -1,5 +1,5 @@
 import { defineSpecMocks } from '@mocks/builders';
-import { countrySelectForm, countrySelectTranslations } from './form';
+import { countrySelectForm, countrySelectTranslations } from './forms/countryselect';
 
 export default defineSpecMocks({
   forms: [{ form: countrySelectForm(), translations: countrySelectTranslations() }],

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@test';
 import { nextStep, saveAndContinue, skyraSurvey, uxSignalsEmbed, visitForm } from '../../helpers/form';
-import { SKYRA_SURVEY_SLUG } from './form';
+import { SKYRA_SURVEY_SLUG } from './forms/receiptsurveysskyra';
 
 const TINY_FILE = { name: 'small-file.txt', mimeType: 'text/plain', buffer: Buffer.from('small file') };
 const NO_LOGIN_FORM_PATH = 'receiptsurveysnologin';

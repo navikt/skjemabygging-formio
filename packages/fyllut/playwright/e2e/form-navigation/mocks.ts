@@ -1,17 +1,25 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import {
-  formNavigationAttachmentsForm,
-  formNavigationCypress101Form,
-  formNavigationDigitalForm,
-  formNavigationDigitalNoAttachmentsForm,
-  formNavigationDigitalNoLoginForm,
-  formNavigationNoneForm,
-  formNavigationPaperForm,
-  formNavigationPaperNoCoverPageDigitalForm,
-  formNavigationPaperNoCoverPageForm,
-  formNavigationPaperNoCoverPagePaperForm,
-  translationsFor,
-} from './form';
+import { formNavigationAttachmentsForm } from './forms/formnavigationattachments';
+
+import { formNavigationCypress101Form } from './forms/formnavigationcypress101';
+
+import { formNavigationDigitalForm } from './forms/formnavigationdigital';
+
+import { formNavigationDigitalNoAttachmentsForm } from './forms/formnavigationdigitalnoattachments';
+
+import { formNavigationDigitalNoLoginForm } from './forms/formnavigationdigitalnologin';
+
+import { formNavigationNoneForm } from './forms/formnavigationnone';
+
+import { formNavigationPaperForm } from './forms/formnavigationpaper';
+
+import { formNavigationPaperNoCoverPageDigitalForm } from './forms/formnavigationpapernocoverpagedigital';
+
+import { formNavigationPaperNoCoverPageForm } from './forms/formnavigationpapernocoverpage';
+
+import { formNavigationPaperNoCoverPagePaperForm } from './forms/formnavigationpapernocoverpagepaper';
+
+import { translationsFor } from './forms/shared';
 
 const paperForm = formNavigationPaperForm();
 const digitalForm = formNavigationDigitalForm();

@@ -1,26 +1,28 @@
 import type { Request, Response } from 'express';
-import { compareBodies } from './compareBodies';
 import type { EndpointId } from './endpoints';
 import type { DefaultContext, Endpoint } from './endpoints/endpoint';
-import type { EndpointMock, MockResponse } from './types';
+import type { EndpointMock, MockResponse, ServerState } from './types';
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 const hasResponse = ({ status, json, text }: MockResponse) =>
   status !== undefined || json !== undefined || text !== undefined;
 
-const sendMockResponse = async (mock: MockResponse, req: Request, res: Response, sendDefault: () => Promise<void>) => {
+const recordRequest = (id: EndpointId, req: Request, state: ServerState) => {
+  const file = (req as Request & { file?: Express.Multer.File }).file;
+  const body = file ? { filename: file.originalname, mimetype: file.mimetype, size: file.size } : req.body;
+  state.requests.push({
+    endpoint: id,
+    method: req.method,
+    path: req.path,
+    query: req.query as Record<string, unknown>,
+    headers: req.headers,
+    body,
+  });
+};
+
+const sendMockResponse = async (mock: MockResponse, res: Response, sendDefault: () => Promise<void>) => {
   if (mock.delayMs) await wait(mock.delayMs);
-  if (mock.expectBody) {
-    const mismatches = compareBodies(req.body, mock.expectBody.body, mock.expectBody.exclude);
-    if (mismatches.length) {
-      console.error(
-        `${req.method} ${req.path}: unexpected request body at ${mismatches.map(({ path }) => path).join(', ')}`,
-      );
-      res.status(400).json({ message: 'Bad Request: Verification of request body failed', mismatches });
-      return;
-    }
-  }
   if (!hasResponse(mock)) {
     await sendDefault();
     return;
@@ -32,22 +34,22 @@ const sendMockResponse = async (mock: MockResponse, req: Request, res: Response,
   else res.end();
 };
 
-/** Picks the response: a single-endpoint override first, then the active scenario, then the endpoint default. */
+/** Picks the response: an active endpoint override first, then the endpoint default. */
 const findMock = (id: EndpointId, { state }: DefaultContext): { mock?: EndpointMock; source: string } => {
   const override = state.overrides.get(id);
-  if (override) return { mock: override, source: 'override' };
-  const scenarioMock = state.scenario?.scenario[id];
-  if (scenarioMock) return { mock: scenarioMock, source: `scenario ${state.scenario?.id}` };
-  return { source: 'default' };
+  if (!override) return { source: 'default' };
+  if (override.kind === 'variant') return { mock: override.variant.mock, source: `variant ${override.variant.id}` };
+  return { mock: override.response, source: 'override' };
 };
 
 const respond = async (id: EndpointId, endpoint: Endpoint, req: Request, res: Response, context: DefaultContext) => {
+  recordRequest(id, req, context.state);
   const sendDefault = async () => endpoint.respond(req, res, context);
   const { mock, source } = findMock(id, context);
   res.locals.mockSource = source;
   if (!mock) await sendDefault();
   else if (typeof mock === 'function') await mock(req, res, { ...context, sendDefault });
-  else await sendMockResponse(mock, req, res, sendDefault);
+  else await sendMockResponse(mock, res, sendDefault);
 };
 
 export { respond };

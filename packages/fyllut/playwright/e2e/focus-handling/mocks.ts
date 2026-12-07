@@ -1,5 +1,6 @@
 import { defineSpecMocks } from '@mocks/builders';
-import { errorFocusForm, errorFocusTranslations, focusHandlingForm, focusHandlingTranslations } from './form';
+import { focusHandlingForm, focusHandlingTranslations } from './forms/focushandling';
+import { errorFocusForm, errorFocusTranslations } from './forms/focushandlingerrorfocus';
 
 export default defineSpecMocks({
   forms: [

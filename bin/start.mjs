@@ -9,7 +9,7 @@
  *   node bin/start.mjs sendinn
  *   node bin/start.mjs fyllut --no-runtime-config
  *   node bin/start.mjs bygger --no-runtime-config
- *   node bin/start.mjs fyllut-new [--scenario <spec folder>/<scenario>]
+ *   node bin/start.mjs fyllut-new
  *
  *   pnpm start:fyllut:mocks
  *   pnpm start:fyllut:mocks-new
@@ -88,13 +88,7 @@ const fyllutCypressRuntimePath = resolve(repoRoot, 'packages/fyllut/.runtime/cyp
 const [target, ...args] = process.argv.slice(2);
 const normalizedArgs = args.filter((arg) => arg !== '--');
 const shouldWriteRuntimeConfig = !normalizedArgs.includes('--no-runtime-config');
-const scenarioIndex = normalizedArgs.indexOf('--scenario');
-const scenario = scenarioIndex === -1 ? undefined : normalizedArgs[scenarioIndex + 1];
-const unknownArgs = normalizedArgs.filter(
-  (arg, index) =>
-    arg !== '--no-runtime-config' && (scenarioIndex === -1 || ![scenarioIndex, scenarioIndex + 1].includes(index)),
-);
-const hasInvalidScenarioArg = scenarioIndex !== -1 && (target !== 'fyllut-new' || !scenario);
+const unknownArgs = normalizedArgs.filter((arg) => arg !== '--no-runtime-config');
 
 const configs = {
   fyllut: async () => {
@@ -146,7 +140,7 @@ const configs = {
       repoRoot,
       ports: [mockPort, backendPort, frontendPort],
       mockServer: 'scenario',
-      mockArgs: ['--watch', ...(scenario ? ['--scenario', scenario] : [])],
+      mockArgs: ['--watch'],
     });
     return {
       commands: serverConfig.commands,
@@ -218,10 +212,10 @@ const configs = {
   },
 };
 
-if (!configs[target] || unknownArgs.length > 0 || hasInvalidScenarioArg) {
+if (!configs[target] || unknownArgs.length > 0) {
   console.error(
     'Usage: node bin/start.mjs <fyllut|bygger|sendinn> [--no-runtime-config]\n' +
-      '       node bin/start.mjs fyllut-new [--scenario <spec folder>/<scenario>]',
+      '       node bin/start.mjs fyllut-new',
   );
   process.exit(1);
 }

@@ -1,5 +1,8 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { mellomlagringNestedValuesForm, mellomlagringNestedValuesTranslations } from './form';
+import {
+  mellomlagringNestedValuesForm,
+  mellomlagringNestedValuesTranslations,
+} from './forms/mellomlagringnestedvalues';
 
 const form = mellomlagringNestedValuesForm();
 

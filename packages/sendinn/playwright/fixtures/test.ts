@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 import { createSendinnServerConfig } from '../../../../bin/sendinn-server-config.mjs';
 import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
@@ -9,6 +9,7 @@ const test = base.extend<AppFixtures & { signIn: () => Promise<void> }, AppWorke
   ...createAppFixtures<Page>({
     app: 'sendinn',
     createServerConfig: createSendinnServerConfig,
+    expect,
   }),
   signIn: async ({ page }, use) => {
     await use(() => page.setExtraHTTPHeaders(signedInHeaders));

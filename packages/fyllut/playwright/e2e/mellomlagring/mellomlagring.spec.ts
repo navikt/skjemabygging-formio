@@ -228,15 +228,15 @@ test.describe('Mellomlagring', () => {
       await expect(page.getByText('introPage.selfDeclaration.inputLabel')).toHaveCount(0);
     });
 
-    test('redirects to form not found page when draft is not found', async ({ page, useScenario }) => {
-      await useScenario('draft-not-found');
+    test('redirects to form not found page when draft is not found', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.getDraft', { status: 404, json: { errorCode: 'NOT_FOUND' } });
       await visitForm(page, `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${VALID_MAIN_ID}`);
 
       await expect(page).toHaveURL(/\/fyllut\/soknad-ikke-funnet$/);
     });
 
-    test('shows an error when deleting mellomlagring fails', async ({ page, useScenario }) => {
-      await useScenario('delete-draft-failure');
+    test('shows an error when deleting mellomlagring fails', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.deleteDigitalApplication', { status: 500, json: { message: 'Delete failed' } });
       await visitForm(page, `/fyllut/mellomlagringmain/gave?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`);
       await expect(page.getByRole('radiogroup', { name: 'Ønsker du å få gaven innpakket' })).toBeVisible();
 
@@ -256,8 +256,8 @@ test.describe('Mellomlagring', () => {
       await expect(page.getByText(DELETE_DRAFT_ERROR)).toBeVisible();
     });
 
-    test('shows an error when saving mellomlagring before cancelling fails', async ({ page, useScenario }) => {
-      await useScenario('update-draft-failure');
+    test('shows an error when saving mellomlagring before cancelling fails', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.updateDraft', { status: 500, json: { message: 'Update failed' } });
       await visitForm(page, `/fyllut/mellomlagringmain/gave?sub=digital&innsendingsId=${UPDATE_ERROR_ID}&lang=nb-NO`);
       await expect(page.getByRole('radiogroup', { name: 'Ønsker du å få gaven innpakket' })).toBeVisible();
 
@@ -455,8 +455,8 @@ test.describe('Mellomlagring', () => {
         await expect(page.getByText('Takk for hjelpen!')).toBeVisible();
       });
 
-      test('shows an error when deleting mellomlagring from summary fails', async ({ page, useScenario }) => {
-        await useScenario('delete-draft-failure');
+      test('shows an error when deleting mellomlagring from summary fails', async ({ page, mockEndpoint }) => {
+        await mockEndpoint('innsending.deleteDigitalApplication', { status: 500, json: { message: 'Delete failed' } });
         await visitForm(
           page,
           `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`,
@@ -478,8 +478,8 @@ test.describe('Mellomlagring', () => {
         await expect(page.getByText(DELETE_DRAFT_ERROR)).toBeVisible();
       });
 
-      test('shows an error when saving mellomlagring from summary fails', async ({ page, useScenario }) => {
-        await useScenario('update-draft-failure');
+      test('shows an error when saving mellomlagring from summary fails', async ({ page, mockEndpoint }) => {
+        await mockEndpoint('innsending.updateDraft', { status: 500, json: { message: 'Update failed' } });
         await visitForm(
           page,
           `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${UPDATE_ERROR_ID}&lang=nb-NO`,

@@ -1,5 +1,6 @@
 import { defineSpecMocks } from '@mocks/builders';
-import { formGroupForm, formGroupNestedForm, formGroupNestedTranslations, formGroupTranslations } from './form';
+import { formGroupForm, formGroupTranslations } from './forms/formgroup';
+import { formGroupNestedForm, formGroupNestedTranslations } from './forms/formgroupnested';
 
 export default defineSpecMocks({
   forms: [

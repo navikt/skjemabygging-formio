@@ -7,34 +7,36 @@ the server itself: endpoints, the admin API and when to change the server.
 FyllUt uses the scenario mock server in `mocks/server/`. Sendinn and Cypress
 still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 
-## FyllUt: spec folders and scenarios
+## FyllUt: spec folders and endpoint overrides
 
 Each spec has its own folder with the mock data it needs:
 
 ```text
-packages/fyllut/playwright/e2e/data-fetcher/
-  data-fetcher.spec.ts
-  form.ts       form definition, built with the builders in mocks/builders/form
-  mocks.ts      forms, drafts and scenarios for this spec, built with mocks/builders
+packages/fyllut/playwright/e2e/your-information/
+  your-information.spec.ts
+  forms/
+    yourinformation.ts   one file per form, named after its form path
+  mocks.ts               forms, drafts and named endpoint variants for this spec
+  expected.ts            large expected upstream request payloads (optional)
 ```
 
-`mocks.ts` exports `defineSpecMocks({ forms, drafts, scenarios })`:
+`mocks.ts` exports `defineSpecMocks({ forms, drafts, endpoints })`:
 
 ```ts
 export default defineSpecMocks({
-    forms: [{ form: dataFetcherForm(), translations: dataFetcherTranslations() }],
-    scenarios: {
-        'no-activities': {
-            'registerData.activities': { json: [] },
+    forms: [{ form: yourInformationForm(), translations: yourInformationTranslations() }],
+    endpoints: {
+        'innsending.prefillData': {
+            'foreign-address': { json: prefillData({/* ... */}) },
         },
     },
 });
 ```
 
 - Every form path starts with the folder name without separators. The form in
-  `data-fetcher/` is `datafetcher`. The server refuses
-  to start when a path breaks this rule, or when two spec folders define the
-  same form path or draft ID.
+  `data-fetcher/` is `datafetcher`. The server refuses to start when a path
+  breaks this rule, or when two spec folders define the same form path or draft
+  ID.
 - A folder name that starts with `static` is not allowed, because Vite serves
   `/fyllut/static*` as files.
 - A form path can't be a Fyllut route, such as `api`, `config` or `404`. The
@@ -45,19 +47,30 @@ export default defineSpecMocks({
   imports work.
 - The aliases are `paths` in `mocks/tsconfig.json`, which tsx uses when the
   mock server loads `mocks.ts`, and in the app's Playwright tsconfig, which
-  type-checks them. Spec files do not import `mocks.ts` or `form.ts`, so only
-  the mock server resolves the aliases at runtime.
-- A scenario maps endpoint IDs to responses. The IDs are the keys in
-  `mocks/server/endpoints/`. When a test gets a 501, the backend calls an
-  endpoint the server does not know. `mocks/server/README.md` describes how to
-  add it. A response has `status`, `json`, `text`,
-  `headers`, `delayMs` or `expectBody`. A response with only `expectBody` or
-  `delayMs` checks or delays the request and then gives the default response.
-- Call `useScenario('<name>')` before the action that triggers the call.
-  The fixture finds the scenario in the `mocks.ts` next to the spec.
-- The server answers in this order: an override set from the terminal, the
-  active scenario, then the default response for the endpoint. A request that
-  no endpoint handles gets 501, and the server log names the path.
+  type-checks them.
+- Override an endpoint in a test with `mockEndpoint(endpointId, override)`
+  before the action that triggers the call. The endpoint IDs are the keys in
+  `mocks/server/endpoints/endpointIds.ts`. When a test gets a 501, the backend
+  calls an endpoint the server does not know. `mocks/server/README.md`
+  describes how to add it.
+    - Pass an inline `MockResponse` for simple status codes or small bodies,
+      such as `await mockEndpoint('innsending.prefillData', { status: 500 })`
+      or `await mockEndpoint('registerData.activities', { json: [] })`.
+    - Pass a named variant defined under `endpoints[endpointId]` in the spec's
+      `mocks.ts` when the response has a larger payload or needs a custom
+      handler function, such as
+      `await mockEndpoint('innsending.prefillData', 'foreign-address')`.
+    - Pass `'default'` to remove an override mid-test and fall back to the
+      endpoint's default response. Variant names in `mocks.ts` cannot be
+      `'default'`.
+    - Multiple `mockEndpoint` calls compose independently: overriding one
+      endpoint leaves other overrides in place.
+- A `MockResponse` accepts `status`, `json`, `text`, `headers` and `delayMs`.
+  A response with only `delayMs` delays the request and then gives the default
+  response.
+- The server answers in this order: an active override for the endpoint, then
+  the default response for the endpoint. A request that no endpoint handles
+  gets 501, and the server log names the path.
 - Write saved drafts, prefill data and expected request bodies with the
   builders in `mocks/builders/index.ts`, not as JSON files. The builders are
   typed with the shared-domain types, so the type check fails when a shared
@@ -68,51 +81,52 @@ export default defineSpecMocks({
       form.
     - `prefillData({ ... })` returns prefill data for a synthetic person. Pass
       the values the test checks, so the reader finds them in `mocks.ts`. Return
-      it from a scenario: `'innsending.prefillData': { json: prefillData({ ... }) }`.
+      it from a named variant under `endpoints['innsending.prefillData']`.
     - `coverPageBody(form, { ... })` takes the form number and theme from the
       form. Write the values the app computes, such as titles and attachment
-      lists, in `mocks.ts`. A builder that computes them with the production
-      logic would make the test pass whatever the app sends.
-- A draft that the app creates or saves during a test belongs to that worker's
-  server and is removed before the next test.
+      lists, in `expected.ts` or the spec. A builder that computes them with the
+      production logic would make the test pass whatever the app sends.
+- Seeded `forms` and `drafts` are copied into mutable per-test state. Drafts
+  created, updated or deleted during a test belong to that worker's server and
+  are reset to the seeded catalogue before the next test.
 - The server serves only the forms from spec folders. The shared forms in
   `mocks/mocks/routes/formio-api.ts` are for Cypress and Sendinn, which use
   `@mocks-server`.
 - Run `pnpm --dir mocks exec tsx server/index.ts --specs packages/fyllut/playwright/e2e --check` to check the mock
   data without starting servers.
 
-An automatic fixture resets the scenario, the overrides and the saved drafts
-before each test. A test does not clean up after itself.
+An automatic fixture restores seeded forms and drafts and clears endpoint
+overrides and recorded requests before each test. A test does not clean up
+after itself.
 
 Use `page.route` only to change a response between the browser and FyllUt's
 own backend that no upstream response can produce. Prefer an upstream
 response, so the test covers the backend too.
 
-## FyllUt: upstream request bodies
+## FyllUt: upstream request assertions
 
-To check the body that the backend sends to an upstream service, give the
-endpoint an `expectBody` in a scenario. The server compares the request with
-`body`, leaves out the dot paths in `exclude`, and answers 400 with the
-differences when they do not match. The backend gets the 400, so the app
-does not reach the state the test expects next. The server log names the
-paths that differ.
+The mock server records every handled upstream request in memory. Assert the
+body sent by the backend directly in the test with `expectMockRequest`:
 
 ```ts
-scenarios: {
-    ettersending: {
-        'proxy.foersteside': {
-            expectBody: {
-                body: coverPageBody(form, { foerstesidetype: 'ETTERSENDELSE', spraakkode: 'NB' /* ... */ }),
-            },
-        },
-    },
-},
+await expectMockRequest('innsending.submitNologin', expectedSubmission);
 ```
 
+- `expectMockRequest(endpointId, expectedBody, options?)` polls the mock server
+  until the request is recorded, asserts the body, and returns the
+  `RecordedRequest` so you can also assert headers, query parameters or absent
+  keys (for example `expect(request.body).not.toHaveProperty('bruker')`).
+- Partial matching (`toMatchObject`) is the default, so dynamic fields such as
+  generated IDs or timestamps need no exclude list. Pass `{ strict: true }` to
+  require an exact match (`toEqual`).
+- By default, `expectMockRequest` expects exactly one recorded request for the
+  endpoint. Pass `{ nth: 0 }` (0-based index) when a test triggers the same
+  endpoint multiple times, or call `await clearMockRequests()` before an action
+  to inspect only the new requests.
+- Keep small expected objects inline in the spec. Place large expected payloads
+  in a sibling `expected.ts` file next to the spec.
 - Write the expected body with a builder from `@mocks/builders` when one
   exists, and write out the values the test checks.
-- Leave out only values that change between runs, such as generated IDs.
-  Never leave out the field the test is about.
 
 ## Sendinn: route variants
 

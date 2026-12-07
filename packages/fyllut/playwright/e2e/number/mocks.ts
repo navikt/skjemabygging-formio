@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { numberForm, numberTranslations } from './form';
+import { numberForm, numberTranslations } from './forms/number';
 
 const form = numberForm();
 

@@ -31,7 +31,7 @@ const readSnapshot = async (adminURL: string) => {
 /**
  * Runs the server in a child process and restarts it when mock data changes. A check process loads the new data
  * first. When it fails, the old server keeps running with the last valid data. The restarted server gets the
- * active scenario, the overrides and the saved drafts from the old one.
+ * active endpoint overrides and the saved drafts from the old one.
  */
 const runWatcher = ({ entry, args, adminURL, watchDirs }: WatchOptions) => {
   const stateDir = mkdtempSync(join(tmpdir(), 'scenario-mocks-'));

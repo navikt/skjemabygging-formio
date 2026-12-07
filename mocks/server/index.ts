@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ADMIN_PATH, createApp } from './app';
 import { loadCatalogue } from './catalogue';
-import { activateScenario, createState, restoreSnapshot } from './state';
+import { createState, restoreSnapshot } from './state';
 import type { StateSnapshot } from './types';
 import { runWatcher } from './watch';
 
@@ -12,7 +12,6 @@ const repoRoot = resolve(__dirname, '../..');
 const usage = `Usage: tsx mocks/server/index.ts --specs <dir> --port <port> [options]
   --specs <dir>          Folder with spec folders that have a mocks.ts, for example packages/fyllut/playwright/e2e
   --host <host>          Default 127.0.0.1
-  --scenario <id>        Start with a scenario, for example data-fetcher/no-activities
   --watch                Reload when mock data changes, and keep the last valid data on errors
   --check                Load the mock data, report problems and exit`;
 
@@ -21,7 +20,6 @@ const { values } = parseArgs({
     port: { type: 'string' },
     host: { type: 'string', default: '127.0.0.1' },
     specs: { type: 'string' },
-    scenario: { type: 'string' },
     'state-file': { type: 'string' },
     watch: { type: 'boolean', default: false },
     check: { type: 'boolean', default: false },
@@ -45,25 +43,23 @@ const load = async () => {
 
 const check = async () => {
   const catalogue = await load();
+  const variantCount = [...catalogue.endpoints.values()].reduce((sum, variants) => sum + variants.size, 0);
   console.log(
-    `Mock data is valid: ${catalogue.forms.size} forms, ${catalogue.drafts.size} drafts, ${catalogue.scenarios.size} scenarios.`,
+    `Mock data is valid: ${catalogue.forms.size} forms, ${catalogue.drafts.size} drafts, ${variantCount} endpoint variants.`,
   );
 };
 
 const serve = async (port: number) => {
   const catalogue = await load();
-  const state = createState();
+  const state = createState(catalogue);
   if (values['state-file']) {
     const snapshot: StateSnapshot = JSON.parse(readFileSync(values['state-file'], 'utf-8'));
     const warning = restoreSnapshot(state, catalogue, snapshot);
     if (warning) console.warn(warning);
-  } else if (values.scenario && !activateScenario(state, catalogue, values.scenario)) {
-    fail(`Unknown scenario ${values.scenario}. Known scenarios:\n  ${[...catalogue.scenarios.keys()].join('\n  ')}`);
   }
 
   const server = createApp({ catalogue, state }).listen(port, values.host, () => {
-    const scenario = state.scenario ? ` with scenario ${state.scenario.id}` : '';
-    console.log(`Mock server listening on http://${values.host}:${port}${scenario}`);
+    console.log(`Mock server listening on http://${values.host}:${port}`);
   });
   server.on('error', (error) => fail(`Mock server failed: ${error.message}`));
   const stop = () => {

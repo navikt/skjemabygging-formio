@@ -5,8 +5,11 @@ const waitForActivities = (page: Page) =>
   page.waitForRequest((request) => new URL(request.url()).pathname.endsWith('/fyllut/api/register-data/activities'));
 
 test.describe('DataFetcher', () => {
-  test('shows a message instead of the activity picker when there are no activities', async ({ page, useScenario }) => {
-    await useScenario('no-activities');
+  test('shows a message instead of the activity picker when there are no activities', async ({
+    page,
+    mockEndpoint,
+  }) => {
+    await mockEndpoint('registerData.activities', { json: [] });
     const activities = waitForActivities(page);
     await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
     await activities;
@@ -14,8 +17,8 @@ test.describe('DataFetcher', () => {
     await expect(page.getByRole('group', { name: 'Aktivitetsvelger' })).toHaveCount(0);
   });
 
-  test('shows an error instead of the activity picker when the activity call fails', async ({ page, useScenario }) => {
-    await useScenario('activities-fail');
+  test('shows an error instead of the activity picker when the activity call fails', async ({ page, mockEndpoint }) => {
+    await mockEndpoint('registerData.activities', { status: 500, json: { message: 'Internal server error' } });
     const activities = waitForActivities(page);
     await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
     await activities;

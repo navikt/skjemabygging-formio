@@ -1,14 +1,17 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
+import { translationCypress101Form, translationCypress101Translations } from './forms/translationcypress101';
+
+import { translationSavedLanguageForm, translationSavedLanguageTranslations } from './forms/translationsavedlanguage';
+
 import {
-  translationCypress101Form,
-  translationCypress101Translations,
-  translationSavedLanguageForm,
   translationSavedLanguagePendingForm,
   translationSavedLanguagePendingTranslations,
-  translationSavedLanguageTranslations,
+} from './forms/translationsavedlanguagepending';
+
+import {
   translationUnpublishedLanguageForm,
   translationUnpublishedLanguageTranslations,
-} from './form';
+} from './forms/translationunpublishedlanguage';
 
 const savedPublishedForm = translationSavedLanguageForm();
 const savedPendingForm = translationSavedLanguagePendingForm();

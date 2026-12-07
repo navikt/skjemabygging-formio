@@ -1,14 +1,6 @@
 import { defineSpecMocks } from '@mocks/builders';
-import { dataFetcherForm, dataFetcherTranslations } from './form';
+import { dataFetcherForm, dataFetcherTranslations } from './forms/datafetcher';
 
 export default defineSpecMocks({
   forms: [{ form: dataFetcherForm(), translations: dataFetcherTranslations() }],
-  scenarios: {
-    'no-activities': {
-      'registerData.activities': { json: [] },
-    },
-    'activities-fail': {
-      'registerData.activities': { status: 500, json: { message: 'Internal server error' } },
-    },
-  },
 });

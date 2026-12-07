@@ -1,32 +1,60 @@
-import type { Catalogue, MockDraft, ServerState, StateSnapshot } from './types';
+import type { EndpointId } from './endpoints/endpointIds';
+import type { Catalogue, MockDraft, MockForm, MockResponse, ServerState, StateSnapshot } from './types';
 
-const createState = (): ServerState => ({ overrides: new Map(), drafts: new Map() });
+const seedForms = (catalogue: Catalogue): Map<string, MockForm> =>
+  new Map([...catalogue.forms.entries()].map(([path, { form, translations }]) => [path, { form, translations }]));
 
-const resetState = (state: ServerState) => {
-  state.scenario = undefined;
-  state.overrides.clear();
-  state.drafts.clear();
-};
+const seedDrafts = (catalogue: Catalogue): Map<string, MockDraft> =>
+  new Map([...catalogue.drafts.entries()].map(([id, { draft }]) => [id, draft]));
 
-const activateScenario = (state: ServerState, catalogue: Catalogue, id: string) => {
-  state.scenario = catalogue.scenarios.get(id);
-  return !!state.scenario;
-};
-
-const toSnapshot = (state: ServerState): StateSnapshot => ({
-  scenario: state.scenario?.id,
-  overrides: [...state.overrides],
-  drafts: [...state.drafts.values()],
+const createState = (catalogue: Catalogue): ServerState => ({
+  forms: seedForms(catalogue),
+  drafts: seedDrafts(catalogue),
+  overrides: new Map(),
+  requests: [],
 });
 
-/** Restores a snapshot after a reload. Returns a warning when the active scenario no longer exists. */
-const restoreSnapshot = (state: ServerState, catalogue: Catalogue, snapshot: StateSnapshot) => {
-  snapshot.overrides.forEach(([id, response]) => state.overrides.set(id, response));
-  snapshot.drafts.forEach((draft: MockDraft) => state.drafts.set(draft.innsendingsId, draft));
-  if (snapshot.scenario && !activateScenario(state, catalogue, snapshot.scenario)) {
-    return `Scenario ${snapshot.scenario} no longer exists and was cleared`;
-  }
-  return undefined;
+const resetState = (state: ServerState, catalogue: Catalogue) => {
+  state.forms = seedForms(catalogue);
+  state.drafts = seedDrafts(catalogue);
+  state.overrides.clear();
+  state.requests = [];
 };
 
-export { activateScenario, createState, resetState, restoreSnapshot, toSnapshot };
+const activateEndpointVariant = (state: ServerState, catalogue: Catalogue, endpoint: EndpointId, variantId: string) => {
+  const variant = catalogue.endpoints.get(endpoint)?.get(variantId);
+  if (!variant) return false;
+  state.overrides.set(endpoint, { kind: 'variant', variant });
+  return true;
+};
+
+const setInlineOverride = (state: ServerState, endpoint: EndpointId, response: MockResponse) => {
+  state.overrides.set(endpoint, { kind: 'inline', response });
+};
+
+const toSnapshot = (state: ServerState, catalogue: Catalogue): StateSnapshot => ({
+  overrides: [...state.overrides.entries()].map(([id, override]) => [
+    id,
+    override.kind === 'variant' ? { variant: override.variant.id } : override.response,
+  ]),
+  // Only carry runtime-created or runtime-modified drafts across a --watch reload so edits to seeded mocks take effect.
+  drafts: [...state.drafts.values()].filter((draft) => catalogue.drafts.get(draft.innsendingsId)?.draft !== draft),
+});
+
+/** Restores a snapshot after a reload. Returns warnings for any endpoint variants that no longer exist. */
+const restoreSnapshot = (state: ServerState, catalogue: Catalogue, snapshot: StateSnapshot) => {
+  const warnings: string[] = [];
+  snapshot.overrides.forEach(([id, entry]) => {
+    if ('variant' in entry && typeof entry.variant === 'string') {
+      if (!activateEndpointVariant(state, catalogue, id, entry.variant)) {
+        warnings.push(`Endpoint variant ${id} -> ${entry.variant} no longer exists and was cleared`);
+      }
+    } else {
+      setInlineOverride(state, id, entry as MockResponse);
+    }
+  });
+  snapshot.drafts.forEach((draft: MockDraft) => state.drafts.set(draft.innsendingsId, draft));
+  return warnings.length ? warnings.join('\n') : undefined;
+};
+
+export { activateEndpointVariant, createState, resetState, restoreSnapshot, setInlineOverride, toSnapshot };

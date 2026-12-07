@@ -1,6 +1,7 @@
 import type { SendInnApplication, SendInnMainDocument, Submission } from '@navikt/skjemadigitalisering-shared-domain';
 import type { Request, Response } from 'express';
-import type { EndpointId } from './endpoints';
+import type { EndpointId } from './endpoints/endpointIds';
+import type { MockResponse, RecordedRequest } from './mockTypes';
 
 type MockFormDefinition = { path: string; title?: string; [key: string]: unknown };
 
@@ -26,26 +27,6 @@ type MockDraft = Omit<SendInnApplication, 'innsendingsId' | 'hoveddokumentVarian
   skalSlettesDato?: string;
 };
 
-type ExpectedBody = {
-  body: unknown;
-  /** Dot paths left out of the comparison, such as `attachments.fileIds`. */
-  exclude?: string[];
-};
-
-/**
- * A fixed response. Without status, json and text the endpoint's default response is sent,
- * so `{ expectBody }` checks the request body and `{ delayMs }` slows the default response down.
- */
-type MockResponse = {
-  status?: number;
-  json?: unknown;
-  text?: string;
-  headers?: Record<string, string>;
-  delayMs?: number;
-  /** Responds 400 with the differing paths when the request body does not match. */
-  expectBody?: ExpectedBody;
-};
-
 type MockHandlerContext = {
   catalogue: Catalogue;
   state: ServerState;
@@ -57,49 +38,62 @@ type MockHandler = (req: Request, res: Response, context: MockHandlerContext) =>
 
 type EndpointMock = MockResponse | MockHandler;
 
-type Scenario = Partial<Record<EndpointId, EndpointMock>>;
+type EndpointVariants = Partial<Record<EndpointId, Record<string, EndpointMock>>>;
 
 /** The default export of a spec folder's mocks.ts. */
 type SpecMocks = {
   forms?: MockForm[];
   drafts?: MockDraft[];
-  scenarios?: Record<string, Scenario>;
+  endpoints?: EndpointVariants;
 };
 
 type CatalogueForm = MockForm & { owner: string };
 type CatalogueDraft = { draft: MockDraft; owner: string };
-type CatalogueScenario = { id: string; owner: string; scenario: Scenario };
+type CatalogueEndpointVariant = { id: string; endpoint: EndpointId; owner: string; mock: EndpointMock };
 
 type Catalogue = {
   forms: Map<string, CatalogueForm>;
   drafts: Map<string, CatalogueDraft>;
-  scenarios: Map<string, CatalogueScenario>;
+  /** Endpoint variants keyed by endpoint id, then `${specId}/${variantName}`. */
+  endpoints: Map<EndpointId, Map<string, CatalogueEndpointVariant>>;
 };
+
+type ActiveOverride =
+  { kind: 'inline'; response: MockResponse } | { kind: 'variant'; variant: CatalogueEndpointVariant };
 
 type ServerState = {
-  scenario?: CatalogueScenario;
-  overrides: Map<EndpointId, MockResponse>;
-  /** Drafts that the backend created or updated during the run, by innsendingsId. */
+  /** Mutable per-test forms store, seeded from catalogue.forms on create/reset. */
+  forms: Map<string, MockForm>;
+  /** Mutable per-test drafts store, seeded from catalogue.drafts on create/reset. */
   drafts: Map<string, MockDraft>;
+  /** Active per-endpoint overrides, by endpoint id. */
+  overrides: Map<EndpointId, ActiveOverride>;
+  /** Upstream requests recorded during the current test. */
+  requests: RecordedRequest[];
 };
 
-/** The part of the state that survives a reload: everything except handler functions. */
+type SerializedOverride = { variant: string } | MockResponse;
+
+/** The part of the state that survives a reload: everything except inline handler functions. */
 type StateSnapshot = {
-  scenario?: string;
-  overrides: [EndpointId, MockResponse][];
+  overrides: [EndpointId, SerializedOverride][];
   drafts: MockDraft[];
 };
 
 export type {
+  ActiveOverride,
   Catalogue,
+  CatalogueEndpointVariant,
   EndpointMock,
+  EndpointVariants,
   MockDraft,
   MockDraftDocument,
   MockForm,
   MockFormDefinition,
   MockFormTranslations,
   MockResponse,
-  Scenario,
+  RecordedRequest,
+  SerializedOverride,
   ServerState,
   SpecMocks,
   StateSnapshot,

@@ -1,12 +1,7 @@
 import { defineSpecMocks } from '@mocks/builders';
-import {
-  datePickerAdvancedForm,
-  datePickerAdvancedTranslations,
-  datePickerCrossPageForm,
-  datePickerCrossPageTranslations,
-  datePickerForm,
-  datePickerTranslations,
-} from './form';
+import { datePickerForm, datePickerTranslations } from './forms/datepicker';
+import { datePickerAdvancedForm, datePickerAdvancedTranslations } from './forms/datepickeradvanced';
+import { datePickerCrossPageForm, datePickerCrossPageTranslations } from './forms/datepickercrosspage';
 
 export default defineSpecMocks({
   forms: [

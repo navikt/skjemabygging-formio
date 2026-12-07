@@ -1,5 +1,15 @@
 import { expect, skipUnlessBuilt, test, type Locator, type Page } from '@test';
 import { nextStep, showAllSteps, visitForm } from '../../helpers/form';
+import {
+  expectedPdfWithFnr,
+  expectedPdfWithoutFnr,
+  expectedPdfWithSignatureAndAttachments,
+  expectedSubmissionWithFnr,
+  expectedSubmissionWithMultipleOtherAttachments,
+  expectedSubmissionWithoutFnr,
+  expectedSubmissionWithoutHiddenAttachment,
+  expectedSubmissionWithSignatureAndAttachments,
+} from './expected';
 
 const TINY_JPEG = Buffer.from(
   '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
@@ -98,8 +108,7 @@ test.describe('Digital submission without user login', () => {
       await expectPageHeader(page, 'Vedlegg');
     });
 
-    test('submits application successfully and renders nologin receipt', async ({ page, useScenario }) => {
-      await useScenario('submit-tc02');
+    test('submits application successfully and renders nologin receipt', async ({ page, expectMockRequest }) => {
       const uploadButtons = page.getByRole('button', { name: 'Velg fil', exact: true });
 
       await page
@@ -128,6 +137,7 @@ test.describe('Digital submission without user login', () => {
       await expectPageHeader(page, 'Oppsummering');
 
       expect((await submitNoLogin(page)).status()).toBe(200);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithMultipleOtherAttachments);
       await expect(page).toHaveURL(/\/kvittering/);
       await expectPageHeader(page, 'Kvittering');
       await expect(page.getByRole('button', { name: 'Utskriftsvennlig versjon' })).toBeVisible();
@@ -192,8 +202,7 @@ test.describe('Digital submission without user login', () => {
       await expect(page.getByRole('heading', { level: 2, name: 'Dine opplysninger' })).toBeVisible();
     });
 
-    test('uses "your information" to identify user national identity number', async ({ page, useScenario }) => {
-      await useScenario('submit-tc06a');
+    test('uses "your information" to identify user national identity number', async ({ page, expectMockRequest }) => {
       await fillPersonalInfoWithFnr(page);
       await nextStep(page);
 
@@ -210,11 +219,12 @@ test.describe('Digital submission without user login', () => {
       await nextStep(page);
 
       expect((await submitNoLogin(page)).status()).toBe(200);
+      await expectMockRequest('familiePdf.createPdf', expectedPdfWithFnr);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithFnr);
       await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
     });
 
-    test('supports user without national identity number', async ({ page, useScenario }) => {
-      await useScenario('submit-tc06b');
+    test('supports user without national identity number', async ({ page, expectMockRequest }) => {
       await page.getByRole('textbox', { name: 'Fornavn' }).fill('Ola');
       await page.getByRole('textbox', { name: 'Etternavn' }).fill('Nordmann');
       await page
@@ -246,6 +256,9 @@ test.describe('Digital submission without user login', () => {
       await nextStep(page);
 
       expect((await submitNoLogin(page)).status()).toBe(200);
+      await expectMockRequest('familiePdf.createPdf', expectedPdfWithoutFnr);
+      const submission = await expectMockRequest('innsending.submitNologin', expectedSubmissionWithoutFnr);
+      expect(submission.body).not.toHaveProperty('bruker');
       await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
     });
   });
@@ -289,8 +302,11 @@ test.describe('Digital submission without user login', () => {
         .check();
     });
 
-    test('shows service unavailable error when id upload fails', async ({ page, useScenario }) => {
-      await useScenario('upload-service-unavailable');
+    test('shows service unavailable error when id upload fails', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.uploadFile', {
+        status: 503,
+        json: { message: 'NOLOGIN is not available', errorCode: 'temporarilyUnavailable' },
+      });
       const upload = page.waitForResponse(
         (response) =>
           response.request().method() === 'POST' &&
@@ -310,8 +326,11 @@ test.describe('Digital submission without user login', () => {
       ).toBeVisible();
     });
 
-    test('shows service unavailable error when submission fails', async ({ page, useScenario }) => {
-      await useScenario('submit-service-unavailable');
+    test('shows service unavailable error when submission fails', async ({ page, mockEndpoint }) => {
+      await mockEndpoint('innsending.submitNologin', {
+        status: 503,
+        json: { message: 'NOLOGIN is not available', errorCode: 'temporarilyUnavailable' },
+      });
       await uploadFile(page, page.getByRole('button', { name: 'Velg fil', exact: true }).first(), {
         name: 'id-billy-bruker.jpg',
         mimeType: 'image/jpeg',
@@ -536,9 +555,10 @@ test.describe('Digital submission without user login', () => {
       await nextStep(page);
     });
 
-    test('includes signature and lists attachments in pdf and submits application', async ({ page, useScenario }) => {
-      await useScenario('submit-tc01');
-
+    test('includes signature and lists attachments in pdf and submits application', async ({
+      page,
+      expectMockRequest,
+    }) => {
       await page
         .getByRole('radiogroup', { name: /^Vedlegg med masse greier/ })
         .getByRole('radio', { name: 'Jeg har levert denne dokumentasjonen tidligere' })
@@ -562,6 +582,8 @@ test.describe('Digital submission without user login', () => {
       await nextStep(page);
 
       expect((await submitNoLogin(page)).status()).toBe(200);
+      await expectMockRequest('familiePdf.createPdf', expectedPdfWithSignatureAndAttachments);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithSignatureAndAttachments);
       await expect(page).toHaveURL(/\/kvittering/);
       await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Uinnlogget søknad' })).toBeVisible();
@@ -572,10 +594,8 @@ test.describe('Digital submission without user login', () => {
 
     test('does not include file for attachment that was hidden by condition after upload', async ({
       page,
-      useScenario,
+      expectMockRequest,
     }) => {
-      await useScenario('submit-tc05');
-
       await page
         .getByRole('radiogroup', { name: /^Vedlegg med masse greier/ })
         .getByRole('radio', { name: 'Jeg har levert denne dokumentasjonen tidligere' })
@@ -609,6 +629,7 @@ test.describe('Digital submission without user login', () => {
       await nextStep(page);
 
       expect((await submitNoLogin(page)).status()).toBe(200);
+      await expectMockRequest('innsending.submitNologin', expectedSubmissionWithoutHiddenAttachment);
       await expect(page).toHaveURL(/\/kvittering/);
       await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Uinnlogget søknad' })).toBeVisible();

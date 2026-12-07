@@ -1,18 +1,15 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import {
-  dataGridContainerForm,
-  dataGridContainerTranslations,
-  dataGridFieldsetsForm,
-  dataGridFieldsetsTranslations,
-  dataGridForm,
-  dataGridLogicForm,
-  dataGridLogicTranslations,
-  dataGridOptionalForm,
-  dataGridOptionalTranslations,
-  dataGridReactForm,
-  dataGridReactTranslations,
-  dataGridTranslations,
-} from './form';
+import { dataGridContainerForm, dataGridContainerTranslations } from './forms/datagridcontainer';
+
+import { dataGridFieldsetsForm, dataGridFieldsetsTranslations } from './forms/datagridfieldsets';
+
+import { dataGridForm, dataGridTranslations } from './forms/datagrid';
+
+import { dataGridLogicForm, dataGridLogicTranslations } from './forms/datagridlogic';
+
+import { dataGridOptionalForm, dataGridOptionalTranslations } from './forms/datagridoptional';
+
+import { dataGridReactForm, dataGridReactTranslations } from './forms/datagridreact';
 
 const containerForm = dataGridContainerForm();
 

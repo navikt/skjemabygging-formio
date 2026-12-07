@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { rendererInitializationForm, rendererInitializationTranslations } from './form';
+import { rendererInitializationForm, rendererInitializationTranslations } from './forms/rendererinitialization';
 
 const form = rendererInitializationForm();
 const savedDraftId = 'a5230708-d0b1-4d2f-b30a-6c6519e67027';
@@ -23,9 +23,9 @@ const encodedSavedDraft = {
 export default defineSpecMocks({
   forms: [{ form, translations: rendererInitializationTranslations() }],
   drafts: [savedDraft],
-  scenarios: {
-    'saved-draft': {
-      'innsending.createDraft': { status: 201, json: encodedSavedDraft },
+  endpoints: {
+    'innsending.createDraft': {
+      'saved-draft': { status: 201, json: encodedSavedDraft },
     },
   },
 });

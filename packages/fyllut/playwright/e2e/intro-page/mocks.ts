@@ -1,12 +1,14 @@
 import { defineSpecMocks } from '@mocks/builders';
 import { getMockTranslationsFromForm } from '@mocks/builders/form';
-import {
-  introPageDigitalNoLoginDeadlineForm,
-  introPageMultipleSubTypesForm,
-  introPageOnlyPaperNoCoverPageForm,
-  introPagePaperForm,
-  introPagePaperNoCoverPageStaticPdfForm,
-} from './form';
+import { introPageDigitalNoLoginDeadlineForm } from './forms/intropagedigitalnologindeadline';
+
+import { introPageMultipleSubTypesForm } from './forms/intropagemultiplesubtypes';
+
+import { introPageOnlyPaperNoCoverPageForm } from './forms/intropageonlypapernocoverpage';
+
+import { introPagePaperForm } from './forms/intropagepaper';
+
+import { introPagePaperNoCoverPageStaticPdfForm } from './forms/intropagepapernocoverpagestaticpdf';
 
 const paperForm = introPagePaperForm();
 const onlyPaperNoCoverPageForm = introPageOnlyPaperNoCoverPageForm();

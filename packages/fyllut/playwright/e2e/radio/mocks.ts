@@ -1,5 +1,5 @@
 import { defineSpecMocks, draft } from '@mocks/builders';
-import { radioForm, radioTranslations } from './form';
+import { radioForm, radioTranslations } from './forms/radio';
 
 const form = radioForm();
 

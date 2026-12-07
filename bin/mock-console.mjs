@@ -1,16 +1,16 @@
 import { createInterface } from 'node:readline';
 
 const help = `Mock commands:
-  list                           Scenarios, drafts and the forms from spec folders
-  endpoints                      Endpoint ids that set and unset accept
-  state                          Active scenario, overrides and drafts saved during the run
-  use <scenario>                 Activate a scenario, for example data-fetcher/no-activities
-  use none                       Clear the scenario and keep the overrides and saved drafts
-  set <endpoint> <status> [json] Override one endpoint, for example set registerData.activities 200 []
-  unset <endpoint>               Remove the override for one endpoint
-  clear                          Remove all overrides
-  reset                          Remove the scenario, the overrides and the drafts saved during the run
-  help                           Show this list`;
+  list                             Endpoint variants, drafts and the forms from spec folders
+  endpoints                        Endpoint ids that use, set and unset accept
+  state                            Active overrides and drafts saved during the run
+  requests [endpoint]              Requests recorded during the run
+  use <endpoint> <variant>         Activate a named variant, for example use registerData.activities form-stepper/two-activities
+  set <endpoint> <status> [json]   Override one endpoint, for example set registerData.activities 200 []
+  unset <endpoint>                 Remove the override for one endpoint
+  clear                            Remove all overrides
+  reset                            Restore seeded forms and drafts, clear overrides and recorded requests
+  help                             Show this list`;
 
 const request = async (adminURL, method, path, body) => {
   const response = await fetch(`${adminURL}${path}`, {
@@ -25,9 +25,9 @@ const request = async (adminURL, method, path, body) => {
   return data;
 };
 
-const printList = ({ forms, drafts, scenarios }) => {
-  console.log('Scenarios:');
-  scenarios.forEach(({ id }) => console.log(`  ${id}`));
+const printList = ({ forms, drafts, variants }) => {
+  console.log('Endpoint variants:');
+  variants.forEach(({ endpoint, id }) => console.log(`  ${endpoint}  ${id}`));
   console.log('Drafts:');
   drafts.forEach(({ innsendingsId, owner }) => console.log(`  ${innsendingsId}  ${owner}`));
   console.log('Forms:');
@@ -45,6 +45,8 @@ const parseResponse = (status, body) => {
   }
 };
 
+const formatOverride = (entry) => (entry.variant ? entry.variant : (entry.status ?? 'default'));
+
 const commands = {
   help: async () => console.log(help),
   list: async (adminURL) => printList(await request(adminURL, 'GET', '/catalogue')),
@@ -53,24 +55,27 @@ const commands = {
     endpoints.forEach((id) => console.log(`  ${id}`));
   },
   state: async (adminURL) => {
-    const { scenario, overrides, drafts } = await request(adminURL, 'GET', '/state');
-    console.log(`Scenario: ${scenario ?? 'none'}`);
+    const { overrides, drafts } = await request(adminURL, 'GET', '/state');
     console.log(
-      `Overrides: ${overrides.map(([id, { status }]) => `${id} (${status ?? 'default'})`).join(', ') || 'none'}`,
+      `Overrides: ${overrides.map(([id, entry]) => `${id} (${formatOverride(entry)})`).join(', ') || 'none'}`,
     );
     console.log(
       `Drafts saved during the run: ${drafts.map(({ innsendingsId }) => innsendingsId).join(', ') || 'none'}`,
     );
   },
-  use: async (adminURL, [id]) => {
-    if (!id) throw new Error('Usage: use <scenario> or use none');
-    if (id === 'none') {
-      await request(adminURL, 'DELETE', '/scenario');
-      console.log('No scenario is active');
+  requests: async (adminURL, [endpoint]) => {
+    const query = endpoint ? `?endpoint=${encodeURIComponent(endpoint)}` : '';
+    const requests = await request(adminURL, 'GET', `/requests${query}`);
+    if (!requests.length) {
+      console.log('No recorded requests');
       return;
     }
-    await request(adminURL, 'PUT', '/scenario', { id });
-    console.log(`Scenario ${id} is active`);
+    requests.forEach(({ endpoint: id, method, path }, index) => console.log(`  [${index}] ${id}  ${method} ${path}`));
+  },
+  use: async (adminURL, [endpoint, variant]) => {
+    if (!endpoint || !variant) throw new Error('Usage: use <endpoint> <variant>');
+    await request(adminURL, 'PUT', `/endpoints/${endpoint}`, { variant });
+    console.log(`${endpoint} uses variant ${variant}`);
   },
   set: async (adminURL, [id, status, ...body]) => {
     if (!id || !status) throw new Error('Usage: set <endpoint> <status> [json]');
@@ -88,7 +93,7 @@ const commands = {
   },
   reset: async (adminURL) => {
     await request(adminURL, 'POST', '/reset');
-    console.log('Scenario, overrides and saved drafts removed');
+    console.log('Overrides, saved drafts and recorded requests reset');
   },
 };
 
