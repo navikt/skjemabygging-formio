@@ -103,8 +103,9 @@ Change the code here only when the mock server itself must answer differently:
   service gets a new folder, added to `endpoints/index.ts` and
   `endpoints/endpointIds.ts`.
 - **A default response must change for every test.** Change it in the service
-  folder. A response that only some tests need belongs in `mockEndpoint`
-  inline or in `endpoints` inside `mocks.ts`.
+  folder. A response that only some tests need belongs in `endpoints` inside
+  `mocks.ts`. Only a status, a delay or empty data may go inline in
+  `mockEndpoint`.
 - **A variant needs a kind of response that `MockResponse` in `mockTypes.ts`
   cannot express.** A named variant in `mocks.ts` can also use a function,
   which gets the request, the response and `sendDefault`. Prefer that before
@@ -144,7 +145,7 @@ endpoint ids without importing Express. `index.ts` merges the services.
 | `state.ts`           | Mutable forms, drafts, endpoint overrides and recorded requests. |
 | `admin.ts`           | Admin API under `/__admin`.                                      |
 | `watch.ts`           | Reloads in manual runs and keeps the last valid data.            |
-| `mockTypes.ts`       | Zero-dependency `MockResponse` and `RecordedRequest` types.      |
+| `mockTypes.ts`       | Zero-dependency response and `RecordedRequest` types.            |
 | `defineSpecMocks.ts` | Typed default export for `mocks.ts`.                             |
 | `endpoints/`         | One folder for each upstream service. See "Endpoints".           |
 

@@ -258,14 +258,14 @@ test.describe('Mellomlagring', () => {
     });
 
     test('redirects to form not found page when draft is not found', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.getDraft', { status: 404, json: { errorCode: 'NOT_FOUND' } });
+      await mockEndpoint('innsending.getDraft', { status: 404 });
       await visitForm(page, `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${VALID_MAIN_ID}`);
 
       await expect(page).toHaveURL(/\/fyllut\/soknad-ikke-funnet$/);
     });
 
     test('shows an error when deleting mellomlagring fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.deleteDigitalApplication', { status: 500, json: { message: 'Delete failed' } });
+      await mockEndpoint('innsending.deleteDigitalApplication', { status: 500 });
       await visitForm(page, `/fyllut/mellomlagringmain/gave?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`);
       await expect(page.getByRole('radiogroup', { name: 'Ønsker du å få gaven innpakket' })).toBeVisible();
 
@@ -286,7 +286,7 @@ test.describe('Mellomlagring', () => {
     });
 
     test('shows an error when saving mellomlagring before cancelling fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('innsending.updateDraft', { status: 500, json: { message: 'Update failed' } });
+      await mockEndpoint('innsending.updateDraft', { status: 500 });
       await visitForm(page, `/fyllut/mellomlagringmain/gave?sub=digital&innsendingsId=${UPDATE_ERROR_ID}&lang=nb-NO`);
       await expect(page.getByRole('radiogroup', { name: 'Ønsker du å få gaven innpakket' })).toBeVisible();
 
@@ -489,7 +489,7 @@ test.describe('Mellomlagring', () => {
       });
 
       test('shows an error when deleting mellomlagring from summary fails', async ({ page, mockEndpoint }) => {
-        await mockEndpoint('innsending.deleteDigitalApplication', { status: 500, json: { message: 'Delete failed' } });
+        await mockEndpoint('innsending.deleteDigitalApplication', { status: 500 });
         await visitForm(
           page,
           `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`,
@@ -512,7 +512,7 @@ test.describe('Mellomlagring', () => {
       });
 
       test('shows an error when saving mellomlagring from summary fails', async ({ page, mockEndpoint }) => {
-        await mockEndpoint('innsending.updateDraft', { status: 500, json: { message: 'Update failed' } });
+        await mockEndpoint('innsending.updateDraft', { status: 500 });
         await visitForm(
           page,
           `/fyllut/mellomlagringmain/oppsummering?sub=digital&innsendingsId=${UPDATE_ERROR_ID}&lang=nb-NO`,
