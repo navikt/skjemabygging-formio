@@ -1,4 +1,5 @@
 import { expect, skipUnlessBuilt, test, type Page } from '@test';
+import { readDraftDocument } from '../../helpers/draft';
 import { editSummaryGroup, nextStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
 
 const VALID_MAIN_ID = '8e3c3621-76d7-4ebd-90d4-34448ebcccc3';
@@ -143,15 +144,24 @@ test.describe('Mellomlagring', () => {
   });
 
   test.describe('When submission method is "digital"', () => {
-    test('creates and updates mellomlagring across steps', async ({ page }) => {
+    test('creates and updates mellomlagring across steps', async ({ page, expectMockRequest, clearMockRequests }) => {
       await visitForm(page, '/fyllut/mellomlagringmain?sub=digital');
 
       const createDraft = page.waitForResponse(
         (response) => response.request().method() === 'POST' && response.url().includes('/fyllut/api/send-inn/soknad'),
       );
       await saveAndContinue(page);
-      expect((await createDraft).status()).toBe(200);
+      const createResponse = await createDraft;
+      expect(createResponse.status()).toBe(200);
+      const { innsendingsId } = await createResponse.json();
       await expect(page.getByRole('heading', { level: 2, name: 'Valgfrie opplysninger' })).toBeVisible();
+      const created = await expectMockRequest('innsending.createDraft', {
+        skjemanr: 'testMellomlagring',
+        skjemaPath: 'mellomlagringmain',
+        spraak: 'nb',
+        mellomlagringDager: 28,
+      });
+      expect(readDraftDocument(created).language).toBe('nb');
 
       const updateStep1 = page.waitForResponse(
         (response) => response.request().method() === 'PUT' && response.url().includes('/fyllut/api/send-inn/soknad'),
@@ -163,11 +173,16 @@ test.describe('Mellomlagring', () => {
         .getByRole('radiogroup', { name: 'Ønsker du å få gaven innpakket' })
         .getByRole('radio', { name: 'Nei' })
         .check();
+      await clearMockRequests('innsending.updateDraft');
       const updateStep2 = page.waitForResponse(
         (response) => response.request().method() === 'PUT' && response.url().includes('/fyllut/api/send-inn/soknad'),
       );
       await saveAndContinue(page);
       expect((await updateStep2).status()).toBe(200);
+      const giftUpdate = await expectMockRequest('innsending.updateDraft', { innsendingsId });
+      expect(giftUpdate.path).toContain(innsendingsId);
+      expect(readDraftDocument(giftUpdate).data.data).toMatchObject({ onskerDuAFaGavenInnpakket: 'nei' });
+      await clearMockRequests('innsending.updateDraft');
 
       const deliveryCombo = page.getByRole('combobox', { name: 'Hvordan ønsker du å motta pakken?' });
       await deliveryCombo.click();
@@ -177,6 +192,11 @@ test.describe('Mellomlagring', () => {
       );
       await saveAndContinue(page);
       expect((await updateStep3).status()).toBe(200);
+      const deliveryUpdate = await expectMockRequest('innsending.updateDraft', { innsendingsId });
+      expect(readDraftDocument(deliveryUpdate).data.data).toMatchObject({
+        onskerDuAFaGavenInnpakket: 'nei',
+        hvordanOnskerDuAMottaPakken: { value: 'paDora', label: 'På døra' },
+      });
 
       const updateStep4 = page.waitForResponse(
         (response) => response.request().method() === 'PUT' && response.url().includes('/fyllut/api/send-inn/soknad'),
@@ -198,11 +218,20 @@ test.describe('Mellomlagring', () => {
         .getByRole('radio', { name: /ettersender dokumentasjonen senere|laster opp dette senere/ })
         .check();
 
+      await clearMockRequests('innsending.updateDraft');
       const updateStep5 = page.waitForResponse(
         (response) => response.request().method() === 'PUT' && response.url().includes('/fyllut/api/send-inn/soknad'),
       );
       await saveAndContinue(page);
       expect((await updateStep5).status()).toBe(200);
+      const attachmentsUpdate = await expectMockRequest('innsending.updateDraft', { innsendingsId });
+      expect(readDraftDocument(attachmentsUpdate).data.data).toMatchObject({
+        annenDokumentasjon: [expect.objectContaining({ value: 'nei' })],
+        oppmotebekreftelse: expect.objectContaining({ value: 'ettersender' }),
+        bekreftelsePaAtDuAvHelsemessigeArsakerMaBenytteDyrereTransport: expect.objectContaining({
+          value: 'ettersender',
+        }),
+      });
 
       await expect(page.getByRole('button', { name: 'Lagre utkast og fortsett senere' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Avbryt og slett' })).toBeVisible();
