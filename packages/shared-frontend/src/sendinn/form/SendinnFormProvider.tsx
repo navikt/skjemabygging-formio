@@ -24,24 +24,21 @@ const SendinnFormContext = createContext<SendinnFormResult | undefined>(undefine
 const isNotFoundError = (error: unknown) => error instanceof ResponseError && error.errorCode === 'NOT_FOUND';
 
 const SendinnFormProvider = ({ request, loadForm, onLoadError, loginUrl, children }: Props) => {
-  const resource = useAsyncResource(useCallback(() => loadForm(request), [loadForm, request]));
-  const loadError = resource.status === 'error' ? resource.error : undefined;
+  const { loading, data: result, error } = useAsyncResource(useCallback(() => loadForm(request), [loadForm, request]));
 
   useEffect(() => {
-    if (loadError && !http.isAuthenticationError(loadError) && !isNotFoundError(loadError)) {
-      onLoadError(loadError);
+    if (error && !http.isAuthenticationError(error) && !isNotFoundError(error)) {
+      onLoadError(error);
     }
-  }, [loadError, onLoadError]);
+  }, [error, onLoadError]);
 
-  if (resource.status === 'loading') return <SkeletonList size={3} />;
-  if (resource.status === 'error') {
-    const { error } = resource;
+  if (error) {
     if (http.isAuthenticationError(error)) return <SessionExpiredMessage loginUrl={loginUrl} />;
     if (isNotFoundError(error)) return <UnavailablePage />;
     return <ErrorPage correlationId={error instanceof ResponseError ? error.correlationId : undefined} />;
   }
+  if (loading || !result) return <SkeletonList size={3} />;
 
-  const result = resource.data;
   return (
     <SendinnFormContext.Provider value={result}>
       <LanguageProvider

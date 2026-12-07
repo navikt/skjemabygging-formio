@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
-type AsyncResourceOutcome<T> = { status: 'success'; data: T } | { status: 'error'; error: unknown };
-
-type AsyncResource<T> = (
-  { status: 'loading'; data?: T } | { status: 'success'; data: T } | { status: 'error'; error: unknown; data?: T }
-) & { retry: () => void };
+interface AsyncResource<T> {
+  loading: boolean;
+  data?: T;
+  error?: unknown;
+  retry: () => void;
+}
 
 interface Settled<T> {
   load: () => Promise<T>;
   attempt: number;
-  outcome: AsyncResourceOutcome<T>;
-  lastData?: T;
+  data?: T;
+  error?: unknown;
 }
 
 /**
@@ -26,16 +27,11 @@ const useAsyncResource = <T>(load: () => Promise<T>): AsyncResource<T> => {
     let current = true;
     load().then(
       (data) => {
-        if (current) setSettled({ load, attempt, outcome: { status: 'success', data }, lastData: data });
+        if (current) setSettled({ load, attempt, data });
       },
       (error: unknown) => {
         if (current) {
-          setSettled((previous) => ({
-            load,
-            attempt,
-            outcome: { status: 'error', error },
-            lastData: previous?.lastData,
-          }));
+          setSettled((previous) => ({ load, attempt, data: previous?.data, error }));
         }
       },
     );
@@ -44,13 +40,8 @@ const useAsyncResource = <T>(load: () => Promise<T>): AsyncResource<T> => {
     };
   }, [load, attempt]);
 
-  if (!settled || settled.attempt !== attempt || settled.load !== load) {
-    return { status: 'loading', data: settled?.lastData, retry };
-  }
-  if (settled.outcome.status === 'error') {
-    return { status: 'error', error: settled.outcome.error, data: settled.lastData, retry };
-  }
-  return { status: 'success', data: settled.outcome.data, retry };
+  const loading = !settled || settled.attempt !== attempt || settled.load !== load;
+  return { loading, data: settled?.data, error: loading ? undefined : settled.error, retry };
 };
 
 export { useAsyncResource };
