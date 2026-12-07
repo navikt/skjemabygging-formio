@@ -7,7 +7,7 @@ import { UnavailablePage } from '../../app/error/UnavailablePage';
 import http from '../../app/http/http';
 import { getAkselLocale } from '../../app/language/akselLocale';
 import SkeletonList from '../../app/loading/SkeletonList';
-import { useAsyncResource } from '../../app/loading/useAsyncResource';
+import { useResource } from '../../app/loading/useResource';
 import { LanguageProvider } from '../../context/language/LanguageContext';
 import { LoadSendinnForm } from '../SendinnServices';
 
@@ -24,7 +24,7 @@ const SendinnFormContext = createContext<SendinnFormResult | undefined>(undefine
 const isNotFoundError = (error: unknown) => error instanceof ResponseError && error.errorCode === 'NOT_FOUND';
 
 const SendinnFormProvider = ({ request, loadForm, onLoadError, loginUrl, children }: Props) => {
-  const { loading, data: result, error } = useAsyncResource(useCallback(() => loadForm(request), [loadForm, request]));
+  const { loading, data: result, error } = useResource(useCallback(() => loadForm(request), [loadForm, request]));
 
   useEffect(() => {
     if (error && !http.isAuthenticationError(error) && !isNotFoundError(error)) {

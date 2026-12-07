@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-interface AsyncResource<T> {
+interface Resource<T> {
   loading: boolean;
   data?: T;
   error?: unknown;
@@ -18,7 +18,7 @@ interface Settled<T> {
  * Loads again when `load` changes or on retry, and ignores results from earlier loads. Pass a stable `load`, for
  * example from `useCallback`. `data` keeps the last successful result while a new load runs or after it fails.
  */
-const useAsyncResource = <T>(load: () => Promise<T>): AsyncResource<T> => {
+const useResource = <T>(load: () => Promise<T>): Resource<T> => {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<Settled<T>>();
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
@@ -44,4 +44,4 @@ const useAsyncResource = <T>(load: () => Promise<T>): AsyncResource<T> => {
   return { loading, data: settled?.data, error: loading ? undefined : settled.error, retry };
 };
 
-export { useAsyncResource };
+export { useResource };
