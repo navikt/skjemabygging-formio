@@ -120,9 +120,11 @@ await expectMockRequest('innsending.submitNologin', expectedSubmission);
   generated IDs or timestamps need no exclude list. Pass `{ strict: true }` to
   require an exact match (`toEqual`).
 - By default, `expectMockRequest` expects exactly one recorded request for the
-  endpoint. Pass `{ nth: 0 }` (0-based index) when a test triggers the same
-  endpoint multiple times, or call `await clearMockRequests()` before an action
-  to inspect only the new requests.
+  endpoint. The fixture checks again when the test ends, so a duplicate that
+  arrives later, for example from a double click, also fails the test. Pass
+  `{ nth: 0 }` (0-based index) when a test triggers the same endpoint multiple
+  times, or call `await clearMockRequests()` before an action to inspect only
+  the new requests.
 - Keep small expected objects inline in the spec. Place large expected payloads
   in a sibling `expected.ts` file next to the spec.
 - Write the expected body with a builder from `@mocks/builders` when one

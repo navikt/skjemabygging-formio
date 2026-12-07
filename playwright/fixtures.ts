@@ -45,6 +45,7 @@ type PlaywrightExpect = {
     message?: string,
   ): {
     toHaveLength: (expected: number) => void;
+    toBeLessThanOrEqual: (expected: number) => void;
     toMatchObject: (expected: Record<string, unknown> | unknown[]) => void;
     toEqual: (expected: unknown) => void;
   };
@@ -219,13 +220,16 @@ const createAppFixtures = <Page extends RoutablePage>({
   /**
    * Waits for an upstream request to the given endpoint and asserts its body.
    * Uses partial matching (`toMatchObject`) by default; pass `{ strict: true }` for `toEqual`.
-   * Fails if more than one request was recorded unless `nth` is passed.
+   * Without `nth`, fails if more than one request is recorded, also when a duplicate arrives later in the test.
    */
   expectMockRequest: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['expectMockRequest']>) => {
+    const expectedOnce = new Set<EndpointId>();
     await use(async (endpoint, expectedBody, options) => {
       if (appEnvironment.mockServer !== 'scenario') {
         throw new Error(`${app} uses the legacy mock server. expectMockRequest is not available.`);
       }
+      if (options?.nth === undefined) expectedOnce.add(endpoint);
+      else expectedOnce.delete(endpoint);
       const targetIndex = options?.nth ?? 0;
       let requests: RecordedRequest[] = [];
       await expect
@@ -251,6 +255,12 @@ const createAppFixtures = <Page extends RoutablePage>({
       }
       return request;
     });
+    // A duplicate can arrive after the assertion passed, for example from a double click.
+    // At most one, because clearMockRequests may have emptied the list since.
+    for (const endpoint of expectedOnce) {
+      const { length } = await fetchRecordedRequests(appEnvironment.adminURL, endpoint);
+      expect(length, `Expected at most 1 request to ${endpoint} by the end of the test`).toBeLessThanOrEqual(1);
+    }
   },
   /** Clears recorded requests for one endpoint or all endpoints. */
   clearMockRequests: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['clearMockRequests']>) => {
