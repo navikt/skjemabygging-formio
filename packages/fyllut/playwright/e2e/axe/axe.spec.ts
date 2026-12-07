@@ -32,7 +32,6 @@ test.describe('Accessibility', () => {
   });
 
   for (const { title, key } of steps) {
-    // Opens the step list so the scan also covers it.
     test(`has no violations on the step ${title} with the step list open`, async ({ page }) => {
       await visitForm(page, `/fyllut/axe/${key}?sub=paper`);
       await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();

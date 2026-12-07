@@ -34,7 +34,6 @@ const sendMockResponse = async (mock: MockResponse, res: Response, sendDefault: 
   else res.end();
 };
 
-/** Picks the response: an active endpoint override first, then the endpoint default. */
 const findMock = (id: EndpointId, { state }: DefaultContext): { mock?: EndpointMock; source: string } => {
   const override = state.overrides.get(id);
   if (!override) return { source: 'default' };

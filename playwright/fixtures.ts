@@ -266,7 +266,6 @@ const createAppFixtures = <Page extends RoutablePage>({
       expect(length, `Expected at most 1 request to ${endpoint} by the end of the test`).toBeLessThanOrEqual(1);
     }
   },
-  /** Clears recorded requests for one endpoint or all endpoints. */
   clearMockRequests: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['clearMockRequests']>) => {
     await use(async (endpoint) => {
       if (appEnvironment.mockServer !== 'spec') {
