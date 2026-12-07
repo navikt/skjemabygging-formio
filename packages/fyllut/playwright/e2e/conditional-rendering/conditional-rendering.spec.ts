@@ -240,7 +240,6 @@ test.describe('Conditional rendering', () => {
       await visitForm(page, '/fyllut/conditionalrenderingrow?sub=paper');
       await showAllSteps(page);
 
-      // Panel 1
       await openPanel(page, 'Panel 1');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 1' })).toHaveCount(0);
       const hiddenWhenChecked = page.getByRole('textbox', { name: 'Tekstfelt skjult når avkrysset' });
@@ -249,7 +248,6 @@ test.describe('Conditional rendering', () => {
       await expect(hiddenWhenChecked).toHaveCount(0);
       await page.getByRole('textbox', { name: 'Tekstfelt 1' }).fill('abc');
 
-      // Panel 2 med beholder
       await openPanel(page, 'Panel 2 med beholder');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 2 i beholder' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 2-1 i beholder' })).toHaveCount(0);
@@ -258,7 +256,6 @@ test.describe('Conditional rendering', () => {
       await page.getByRole('textbox', { name: 'Tekstfelt 2-1 i beholder' }).fill('asdf');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 2 i beholder' })).toHaveCount(0);
 
-      // Panel 3 med repeterende data
       await openPanel(page, 'Panel 3 med repeterende data');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 3 i repeterende' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 3-1 i repeterende' })).toHaveCount(0);
@@ -267,7 +264,6 @@ test.describe('Conditional rendering', () => {
       await page.getByRole('textbox', { name: 'Tekstfelt 3-1 i repeterende' }).fill('abc');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 3 i repeterende' })).toHaveCount(0);
 
-      // Panel 4 med skjemagruppe
       await openPanel(page, 'Panel 4 med skjemagruppe');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 4 i skjemagruppe' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 4-1 i skjemagruppe' })).toHaveCount(0);
@@ -335,7 +331,6 @@ test.describe('Conditional rendering', () => {
       await expect(hiddenWhenChecked).toHaveCount(0);
       await page.getByRole('textbox', { name: 'Tekstfelt 1' }).fill('abc');
 
-      // Panel 2 med beholder
       await openPanel(page, 'Panel 2 med beholder');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 2 i beholder' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 2-1 i beholder', exact: true })).toHaveCount(0);
@@ -345,7 +340,6 @@ test.describe('Conditional rendering', () => {
       await page.getByRole('textbox', { name: 'Tekstfelt 2-1 i beholder', exact: true }).fill('abc2');
       await page.getByRole('textbox', { name: 'Tekstfelt 2-1 i beholder, med nivå' }).fill('abc3');
 
-      // Panel 3 med repeterende data
       await openPanel(page, 'Panel 3 med repeterende data');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 3 i repeterende' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 3-1 i repeterende', exact: true })).toHaveCount(0);
@@ -355,7 +349,6 @@ test.describe('Conditional rendering', () => {
       await page.getByRole('textbox', { name: 'Tekstfelt 3-1 i repeterende', exact: true }).fill('abc2');
       await page.getByRole('textbox', { name: 'Tekstfelt 3-1 i repeterende, med nivå' }).fill('abc3');
 
-      // Panel 4 med skjemagruppe
       await openPanel(page, 'Panel 4 med skjemagruppe');
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 4 i skjemagruppe' })).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'Tekstfelt 4-1 i skjemagruppe' })).toHaveCount(0);

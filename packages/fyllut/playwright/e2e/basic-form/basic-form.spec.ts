@@ -21,7 +21,6 @@ const advanceStep = async (page: Page, submissionMethod: 'paper' | 'digital') =>
 };
 
 const fillBasicFormAndVerifyRoundtrip = async (page: Page, submissionMethod: 'paper' | 'digital') => {
-  // Veiledning -> Dine opplysninger
   await advanceStep(page, submissionMethod);
   await expect(page.getByRole('heading', { level: 2, name: 'Dine opplysninger' })).toBeVisible();
 
@@ -58,7 +57,6 @@ const fillBasicFormAndVerifyRoundtrip = async (page: Page, submissionMethod: 'pa
 
   await page.getByRole('textbox', { name: 'Velg måned' }).fill(`01.${thisYear}`);
 
-  // Dine opplysninger -> Vedlegg
   await advanceStep(page, submissionMethod);
   await expect(page.getByRole('heading', { level: 2, name: 'Vedlegg' })).toBeVisible();
   await page
@@ -66,7 +64,6 @@ const fillBasicFormAndVerifyRoundtrip = async (page: Page, submissionMethod: 'pa
     .getByRole('radio', { name: 'Nei, jeg har ingen ekstra dokumentasjon jeg vil legge ved' })
     .check();
 
-  // Vedlegg -> Oppsummering
   await advanceStep(page, submissionMethod);
   await expect(page.getByRole('heading', { level: 2, name: 'Oppsummering' })).toBeVisible();
 

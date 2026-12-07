@@ -30,7 +30,6 @@ type MockDraft = Omit<SendInnApplication, 'innsendingsId' | 'hoveddokumentVarian
 type MockHandlerContext = {
   catalogue: Catalogue;
   state: ServerState;
-  /** Sends the endpoint's default response. */
   sendDefault: () => Promise<void>;
 };
 
@@ -66,9 +65,7 @@ type ServerState = {
   forms: Map<string, MockForm>;
   /** Mutable per-test drafts store, seeded from catalogue.drafts on create/reset. */
   drafts: Map<string, MockDraft>;
-  /** Active per-endpoint overrides, by endpoint id. */
   overrides: Map<EndpointId, ActiveOverride>;
-  /** Upstream requests recorded during the current test. */
   requests: RecordedRequest[];
 };
 
