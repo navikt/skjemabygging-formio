@@ -28,6 +28,7 @@ describe('Digital no login', () => {
       cy.clickNextStep();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form with attachments > navigates to attachment panel
     it('navigates to attachment panel', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Vedlegg' }).should('exist');
@@ -64,6 +65,7 @@ describe('Digital no login', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form with attachments > navigates to attachment panel using the link in the form stepper
     it('navigates to attachment panel using the link in the form stepper', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Vedlegg' }).should('exist');
@@ -95,6 +97,7 @@ describe('Digital no login', () => {
       cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendDigitalNoLogin }).click();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form without attachments > shows validation errors if no personal ID has been uploaded
     it('shows validation errors if no personal ID has been uploaded', () => {
       cy.findByRole('heading', { name: TEXTS.statiske.uploadId.title }).should('exist');
       cy.clickNextStep();
@@ -109,6 +112,7 @@ describe('Digital no login', () => {
       cy.findByRole('button', { name: TEXTS.statiske.uploadId.selectFileButton }).should('have.focus');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form without attachments > lets you upload a file when selecting a type of personal ID
     it('lets you upload a file when selecting a type of personal ID', () => {
       cy.findByRole('heading', { name: TEXTS.statiske.uploadId.title }).should('exist');
       cy.findByRole('button', { name: TEXTS.statiske.uploadId.selectFileButton }).should('not.exist');
@@ -125,6 +129,7 @@ describe('Digital no login', () => {
       cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
     });
 
+    // Playwright: dropped (visual layout geometry check)
     it('keeps the file selection button the same size when an upload error appears', () => {
       cy.findByLabelText(TEXTS.statiske.uploadId.norwegianPassport).click();
       return cy.findByRole('button', { name: TEXTS.statiske.uploadId.selectFileButton }).then(($button) => {
@@ -160,6 +165,7 @@ describe('Digital no login', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form without attachments > redirects user if ID upload returns 403
     it('redirect user if we get 403 from ID upload', () => {
       cy.mocksUseRouteVariant('upload-file:forbidden');
 
@@ -172,6 +178,7 @@ describe('Digital no login', () => {
       cy.findByRole('link', { name: TEXTS.statiske.error.sessionExpired.buttonText }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Form without attachments > does not navigate to attachment panel
     it('does not navigate to attachment panel', () => {
       cy.findByLabelText(TEXTS.statiske.uploadId.norwegianPassport).click();
       cy.uploadFile('id-billy-bruker.jpg', { verifyUpload: true });
@@ -197,6 +204,7 @@ describe('Digital no login', () => {
         cy.uploadFile('test.txt', { verifyUpload: true });
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Deleting files > deletes a file when clicking the delete button
       it('deletes a file when clicking the delete button', () => {
         cy.findByText(TEXTS.statiske.uploadId.label).should('not.exist');
         cy.findByRole('button', { name: TEXTS.statiske.uploadId.selectFileButton }).should('not.exist');
@@ -207,6 +215,7 @@ describe('Digital no login', () => {
         cy.findByText(TEXTS.statiske.uploadId.selectFileButton).should('exist').should('be.visible');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Deleting files > deletes files when clicking the cancel button
       it('deletes files when clicking the cancel button', () => {
         cy.intercept('DELETE', '/fyllut/api/send-inn/nologin-application').as('deleteAllFiles');
         cy.findByText(TEXTS.statiske.uploadId.label).should('not.exist');
@@ -232,6 +241,7 @@ describe('Digital no login', () => {
       cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendDigitalNoLogin }).click();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Captcha > prevents uploading files when the honey pot is filled
     it('prevents uploading files when the honey pot is filled', () => {
       cy.get('[data-cy=firstName]').type('Trym', { force: true });
       cy.findByLabelText(TEXTS.statiske.uploadId.norwegianPassport).click();
@@ -239,6 +249,7 @@ describe('Digital no login', () => {
       cy.findAllByText(TEXTS.statiske.uploadFile.uploadFileError).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Captcha > allows uploading files after captcha is completed
     it('allows uploading files after captcha is completed', () => {
       cy.intercept('POST', '/fyllut/api/send-inn/nologin-application/attachments/personal-id').as('uploadIdFile');
       cy.findByLabelText(TEXTS.statiske.uploadId.norwegianPassport).click();
@@ -250,6 +261,7 @@ describe('Digital no login', () => {
       cy.findAllByText(TEXTS.statiske.uploadFile.uploadFileError).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/digitalnologin/digitalnologin.spec.ts | Digital no login > Captcha > reuses the token on second upload without invoking captcha again
     it('reuses the token on second upload without invoking captcha again', () => {
       const uploadTokens: unknown[] = [];
       cy.intercept('POST', '/fyllut/api/send-inn/nologin-application/attachments/personal-id', (request) => {

@@ -27,6 +27,7 @@ describe('Attachments page (paper submission)', () => {
     cy.findByRole('heading', { name: /Vedlegg/ }).should('exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (paper submission) > shows legacy paper labels for attachment options
   it('shows legacy paper labels for attachment options', () => {
     cy.findByRole('radiogroup', { name: /Vedlegg med masse greier/ }).within(() => {
       cy.findByRole('radio', { name: TEXTS.statiske.attachment.leggerVedNaa }).should('exist');
@@ -41,6 +42,7 @@ describe('Attachments page (paper submission)', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (paper submission) > shows the deadline as a warning on the summary page
   it('shows the deadline as a warning on the summary page', () => {
     cy.findByRole('radiogroup', { name: /Vedlegg med masse greier/ }).within(() =>
       cy.findByRole('radio', { name: TEXTS.statiske.attachment.ettersender }).check(),
@@ -158,6 +160,7 @@ describe('Attachments page', () => {
   });
 
   describe('Validation', () => {
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Validation > displays validation errors when next step button is clicked
     it('should display validation errors when next step button is clicked', () => {
       cy.findByText('Informasjon om din næringsinntekt fra Norge eller utlandet').should('exist');
       cy.findByText('Annen dokumentasjon').should('exist');
@@ -170,6 +173,7 @@ describe('Attachments page', () => {
       cy.findAllByText('Du må fylle ut: Annen dokumentasjon').should('be.visible').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Validation > validates required attachment with one option
     it('validates required attachment with one option', () => {
       cy.findByRole('radiogroup', { name: 'Informasjon om din næringsinntekt fra Norge eller utlandet' }).within(() => {
         cy.findByRole('radio', { name: TEXTS.statiske.attachment.uploadLater }).click();
@@ -187,6 +191,7 @@ describe('Attachments page', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > shows digital option labels for digital no login attachments
   it('shows digital option labels for digital no login attachments', () => {
     cy.findByRole('radiogroup', { name: 'Informasjon om din næringsinntekt fra Norge eller utlandet' }).within(() => {
       cy.findByRole('radio', { name: TEXTS.statiske.attachment.uploadNow }).should('exist');
@@ -197,6 +202,7 @@ describe('Attachments page', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > hides uploadNow selector when only upload-only option is enabled and allows direct upload
   it('hides uploadNow selector when only upload-only option is enabled and allows direct upload', () => {
     getUploadOnlyAttachment().within(() => {
       cy.findByRole('button', { name: TEXTS.statiske.uploadFile.selectFile }).should('exist');
@@ -206,6 +212,7 @@ describe('Attachments page', () => {
     cy.findByText('test.txt').should('exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > renders additional description and deadline when existing
   it('should render additional description and deadline when existing', () => {
     cy.findByLabelText(TEXTS.statiske.attachment.uploadLater).click();
     cy.findByText(
@@ -217,6 +224,7 @@ describe('Attachments page', () => {
   });
 
   describe('Other attachments', () => {
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > requires a title to upload file
     it('requires a title to upload file', () => {
       cy.findByRole('radiogroup', {
         name: 'Annen dokumentasjon Har du noen annen dokumentasjon du ønsker å legge ved?',
@@ -234,6 +242,7 @@ describe('Attachments page', () => {
       cy.findAllByText(`Du må fylle ut: ${TEXTS.statiske.attachment.attachmentTitle}`).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > lets you add several attachments
     it('lets you add several attachments', () => {
       cy.findByRole('radiogroup', {
         name: 'Annen dokumentasjon Har du noen annen dokumentasjon du ønsker å legge ved?',
@@ -253,6 +262,7 @@ describe('Attachments page', () => {
       cy.findAllByText('test.txt').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > cleans up a late upload without restoring or submitting the cancelled attachment
     it('cleans up a late upload without restoring or submitting the cancelled attachment', () => {
       prepareRepeatedAttachmentSubmission();
       let releaseUpload: () => void;
@@ -303,6 +313,7 @@ describe('Attachments page', () => {
       submitWithoutDeletedAttachment();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > lets you add more attachments after visiting summary page
     it('lets you add more attachments after visiting summary page', () => {
       cy.findByRole('radiogroup', { name: 'Informasjon om din næringsinntekt fra Norge eller utlandet' }).within(() => {
         cy.findByRole('radio', { name: TEXTS.statiske.attachment.uploadLater }).click();
@@ -342,6 +353,7 @@ describe('Attachments page', () => {
       cy.findAllByText('test.txt').should('have.length', 4);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > does not submit a deleted attachment without uploaded files
     it('does not submit a deleted attachment without uploaded files', () => {
       prepareRepeatedAttachmentSubmission();
       cy.intercept('DELETE', '/fyllut/api/send-inn/nologin-application/attachments/**').as(
@@ -358,6 +370,7 @@ describe('Attachments page', () => {
       submitWithoutDeletedAttachment();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > lets you delete an uploaded attachment
     it('lets you delete an uploaded attachment', () => {
       cy.findByRole('radiogroup', {
         name: 'Annen dokumentasjon Har du noen annen dokumentasjon du ønsker å legge ved?',
@@ -379,6 +392,7 @@ describe('Attachments page', () => {
       cy.findByText(TEXTS.statiske.attachment.attachmentTitle).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > is still valid after deleting the first attachment
     it('is still valid after deleting the first attachment', () => {
       cy.findByRole('radiogroup', { name: 'Informasjon om din næringsinntekt fra Norge eller utlandet' }).within(() => {
         cy.findByRole('radio', { name: TEXTS.statiske.attachment.uploadLater }).click();
@@ -436,6 +450,7 @@ describe('Attachments page', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Deleting files > removes all attachments when delete all button is clicked
     it('should remove all attachments when delete all button is clicked', () => {
       const uploadedFileIds: string[] = [];
       cy.intercept('POST', '/fyllut/api/send-inn/nologin-application/attachments/eiajfi8').as('uploadMainAttachment');
@@ -480,6 +495,7 @@ describe('Attachments page', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Deleting files > removes all attachments on cancel
     it('should remove all attachments on cancel', () => {
       cy.intercept('DELETE', '/fyllut/api/send-inn/nologin-application').as('deleteAllFiles');
       getMainAttachment().within(() => {
