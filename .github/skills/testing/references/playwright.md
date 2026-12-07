@@ -115,7 +115,7 @@ restarts the worker's backend after the test. The route IDs are listed in
 `routesCachedByBackend` in `bin/<app>-server-config.mjs`. Add the route ID
 there when you add a backend cache for a mocked call. `mockEndpoint` does not
 restart the backend, because the FyllUt backend caches no mocked call. Moving
-Sendinn to the scenario mock server needs that restart, see #2389.
+Sendinn to the spec mock server needs that restart, see #2389.
 
 CI runs several workers and retries a failed test up to two times. A test
 that passes on retry is flaky. The job passes, and the job summary lists the

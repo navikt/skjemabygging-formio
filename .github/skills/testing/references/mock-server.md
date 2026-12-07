@@ -4,7 +4,7 @@ Rules for the mock data that Playwright specs use. Read
 [the testing skill](../SKILL.md) first. `mocks/server/README.md` describes
 the server itself: endpoints, the admin API and when to change the server.
 
-FyllUt uses the scenario mock server in `mocks/server/`. Sendinn and Cypress
+FyllUt uses the spec mock server in `mocks/server/`. Sendinn and Cypress
 still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
 
 ## FyllUt: spec folders and endpoint overrides
@@ -144,5 +144,5 @@ each route.
   response the test needs.
 - A route can also pick its response from the request data, such as the form
   path, an ID or a token. The test then needs no variant.
-- Sendinn moves to the scenario server in #2389. Until then, a new Sendinn
+- Sendinn moves to the spec server in #2389. Until then, a new Sendinn
   spec may add a variant. The testing skill has the rules for Cypress.

@@ -21,12 +21,15 @@ Starts:
 - fyllut-backend
 - fyllut frontend
 
-### Fyllut with the scenario mock server
+### Fyllut with the spec mock server
 
-`pnpm start:fyllut:mocks-new` starts the scenario mock server in `mocks/server/`
+`pnpm start:fyllut:mocks-new` starts the spec mock server in `mocks/server/`
 instead of `@mocks-server`. It serves only the forms, drafts and endpoint
 variants from the `mocks.ts` files in `packages/fyllut/playwright/e2e/`.
 
+- The command sets `FEATURE_NEW_RENDER_FORMS='*'`, so every form uses the new
+  renderer. The spec server does not mock the endpoints that only the old
+  renderer calls.
 - The mock server reloads when a file in a spec folder, `mocks/builders` or
   `mocks/server` changes. Active endpoint overrides and drafts saved during the
   run survive the reload. When the new data has an error, the server prints it
@@ -41,7 +44,7 @@ variants from the `mocks.ts` files in `packages/fyllut/playwright/e2e/`.
 - A sub-agent without a terminal sends the same requests to the admin API:
   `curl -X PUT -H 'content-type: application/json' -d '{"variant":"<spec>/<name>"}' $FYLLUT_MOCK_ADMIN_URL/endpoints/<endpointId>`
   or `-d '{"status":500}'` for an inline override.
-- `pnpm mocks:fyllut:new` starts only the scenario mock server, on port 3300,
+- `pnpm mocks:fyllut:new` starts only the spec mock server, on port 3300,
   with reload and the same mock commands. Developers use it with their own
   `pnpm start:fyllut` and `.env`. Agents use `pnpm start:fyllut:mocks-new`,
   which picks free ports.

@@ -2,7 +2,7 @@ import { createAppServerConfig } from './app-server-config.mjs';
 
 /**
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean,
- *   mockServer?: 'legacy' | 'scenario'}} options
+ *   mockServer?: 'legacy' | 'spec'}} options
  */
 const createSendinnServerConfig = (options) =>
   createAppServerConfig({
@@ -14,8 +14,8 @@ const createSendinnServerConfig = (options) =>
       NAIS_TOKEN_INTROSPECTION_ENDPOINT: `${mockURL}/texas/introspect`,
       NAIS_TOKEN_EXCHANGE_ENDPOINT: `${mockURL}/texas/exchange`,
     }),
-    // The collection flag is for @mocks-server. The scenario server rejects unknown flags.
-    mockArgs: options.mockServer === 'scenario' ? [] : ['--mock.collections.selected=sendinn-base'],
+    // The collection flag is for @mocks-server. The spec server rejects unknown flags.
+    mockArgs: options.mockServer === 'spec' ? [] : ['--mock.collections.selected=sendinn-base'],
     mockHealthPath: '/forms-api/v1/published-global-translations/nb',
     backendHealthPath: '/sendinn/internal/isReady',
     // Mock route ids whose responses the backend keeps in memory. See publishedTranslationService.

@@ -1,9 +1,10 @@
-# Scenario mock server
+# Spec mock server
 
 A mock server for the upstream services our backends call: forms-api,
 innsending-api, kodeverk, register data, PDF services, token endpoints and
 logging. Playwright tests and manual runs use it. Today FyllUt uses it. Cypress
 and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
+The server gets its name from the spec folders it reads forms and mocks from.
 
 ## Run
 
@@ -16,7 +17,7 @@ and Sendinn still use `@mocks-server` with the routes in `mocks/mocks/routes/`.
   3300 like `pnpm mocks:fyllut`. Start FyllUt yourself, for example with
   `pnpm start:fyllut` and the mock URLs in your `.env`. The server reloads on
   changes, and the terminal takes the same mock commands. The admin API is on
-  the same port, under `/__admin`. `bin/scenario-mocks.mjs <app>` starts the
+  the same port, under `/__admin`. `bin/spec-mocks.mjs <app>` starts the
   server for another app with spec folders in `packages/<app>/playwright/e2e`.
 - `pnpm --dir mocks exec tsx server/index.ts --specs <dir> --check` loads the
   mock data, prints every problem and exits.
@@ -72,7 +73,7 @@ All apps share them. Each app has its own mock data in
 folder to `--specs`. Each app therefore runs its own server, and endpoint
 variant names only need to be unique within one spec folder.
 
-To move an app to this server, set `mockServer: 'scenario'` in its server
+To move an app to this server, set `mockServer: 'spec'` in its server
 config and add the endpoints it calls that are not in `endpoints/` yet.
 
 ## How the server answers

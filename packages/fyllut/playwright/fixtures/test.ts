@@ -5,7 +5,7 @@ import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../
 const test = base.extend<AppFixtures, AppWorkerFixtures>(
   createAppFixtures<Page>({
     app: 'fyllut',
-    mockServer: 'scenario',
+    mockServer: 'spec',
     createServerConfig: createFyllutServerConfig,
     expect,
   }),

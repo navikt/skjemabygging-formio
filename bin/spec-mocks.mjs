@@ -1,20 +1,20 @@
 /**
- * Starts the scenario mock server for one app on a fixed port, with reload and the mock console.
+ * Starts the spec mock server for one app on a fixed port, with reload and the mock console.
  * Start the app separately, for example with `pnpm start:fyllut`, with the mock URLs in its .env.
  *
- *   node bin/scenario-mocks.mjs <app> [--port <port>]
+ *   node bin/spec-mocks.mjs <app> [--port <port>]
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { createScenarioMockCommand } from './app-server-config.mjs';
+import { createSpecMockCommand } from './app-server-config.mjs';
 import { startMockConsole } from './mock-console.mjs';
 import { isPortFree } from './ports.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const usage = 'Usage: node bin/scenario-mocks.mjs <app> [--port <port>]';
+const usage = 'Usage: node bin/spec-mocks.mjs <app> [--port <port>]';
 
 const fail = (message) => {
   console.error(message);
@@ -60,7 +60,7 @@ const main = async () => {
   if (!(await isPortFree(port))) fail(`Port ${port} is in use. Stop the other mock server or choose one with --port.`);
 
   const args = ['--watch'];
-  const [command, commandArgs, , cwd] = createScenarioMockCommand({ repoRoot, app, port, args });
+  const [command, commandArgs, , cwd] = createSpecMockCommand({ repoRoot, app, port, args });
   // stdin stays with this process, so the mock console can read it.
   const server = spawn(command, commandArgs, { cwd, stdio: ['ignore', 'inherit', 'inherit'] });
   server.on('exit', (code) => process.exit(code ?? 0));

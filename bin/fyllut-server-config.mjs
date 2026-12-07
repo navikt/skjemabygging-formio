@@ -2,13 +2,15 @@ import { createAppServerConfig } from './app-server-config.mjs';
 
 /**
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean,
- *   mockServer?: 'legacy' | 'scenario', mockArgs?: string[]}} options
- *   Cypress uses the legacy mock server. Playwright and `pnpm start:fyllut:mocks-new` use the scenario server.
+ *   mockServer?: 'legacy' | 'spec', mockArgs?: string[]}} options
+ *   Cypress uses the legacy mock server. Playwright and `pnpm start:fyllut:mocks-new` use the spec server.
+ *   The spec server only mocks the endpoints the new renderer calls, so it always gets every form on the new renderer.
  */
-const createFyllutServerConfig = ({ testMode = false, ...options }) =>
+const createFyllutServerConfig = ({ testMode = false, mockServer, ...options }) =>
   createAppServerConfig({
     ...options,
     testMode,
+    mockServer,
     app: 'fyllut',
     createBackendEnv: (mockURL) => ({
       MOCKS_ENABLED: 'true',
@@ -21,6 +23,7 @@ const createFyllutServerConfig = ({ testMode = false, ...options }) =>
       TOKEN_X_WELL_KNOWN_URL: `${mockURL}/tokenx/.well-known`,
       FAMILIE_PDF_GENERATOR_URL: mockURL,
       TEAM_LOGS_URL: `${mockURL}/team-logs`,
+      ...(mockServer === 'spec' ? { FEATURE_NEW_RENDER_FORMS: '*' } : {}),
       ...(testMode
         ? {
             NO_DECORATOR: 'true',

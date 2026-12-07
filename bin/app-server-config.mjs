@@ -2,16 +2,16 @@ import { resolve } from 'node:path';
 
 /**
  * The mock, backend and frontend ports. The legacy mock server also needs a port for its admin API.
- * @param {'legacy' | 'scenario'} mockServer
+ * @param {'legacy' | 'spec'} mockServer
  */
-const countPorts = (mockServer) => (mockServer === 'scenario' ? 3 : 4);
+const countPorts = (mockServer) => (mockServer === 'spec' ? 3 : 4);
 
 /**
- * The command that starts the scenario mock server in mocks/server with the spec folders in packages/<app>/playwright/e2e.
+ * The command that starts the spec mock server in mocks/server with the spec folders in packages/<app>/playwright/e2e.
  * @param {{repoRoot: string, app: string, port: number, args?: string[]}} options
  * @returns {[string, string[], Record<string, string>, string]}
  */
-const createScenarioMockCommand = ({ repoRoot, app, port, args = [] }) => [
+const createSpecMockCommand = ({ repoRoot, app, port, args = [] }) => [
   process.execPath,
   [
     resolve(repoRoot, 'mocks/node_modules/tsx/dist/cli.mjs'),
@@ -30,12 +30,12 @@ const createScenarioMockCommand = ({ repoRoot, app, port, args = [] }) => [
  * Mocks, backend and frontend commands for an app served under /<app> by packages/<app>-backend,
  * with its frontend in packages/<app>.
  * @param {{repoRoot: string, ports: number[], mode?: 'dev' | 'built', testMode?: boolean, app: string,
- *   createBackendEnv: (mockURL: string) => Record<string, string>, mockServer?: 'legacy' | 'scenario',
+ *   createBackendEnv: (mockURL: string) => Record<string, string>, mockServer?: 'legacy' | 'spec',
  *   mockArgs?: string[], mockHealthPath: string, backendHealthPath: string, routesCachedByBackend?: string[]}} options
  *   ports is [mock, backend, frontend, mock admin]. Only the legacy mock server uses the last one; see countPorts.
- *   mockServer 'scenario' starts mocks/server with the spec folders in packages/<app>/playwright/e2e, instead of
+ *   mockServer 'spec' starts mocks/server with the spec folders in packages/<app>/playwright/e2e, instead of
  *   @mocks-server in mocks/mocks.
- * @returns {{baseURL: string, mockURL: string, adminURL: string, backendURL: string, mockServer: 'legacy' | 'scenario',
+ * @returns {{baseURL: string, mockURL: string, adminURL: string, backendURL: string, mockServer: 'legacy' | 'spec',
  *   commands: [string, string[], Record<string, string>, string][], healthURLs: string[],
  *   routesCachedByBackend: string[]}}
  */
@@ -54,7 +54,7 @@ const createAppServerConfig = ({
 }) => {
   const [mockPort, backendPort, frontendPort, mockAdminPort] = ports;
   const mockURL = `http://127.0.0.1:${mockPort}`;
-  const adminURL = mockServer === 'scenario' ? `${mockURL}/__admin` : `http://127.0.0.1:${mockAdminPort}`;
+  const adminURL = mockServer === 'spec' ? `${mockURL}/__admin` : `http://127.0.0.1:${mockAdminPort}`;
   const backendURL = `http://127.0.0.1:${backendPort}`;
   const baseURL = mode === 'built' ? backendURL : `http://127.0.0.1:${frontendPort}`;
   const vite = resolve(repoRoot, 'node_modules/vite/bin/vite.js');
@@ -73,8 +73,8 @@ const createAppServerConfig = ({
     mockServer,
     routesCachedByBackend,
     commands: [
-      mockServer === 'scenario'
-        ? createScenarioMockCommand({ repoRoot, app, port: mockPort, args: mockArgs })
+      mockServer === 'spec'
+        ? createSpecMockCommand({ repoRoot, app, port: mockPort, args: mockArgs })
         : [
             process.execPath,
             [
@@ -110,11 +110,11 @@ const createAppServerConfig = ({
     ],
     healthURLs: [
       `${mockURL}${mockHealthPath}`,
-      mockServer === 'scenario' ? `${adminURL}/health` : `${adminURL}/api/about`,
+      mockServer === 'spec' ? `${adminURL}/health` : `${adminURL}/api/about`,
       `${backendURL}${backendHealthPath}`,
       `${baseURL}/${app}/`,
     ],
   };
 };
 
-export { countPorts, createAppServerConfig, createScenarioMockCommand };
+export { countPorts, createAppServerConfig, createSpecMockCommand };

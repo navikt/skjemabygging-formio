@@ -34,7 +34,7 @@ const readSnapshot = async (adminURL: string) => {
  * active endpoint overrides and the saved drafts from the old one.
  */
 const runWatcher = ({ entry, args, adminURL, watchDirs }: WatchOptions) => {
-  const stateDir = mkdtempSync(join(tmpdir(), 'scenario-mocks-'));
+  const stateDir = mkdtempSync(join(tmpdir(), 'spec-mocks-'));
   const stateFile = join(stateDir, 'state.json');
   let server = runNode(entry, args);
   let stopping = false;

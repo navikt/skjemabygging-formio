@@ -63,7 +63,7 @@
     "check-types": "pnpm -r --if-present run check-types",
     "mocks:fyllut": "pnpm --dir mocks run mocks:fyllut",
     "mocks:fyllut:no-cli": "pnpm --dir mocks run mocks:fyllut:no-cli",
-    "mocks:fyllut:new": "node bin/scenario-mocks.mjs fyllut",
+    "mocks:fyllut:new": "node bin/spec-mocks.mjs fyllut",
     "lint": "eslint .",
     "lint:staged": "lint-staged",
     "prepare": "husky",

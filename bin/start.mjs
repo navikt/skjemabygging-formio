@@ -23,7 +23,7 @@
  *   FYLLUT_BACKEND_URL=http://127.0.0.1:3001
  *   FYLLUT_FRONTEND_URL=http://127.0.0.1:3002
  *
- * fyllut-new uses the scenario mock server in mocks/server with the mock data from the Fyllut Playwright
+ * fyllut-new uses the spec mock server in mocks/server with the mock data from the Fyllut Playwright
  * spec folders. It reloads when the mock data changes and reads mock commands from the terminal.
  */
 
@@ -139,7 +139,7 @@ const configs = {
     const serverConfig = createFyllutServerConfig({
       repoRoot,
       ports: [mockPort, backendPort, frontendPort],
-      mockServer: 'scenario',
+      mockServer: 'spec',
       mockArgs: ['--watch'],
     });
     return {

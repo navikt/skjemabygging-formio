@@ -87,7 +87,7 @@ const selectRouteVariant = async (adminURL: string, id: string) => {
   }
 };
 
-const resetScenarioServer = async (adminURL: string) => {
+const resetSpecServer = async (adminURL: string) => {
   const response = await fetch(`${adminURL}/reset`, {
     method: 'POST',
     signal: AbortSignal.timeout(MOCK_ADMIN_TIMEOUT_MS),
@@ -178,7 +178,7 @@ const createAppFixtures = <Page extends RoutablePage>({
   // Restores seeded forms and drafts and clears endpoint overrides and recorded requests, or restores legacy variants.
   resetMocks: [
     async ({ appEnvironment }: AppWorkerFixtures, use: Use<void>) => {
-      if (appEnvironment.mockServer === 'scenario') await resetScenarioServer(appEnvironment.adminURL);
+      if (appEnvironment.mockServer === 'spec') await resetSpecServer(appEnvironment.adminURL);
       else await restoreRouteVariants(appEnvironment.adminURL);
       await use();
     },
@@ -187,7 +187,7 @@ const createAppFixtures = <Page extends RoutablePage>({
   useRouteVariant: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['useRouteVariant']>) => {
     const selected: string[] = [];
     await use(async (id) => {
-      if (appEnvironment.mockServer === 'scenario') {
+      if (appEnvironment.mockServer === 'spec') {
         throw new Error(`${app} uses the new mock server. Call mockEndpoint instead of useRouteVariant.`);
       }
       selected.push(id);
@@ -205,7 +205,7 @@ const createAppFixtures = <Page extends RoutablePage>({
     testInfo: TestInfo,
   ) => {
     await use(async (endpoint, mock) => {
-      if (appEnvironment.mockServer !== 'scenario') {
+      if (appEnvironment.mockServer !== 'spec') {
         throw new Error(`${app} uses the legacy mock server. Use useRouteVariant.`);
       }
       if (mock === 'default') {
@@ -225,7 +225,7 @@ const createAppFixtures = <Page extends RoutablePage>({
   expectMockRequest: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['expectMockRequest']>) => {
     const expectedOnce = new Set<EndpointId>();
     await use(async (endpoint, expectedBody, options) => {
-      if (appEnvironment.mockServer !== 'scenario') {
+      if (appEnvironment.mockServer !== 'spec') {
         throw new Error(`${app} uses the legacy mock server. expectMockRequest is not available.`);
       }
       if (options?.nth === undefined) expectedOnce.add(endpoint);
@@ -265,7 +265,7 @@ const createAppFixtures = <Page extends RoutablePage>({
   /** Clears recorded requests for one endpoint or all endpoints. */
   clearMockRequests: async ({ appEnvironment }: AppWorkerFixtures, use: Use<AppFixtures['clearMockRequests']>) => {
     await use(async (endpoint) => {
-      if (appEnvironment.mockServer !== 'scenario') {
+      if (appEnvironment.mockServer !== 'spec') {
         throw new Error(`${app} uses the legacy mock server. clearMockRequests is not available.`);
       }
       await clearRecordedRequests(appEnvironment.adminURL, endpoint);

@@ -64,7 +64,7 @@ type ServerOptions = {
 
 type ServerProcess = ReturnType<typeof spawnProcess>;
 
-type MockServer = 'legacy' | 'scenario';
+type MockServer = 'legacy' | 'spec';
 
 type ServerConfigFactory = (options: {
   repoRoot: string;
