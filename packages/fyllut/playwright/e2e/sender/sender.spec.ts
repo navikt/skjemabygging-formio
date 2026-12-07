@@ -97,8 +97,19 @@ const submitNoLoginAndExpectReceipt = async (page: Page) => {
   const response = await submission;
   expect(response.status()).toBe(200);
   await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
-  return response.request().postDataJSON() as { submission: { data: Record<string, unknown> } };
 };
+
+const personSender = ([id, firstName, lastName]: SenderField[]) => ({
+  idType: 'FNR',
+  id: id.value,
+  navn: `${firstName.value} ${lastName.value}`,
+});
+
+const organizationSender = ([orgNumber, name]: SenderField[]) => ({
+  idType: 'ORGNR',
+  id: orgNumber.value,
+  navn: name.value,
+});
 
 test.describe('Sender', () => {
   test.describe('Panel selection', () => {
@@ -156,7 +167,7 @@ test.describe('Sender', () => {
       );
     });
 
-    test('submits no-login application with person sender to receipt', async ({ page }) => {
+    test('submits no-login application with person sender to receipt', async ({ page, expectMockRequest }) => {
       await completeNoLoginIdAndSelectPanel(page, 'Person');
       for (const { label, value } of PERSON_FIELDS) {
         await page.getByRole('textbox', { name: label, exact: true }).fill(value);
@@ -166,8 +177,8 @@ test.describe('Sender', () => {
       await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
       await expectSummaryGroup(page, 'Person', PERSON_FIELDS);
 
-      const payload = await submitNoLoginAndExpectReceipt(page);
-      expect(payload.submission.data).toHaveProperty('mottakerPerson');
+      await submitNoLoginAndExpectReceipt(page);
+      await expectMockRequest('innsending.submitNologin', { avsender: personSender(PERSON_FIELDS) });
     });
   });
 
@@ -205,7 +216,7 @@ test.describe('Sender', () => {
       ).toHaveCount(2);
     });
 
-    test('submits no-login application with organization sender to receipt', async ({ page }) => {
+    test('submits no-login application with organization sender to receipt', async ({ page, expectMockRequest }) => {
       await completeNoLoginIdAndSelectPanel(page, 'Organisasjon');
       for (const { label, value } of ORGANIZATION_FIELDS) {
         await page.getByRole('textbox', { name: label, exact: true }).fill(value);
@@ -215,13 +226,16 @@ test.describe('Sender', () => {
       await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
       await expectSummaryGroup(page, 'Organisasjon', ORGANIZATION_FIELDS);
 
-      const payload = await submitNoLoginAndExpectReceipt(page);
-      expect(payload.submission.data).toHaveProperty('mottakerOrganisasjon');
+      await submitNoLoginAndExpectReceipt(page);
+      await expectMockRequest('innsending.submitNologin', { avsender: organizationSender(ORGANIZATION_FIELDS) });
     });
   });
 
   test.describe('Nested organization panel', () => {
-    test('submits no-login application with nested organization sender to receipt', async ({ page }) => {
+    test('submits no-login application with nested organization sender to receipt', async ({
+      page,
+      expectMockRequest,
+    }) => {
       await completeNoLoginIdAndSelectPanel(page, 'Organisasjon nested container');
       for (const { label, value } of NESTED_ORGANIZATION_FIELDS) {
         await page.getByRole('textbox', { name: label, exact: true }).fill(value);
@@ -231,13 +245,9 @@ test.describe('Sender', () => {
       await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
       await expectSummaryGroup(page, 'Organisasjon nested container', NESTED_ORGANIZATION_FIELDS);
 
-      const payload = await submitNoLoginAndExpectReceipt(page);
-      expect(payload.submission.data).toMatchObject({
-        containerOrganization: {
-          containerOrganizationNested: {
-            mottakerOrganisasjonNested: expect.anything(),
-          },
-        },
+      await submitNoLoginAndExpectReceipt(page);
+      await expectMockRequest('innsending.submitNologin', {
+        avsender: organizationSender(NESTED_ORGANIZATION_FIELDS),
       });
     });
   });
@@ -279,7 +289,10 @@ test.describe('Sender', () => {
       }
     });
 
-    test('submits no-login application with conditional person sender to receipt', async ({ page }) => {
+    test('submits no-login application with conditional person sender to receipt', async ({
+      page,
+      expectMockRequest,
+    }) => {
       await completeNoLoginIdAndSelectPanel(page, 'Valgstyrt avsender');
       await page
         .getByRole('radiogroup', { name: /^Velg avsendertype/ })
@@ -297,8 +310,8 @@ test.describe('Sender', () => {
         ...CONDITIONAL_PERSON_FIELDS,
       ]);
 
-      const payload = await submitNoLoginAndExpectReceipt(page);
-      expect(payload.submission.data).toHaveProperty('valgstyrtMottakerPerson');
+      await submitNoLoginAndExpectReceipt(page);
+      await expectMockRequest('innsending.submitNologin', { avsender: personSender(CONDITIONAL_PERSON_FIELDS) });
     });
 
     test.describe('Digital submission method', () => {
@@ -315,7 +328,7 @@ test.describe('Sender', () => {
         await expect(page.getByRole('heading', { name: 'Valgstyrt avsender', exact: true })).toBeVisible();
       });
 
-      test('submits digital application with prefilled person as sender', async ({ page }) => {
+      test('submits digital application with prefilled person as sender', async ({ page, expectMockRequest }) => {
         await page
           .getByRole('radiogroup', { name: /^Velg avsendertype/ })
           .getByRole('radio', { name: 'Person', exact: true })
@@ -340,11 +353,11 @@ test.describe('Sender', () => {
         await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
         const response = await submission;
         expect(response.status()).toBe(200);
-        expect(response.request().postDataJSON().submission.data).toHaveProperty('valgstyrtMottakerPerson');
         await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
+        await expectMockRequest('innsending.submitDigital', { avsender: personSender(PREFILLED_PERSON_FIELDS) });
       });
 
-      test('submits digital application with organization as sender', async ({ page }) => {
+      test('submits digital application with organization as sender', async ({ page, expectMockRequest }) => {
         await page
           .getByRole('radiogroup', { name: /^Velg avsendertype/ })
           .getByRole('radio', { name: 'Organisasjon', exact: true })
@@ -369,8 +382,8 @@ test.describe('Sender', () => {
         await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
         const response = await submission;
         expect(response.status()).toBe(200);
-        expect(response.request().postDataJSON().submission.data).toHaveProperty('valgstyrtMottakerOrganisasjon');
         await expect(page.getByRole('heading', { name: /Kvittering/ })).toBeVisible();
+        await expectMockRequest('innsending.submitDigital', { avsender: organizationSender(ORGANIZATION_FIELDS) });
       });
     });
   });
