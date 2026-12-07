@@ -38,6 +38,7 @@ describe('Party mapping regression', () => {
     cy.mocksRestoreRouteVariants();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/party-mapping-regression/party-mapping-regression.spec.ts | Party mapping regression > submits a person sender and an identified concerned user
   it('submits a person sender and an identified concerned user', () => {
     startNoLoginSubmission('partymappingpersonsender');
 
@@ -59,6 +60,7 @@ describe('Party mapping regression', () => {
     submitApplication();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/party-mapping-regression/party-mapping-regression.spec.ts | Party mapping regression > submits an organization sender and an unidentified concerned user
   it('submits an organization sender and an unidentified concerned user', () => {
     startNoLoginSubmission('partymappingorganizationsender');
 
@@ -89,6 +91,7 @@ describe('Party mapping regression', () => {
     submitApplication();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/party-mapping-regression/party-mapping-regression.spec.ts | Party mapping regression > submits the national identity number from the token as user when prefill data is unavailable
   it('submits the national identity number from the token as user when prefill data is unavailable', () => {
     cy.defaultInterceptsMellomlagring();
     cy.defaultInterceptsExternal();
@@ -118,6 +121,7 @@ describe('Party mapping regression', () => {
     cy.findByRole('heading', { name: /Kvittering/ }).should('exist');
   });
 
+  // Playwright: dropped (legacy Formio renderer only; new renderer covered in packages/fyllut/playwright/e2e/party-mapping-regression/party-mapping-regression.spec.ts | Party mapping regression > submits the national identity number from the token as user when prefill data is unavailable)
   it('submits the national identity number from the token as user when prefill data is unavailable (legacy renderer)', () => {
     cy.intercept('GET', '/fyllut/api/config*', (req) => {
       req.headers['accept-encoding'] = 'identity';

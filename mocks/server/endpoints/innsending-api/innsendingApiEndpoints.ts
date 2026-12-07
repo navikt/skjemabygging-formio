@@ -42,12 +42,12 @@ const innsendingApiEndpoints = {
   },
   'innsending.deleteAttachmentFiles': {
     method: 'delete',
-    path: `${nologin}/attachments/:attachmentId`,
+    path: [`${nologin}/attachments/:attachmentId`, `${digital}/attachments/:attachmentId`],
     respond: noContent,
   },
   'innsending.deleteFile': {
     method: 'delete',
-    path: `${nologin}/attachments/:attachmentId/:fileId`,
+    path: [`${nologin}/attachments/:attachmentId/:fileId`, `${digital}/attachments/:attachmentId/:fileId`],
     respond: noContent,
   },
   'innsending.deleteDigitalApplication': { method: 'delete', path: digital, respond: deleteDraft },
