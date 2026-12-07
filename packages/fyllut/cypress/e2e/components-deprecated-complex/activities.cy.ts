@@ -97,6 +97,7 @@ describe('Activities', () => {
   });
 
   describe('paper', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Paper mode > does not render the activity component in paper mode
     it('should not show activity component when submission method is paper', () => {
       cy.visit(`/fyllut/testingactivities?sub=paper`);
       cy.defaultWaits();
@@ -108,6 +109,7 @@ describe('Activities', () => {
   });
 
   describe('activities from backend', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Activities from backend > renders backend and default activity options, shows selected activity in summary, and submits values
     it('should show radiogroup with activity from backend and default activity', () => {
       cy.mocksUseRouteVariant('get-soknad:success-activities-empty');
 
@@ -125,6 +127,7 @@ describe('Activities', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Activities from backend > renders backend and default activity options, shows selected activity in summary, and submits values
     it('should select activity and store correct submission values', () => {
       cy.mocksUseRouteVariant('get-soknad:success-activities-empty');
 
@@ -186,6 +189,7 @@ describe('Activities', () => {
             });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Activities from backend > replaces saved prefilled maalgruppe with latest prefill value on submit
         it('should replace prefilled maalgruppe from saved application with latest value from prefill endpoint', () => {
           cy.clickSaveAndContinue();
 
@@ -221,6 +225,7 @@ describe('Activities', () => {
           cy.findByRole('heading', { name: /Kvittering/ }).should('exist');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Activities from backend > allows changing saved activity and submits the newly selected activity and maalgruppe
         it('should allow user to change chosen activity and update selected maalgruppe to reflect that', () => {
           const activityAvklaring = activitiesMultipleJson.find(
             (activity) => activity.aktivitetsnavn === 'Avklaring',
@@ -272,6 +277,7 @@ describe('Activities', () => {
   });
 
   describe('conditionals on maalgruppe', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Conditionals on maalgruppe > hides warning when maalgruppe is prefilled
     it('should hide component when maalgruppe is prefilled', () => {
       cy.mocksUseRouteVariant('get-prefill-data:success');
       cy.visit('/fyllut/testingactivities/aktiviteter?sub=digital');
@@ -281,6 +287,7 @@ describe('Activities', () => {
       cy.findByText('Målgruppe ble ikke preutfylt').should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Conditionals on maalgruppe > shows warning when maalgruppe is not prefilled
     it('should show component when maalgruppe is not prefilled', () => {
       cy.mocksUseRouteVariant('get-prefill-data:success-empty');
       cy.visit('/fyllut/testingactivities/aktiviteter?sub=digital');
@@ -292,6 +299,7 @@ describe('Activities', () => {
   });
 
   describe('no activities from backend', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > No activities from backend > renders default activity as a single checkbox and submits ANNET with prefilled maalgruppe
     it('should show checkbox with default activity', () => {
       cy.mocksUseRouteVariant('get-soknad:success-activities-empty');
       cy.mocksUseRouteVariant('get-activities:success-empty');
@@ -310,6 +318,7 @@ describe('Activities', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > No activities from backend > renders default activity as a single checkbox and submits ANNET with prefilled maalgruppe
     it('should default to ANNET as calculated maalgruppe when default activity is selected', () => {
       cy.mocksUseRouteVariant('get-soknad:success-activities-empty');
       cy.mocksUseRouteVariant('get-activities:success-empty');
@@ -350,6 +359,7 @@ describe('Activities', () => {
       cy.findByRole('heading', { name: /Kvittering/ }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > No activities from backend > submits ANNET without prefilled maalgruppe when prefill omits maalgruppe
     it('should default to ANNET for maalgruppe', () => {
       cy.mocksUseRouteVariant('get-soknad:success-activities-empty');
       cy.mocksUseRouteVariant('get-activities:success-empty');
@@ -397,6 +407,7 @@ describe('Activities', () => {
   });
 
   describe('error from backend', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Error and validation > shows default activity checkbox and info alert when fetching activities fails
     it('should show checkbox with default activity and info alert', () => {
       cy.mocksUseRouteVariant('get-activities:failure');
 
@@ -415,6 +426,7 @@ describe('Activities', () => {
   });
 
   describe('validation errors', () => {
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Error and validation > shows validation error when continuing without selecting an activity
     it('should show validation errors', () => {
       cy.visit(`/fyllut/testingactivities?sub=digital`);
       cy.defaultWaits();
