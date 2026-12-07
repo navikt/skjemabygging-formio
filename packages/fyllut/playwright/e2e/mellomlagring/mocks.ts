@@ -101,7 +101,7 @@ const legacyAttachments = [
   {
     attachmentId: 'eiaivlp',
     navId: 'eiaivlp',
-    type: 'default',
+    type: 'default' as const,
     value: 'ettersender',
     title: 'Personinntektsskjema',
     files: [],
@@ -109,7 +109,7 @@ const legacyAttachments = [
   {
     attachmentId: 'ec09wv',
     navId: 'ec09wv',
-    type: 'other',
+    type: 'other' as const,
     value: 'nei',
     title: 'Annet',
     files: [],
