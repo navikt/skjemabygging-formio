@@ -3,7 +3,7 @@ import {
   createContentService,
   createCoverPageService,
   createDecorator,
-  createEntraIdTokenService,
+  createEntraIdTokenHandler,
   createIdportenAuth,
   createNavUnitService,
   createRecipientService,
@@ -24,16 +24,17 @@ const sendinnFormService = createSendinnFormService({ contentService });
 const navUnitService = createNavUnitService({ baseUrl: config.norg2Url, consumerId: 'sendinn' });
 const coverPageService = createCoverPageService({ baseUrl: config.skjemabyggingProxyUrl });
 const recipientService = createRecipientService({ baseUrl: config.formsApiUrl });
-const generatorTokenService = createEntraIdTokenService({
-  tokenEndpoint: config.texas.tokenEndpoint,
-  target: `api://${config.skjemabyggingProxyClientId}/.default`,
-  devToken: config.skjemabyggingProxyDevToken,
-});
 const sendinnCoverPageService = createSendinnCoverPageService({
   formService: sendinnFormService,
   coverPageService,
   recipientService,
-  getAccessToken: generatorTokenService.getAccessToken,
+});
+
+const entraIdForSkjemabyggingProxy = createEntraIdTokenHandler({
+  tokenEndpoint: config.texas.tokenEndpoint,
+  target: config.skjemabyggingProxyTarget,
+  devToken: config.skjemabyggingProxyDevToken,
+  logger,
 });
 
 const idportenAuth = createIdportenAuth({ introspectionEndpoint: config.texas.introspectionEndpoint, logger });
@@ -61,6 +62,7 @@ const decorator = createDecorator({
 export {
   contentService,
   decorator,
+  entraIdForSkjemabyggingProxy,
   idportenAuth,
   metricsRegister,
   navUnitService,

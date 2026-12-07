@@ -96,15 +96,17 @@ const assemble = async (submission: Submission, properties: Partial<Form['proper
     recipientService: {
       getRecipient: async ({ recipientId }) => (recipientId === formRecipient.recipientId ? formRecipient : undefined),
     },
-    getAccessToken: async () => 'token',
   });
-  await service.downloadCoverPage({
-    formPath: source.path,
-    revision: 1,
-    language: 'en',
-    attachmentFilter: [],
-    submission,
-  });
+  await service.downloadCoverPage(
+    {
+      formPath: source.path,
+      revision: 1,
+      language: 'en',
+      attachmentFilter: [],
+      submission,
+    },
+    'token',
+  );
   return data!;
 };
 

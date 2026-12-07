@@ -1,4 +1,4 @@
-import { dateUtils, ResponseError, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { ResponseError, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Alert from '../../components/alert/Alert';
 import DownloadPdfButton from '../../components/download-pdf-button/DownloadPdfButton';
@@ -6,6 +6,7 @@ import { useApplication } from '../../context/application/ApplicationContext';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useSendinnRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
 import { useSubmissionActions } from '../../context/state/SubmissionStateContext';
+import { createPdfFileName } from '../../utils/pdfFileName';
 import { useSendinnForm } from '../form/SendinnFormProvider';
 import styles from './CoverPageDownloadSection.module.css';
 
@@ -23,7 +24,7 @@ const CoverPageDownloadSection = ({ isValid }: Props) => {
   const { getLatestSubmission } = useSubmissionActions();
   const [downloadState, setDownloadState] = useState<DownloadState>();
   const errorRef = useRef<HTMLDivElement>(null);
-  const fileName = useMemo(() => `${form.path}-${dateUtils.toLocaleDate().replace(/\./g, '')}.pdf`, [form.path]);
+  const fileName = useMemo(() => createPdfFileName(form.path), [form.path]);
 
   useEffect(() => {
     if (downloadState?.status === 'error') errorRef.current?.focus();
