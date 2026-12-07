@@ -130,7 +130,8 @@ Specs are in `packages/<app>/playwright/e2e/`.
   flow it tests, in kebab-case, such as `date-picker` or
   `resumed-draft-prefill`. A component has one spec.
 - Each spec has its own folder: `e2e/date-picker/date-picker.spec.ts`. A spec
-  with mock data has `forms/` and `mocks.ts` in the same folder. The rules for
+  with mock data has `mocks.ts` in the same folder, and `forms/` when it loads
+  forms. The rules for
   mock data are in [mock-server.md](mock-server.md).
 - To run several related specs together, list their folders or use `--grep`.
 - Shared helpers are in `playwright/helpers/` and fixtures in
