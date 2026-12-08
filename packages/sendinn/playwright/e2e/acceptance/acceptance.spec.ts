@@ -82,7 +82,7 @@ test.describe('Paper acceptance through the real backend', () => {
     await expect(page.getByTestId('form-summary-panel').first()).toContainText('038763');
     await expect(page.getByTestId('form-summary-panel').last()).toContainText('Additional evidence');
     await scanPage(page);
-    await page.getByRole('button', { name: 'Submission instructions', exact: true }).click();
+    await page.getByRole('button', { name: 'Instructions for submission', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'The documents have not been sent yet', level: 2 })).toBeFocused();
     await scanPage(page);
     const data = await download(page);

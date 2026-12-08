@@ -62,7 +62,7 @@ test.describe('User type settings', () => {
       await nextStep(page);
       await expect(page.getByTestId('form-summary-panel').first()).toContainText('Nav Alpha');
       await expect(page.getByTestId('form-summary-panel').first()).not.toContainText('0101');
-      const data = await downloadCoverPage(page, 'Submission instructions', 'Download cover page');
+      const data = await downloadCoverPage(page, 'Instructions for submission', 'Download cover page');
       expect(data).not.toHaveProperty('userType');
       expect(data.navUnit).toBe('0101');
       await expectMockRequest('proxy.foersteside', expectedUnitCoverPage, { strict: true });
