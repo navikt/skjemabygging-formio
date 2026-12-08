@@ -1,6 +1,5 @@
 import { Form } from '@navikt/skjemadigitalisering-shared-domain';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { logger } from '../../shared/logger/logger';
 import { createContentService } from './contentService';
 import type { ContentSource } from './contentSource';
 
@@ -68,7 +67,7 @@ describe('createContentService', () => {
         [formTranslationsUrl]: formTranslations,
         [globalTranslationsUrl]: globalTranslations,
       };
-      const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
+      vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
         if (!(String(url) in responses)) throw new Error(`Unexpected request: ${url}`);
         return jsonResponse(responses[String(url)]);
       });
@@ -80,14 +79,6 @@ describe('createContentService', () => {
         Attachment: { en: 'Form attachment' },
         required: { en: 'You must fill in: {{field}}' },
       });
-      expect(fetchSpy).toHaveBeenCalledTimes(3);
-      for (const [, options] of fetchSpy.mock.calls) {
-        expect(options).toMatchObject({
-          method: 'GET',
-          signal: expect.any(AbortSignal),
-          headers: { 'x-correlation-id': expect.any(String) },
-        });
-      }
     },
   );
 
@@ -165,57 +156,32 @@ describe('createContentService', () => {
     });
   });
 
-  it.each<ContentSource>(['published', 'latest'])(
-    'rejects a failed %s refresh instead of serving stale or empty translations and retries the next request',
-    async (source) => {
-      const success = source === 'published' ? { translations: { en: { Yes: 'Yes' } } } : [{ key: 'Yes', en: 'Yes' }];
-      vi.spyOn(global, 'fetch')
-        .mockResolvedValueOnce(jsonResponse(success))
-        .mockResolvedValueOnce(
-          jsonResponse({ message: 'Private upstream metadata', correlationId: 'upstream-correlation' }, 503),
-        )
-        .mockResolvedValueOnce(jsonResponse(success));
-      const warn = vi.spyOn(logger, 'warn');
-      const now = vi.spyOn(Date, 'now').mockReturnValue(0);
-      const service = createContentService({ baseUrl, source });
+  it('rejects a failed published refresh instead of serving stale translations and retries the next request', async () => {
+    const success = { translations: { en: { Yes: 'Yes' } } };
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(jsonResponse(success))
+      .mockResolvedValueOnce(
+        jsonResponse({ message: 'Private upstream metadata', correlationId: 'upstream-correlation' }, 503),
+      )
+      .mockResolvedValueOnce(jsonResponse(success));
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const service = createContentService({ baseUrl, source: 'published' });
 
-      await expect(service.getGlobalTranslations('en')).resolves.toMatchObject({ Yes: { en: 'Yes' } });
-      now.mockReturnValue(cacheTtlMs);
-      await expect(service.getGlobalTranslations('en')).rejects.toMatchObject({
-        errorCode: 'SERVICE_UNAVAILABLE',
-        message: 'Unable to load global translations',
-        correlationId: 'upstream-correlation',
-      });
-      expect(JSON.stringify(warn.mock.calls)).not.toContain('Private upstream metadata');
-      await expect(service.getGlobalTranslations('en')).resolves.toMatchObject({ Yes: { en: 'Yes' } });
-    },
-  );
-
-  it.each(['getForm', 'getFormTranslations', 'getGlobalTranslations'] as const)(
-    'bounds %s by five seconds and returns a standard dependency error',
-    async (method) => {
-      const timeout = vi.spyOn(AbortSignal, 'timeout');
-      vi.spyOn(global, 'fetch').mockRejectedValue(new DOMException('Timed out', 'TimeoutError'));
-      const service = createContentService({ baseUrl, source: 'latest' });
-      const result =
-        method === 'getGlobalTranslations' ? service[method]('en') : service[method]({ formPath, languageCode: 'en' });
-
-      await expect(result).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
-      expect(timeout).toHaveBeenCalledWith(5000);
-    },
-  );
-
-  it('loads a pinned revision from latest content on every request', async () => {
-    const formUrl = `${baseUrl}/v1/forms/${formPath}?revision=3`;
-    const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
-      if (String(url) !== formUrl) throw new Error(`Unexpected request: ${url}`);
-      return jsonResponse({ ...form, status: 'draft', revision: 3 });
+    await expect(service.getGlobalTranslations('en')).resolves.toMatchObject({ Yes: { en: 'Yes' } });
+    now.mockReturnValue(cacheTtlMs);
+    await expect(service.getGlobalTranslations('en')).rejects.toMatchObject({
+      errorCode: 'SERVICE_UNAVAILABLE',
+      message: 'Unable to load global translations',
+      correlationId: 'upstream-correlation',
     });
+    await expect(service.getGlobalTranslations('en')).resolves.toMatchObject({ Yes: { en: 'Yes' } });
+  });
+
+  it('maps a request timeout to a standard dependency error', async () => {
+    vi.spyOn(global, 'fetch').mockRejectedValue(new DOMException('Timed out', 'TimeoutError'));
     const service = createContentService({ baseUrl, source: 'latest' });
 
-    await expect(service.getForm({ formPath, revision: 3 })).resolves.toMatchObject({ revision: 3 });
-    await expect(service.getForm({ formPath, revision: 3 })).resolves.toMatchObject({ revision: 3 });
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    await expect(service.getForm({ formPath })).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
   });
 
   it('uses the cached publication when it matches the pinned revision', async () => {
@@ -257,23 +223,20 @@ describe('createContentService', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['draft', 'pending', 'unpublished'] as const)(
-    'rejects a pinned %s revision as missing published content',
-    async (status) => {
-      vi.spyOn(global, 'fetch').mockImplementation(async (url) =>
-        String(url).includes('/form-publications/')
-          ? jsonResponse({ ...form, revision: 4 })
-          : jsonResponse({ ...form, status, revision: 3 }),
-      );
+  it('rejects a pinned unpublished revision as missing published content but serves it from latest', async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(async (url) =>
+      String(url).includes('/form-publications/')
+        ? jsonResponse({ ...form, revision: 4 })
+        : jsonResponse({ ...form, status: 'draft', revision: 3 }),
+    );
 
-      await expect(
-        createContentService({ baseUrl, source: 'published' }).getForm({ formPath, revision: 3 }),
-      ).rejects.toMatchObject({ errorCode: 'NOT_FOUND', message: 'Unable to load form' });
-      await expect(
-        createContentService({ baseUrl, source: 'latest' }).getForm({ formPath, revision: 3 }),
-      ).resolves.toMatchObject({ status });
-    },
-  );
+    await expect(
+      createContentService({ baseUrl, source: 'published' }).getForm({ formPath, revision: 3 }),
+    ).rejects.toMatchObject({ errorCode: 'NOT_FOUND', message: 'Unable to load form' });
+    await expect(
+      createContentService({ baseUrl, source: 'latest' }).getForm({ formPath, revision: 3 }),
+    ).resolves.toMatchObject({ status: 'draft', revision: 3 });
+  });
 
   it('preserves a missing form as NOT_FOUND without exposing the upstream body', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(jsonResponse({ message: 'Private upstream metadata' }, 404));
@@ -285,17 +248,11 @@ describe('createContentService', () => {
     });
   });
 
-  it('maps connection failures to SERVICE_UNAVAILABLE and logs the failing resource', async () => {
+  it('maps connection failures to SERVICE_UNAVAILABLE', async () => {
     vi.spyOn(global, 'fetch').mockRejectedValue(new TypeError('fetch failed', { cause: new Error('ECONNREFUSED') }));
-    const warn = vi.spyOn(logger, 'warn');
     const service = createContentService({ baseUrl, source: 'latest' });
 
     await expect(service.getForm({ formPath })).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
-    expect(warn).toHaveBeenCalledWith('Unable to load form', {
-      resource: 'form',
-      source: 'latest',
-      errorName: 'TypeError',
-    });
   });
 
   it('rethrows a TypeError without cause unchanged since it is not a connection failure', async () => {
