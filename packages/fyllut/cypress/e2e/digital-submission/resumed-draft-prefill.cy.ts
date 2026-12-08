@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-// The new renderer counterpart is in playwright/e2e/digital-submission/resumed-draft-prefill.spec.ts.
+// The new renderer counterpart is in playwright/e2e/resumed-draft-prefill/resumed-draft-prefill.spec.ts.
 describe('Resumed draft and prefill data (legacy renderer)', () => {
   const draftUrl = (innsendingsId: string) =>
     `/fyllut/yourinformation/dineOpplysninger?sub=digital&innsendingsId=${innsendingsId}`;
@@ -43,6 +43,7 @@ describe('Resumed draft and prefill data (legacy renderer)', () => {
     cy.mocksRestoreRouteVariants();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/resumed-draft-prefill/resumed-draft-prefill.spec.ts | Resumed draft and prefill data > replaces the saved identity and fills empty person data with the current prefill
   it('replaces the saved identity with the current prefill', () => {
     cy.mocksUseRouteVariant('get-soknad:success-your-information-without-person-data');
     cy.intercept('GET', '/fyllut/api/send-inn/prefill-data*').as('getPrefillData');
@@ -60,6 +61,7 @@ describe('Resumed draft and prefill data (legacy renderer)', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/resumed-draft-prefill/resumed-draft-prefill.spec.ts | Resumed draft and prefill data > stops the user when prefill data fails
   it('keeps the national identity number from the draft when prefill data fails', () => {
     // The legacy renderer does not handle a failed prefill request, and the user can still continue.
     cy.on('uncaught:exception', (error) => !error.message.includes('Feil ved kall til SendInn for preutfylling'));

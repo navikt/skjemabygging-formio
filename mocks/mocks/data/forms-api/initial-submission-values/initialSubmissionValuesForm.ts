@@ -1,6 +1,6 @@
-import { checkbox, navSelect, panel, radio, selectBoxes } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { checkbox, navSelect, panel, radio, selectBoxes } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const initialSubmissionValuesForm = () => {
   const formNumber = 'INITIALSUBMISSIONVALUES';

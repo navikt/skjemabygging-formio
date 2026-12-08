@@ -20,6 +20,7 @@ describe('DataFetcher', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > renders fetched activities, showOther option, description, and additionalDescription
     it('renders fetched activities as checkboxes', () => {
       cy.findByRole('group', { name: LABEL }).within(() => {
         cy.findByRole('checkbox', { name: 'Aktivitet 1' }).should('exist');
@@ -29,6 +30,7 @@ describe('DataFetcher', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > renders fetched activities, showOther option, description, and additionalDescription
     it('can check an activity', () => {
       cy.findByRole('group', { name: LABEL }).within(() => {
         cy.findByRole('checkbox', { name: 'Aktivitet 1' }).should('not.be.checked').check();
@@ -36,6 +38,7 @@ describe('DataFetcher', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > renders fetched activities, showOther option, description, and additionalDescription
     it('renders "Annet" option when showOther is true', () => {
       cy.findByRole('group', { name: LABEL_WITH_OTHER }).within(() => {
         cy.findAllByRole('checkbox').should('have.length', 4);
@@ -43,12 +46,14 @@ describe('DataFetcher', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > renders fetched activities, showOther option, description, and additionalDescription
     it('renders description', () => {
       cy.withinComponent(LABEL_WITH_DESCRIPTION, () => {
         cy.contains('Dette er en beskrivelse').should('exist');
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > renders fetched activities, showOther option, description, and additionalDescription
     it('renders additionalDescription', () => {
       cy.withinComponent(LABEL_WITH_DESCRIPTION, () => {
         cy.contains('mer').should('exist');
@@ -57,6 +62,7 @@ describe('DataFetcher', () => {
   });
 
   describe('Validation', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Validation > displays validation error, focuses group from error link, and clears error after checking
     it('shows error when required field is empty', () => {
       cy.mocksUseRouteVariant('get-register-data-activities:success');
       cy.defaultIntercepts();
@@ -68,6 +74,7 @@ describe('DataFetcher', () => {
   });
 
   describe('Paper mode', () => {
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Conditionals and paper mode > hides component without fetching data, skips validation, and evaluates fetchDisabled in paper mode
     it('does not render the component', () => {
       cy.defaultIntercepts();
       cy.visit(`${PANEL_URL}?sub=paper`);
@@ -99,10 +106,12 @@ describe('DataFetcher', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > translates label and description to English
     it('translates label', () => {
       cy.findByRole('group', { name: `${LABEL} (en)` }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > translates label and description to English
     it('translates description', () => {
       cy.withinComponent(`${LABEL_WITH_DESCRIPTION} (en)`, () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

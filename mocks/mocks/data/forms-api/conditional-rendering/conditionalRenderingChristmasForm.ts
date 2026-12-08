@@ -1,6 +1,6 @@
-import { checkbox, panel, radio } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import formProperties from '../../../form-builder/form/formProperties';
+import { checkbox, panel, radio } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import formProperties from '../../../../builders/form/form/formProperties';
 
 const conditionalRenderingChristmasForm = () =>
   form({

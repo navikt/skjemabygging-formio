@@ -12,6 +12,7 @@ describe('MonthPicker', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Display > renders an enabled, editable textbox with description and expandable additional description
     it('should be visible and interactable', () => {
       const label = 'Månedsvelger (mm.åååå)';
       cy.findByLabelText(label).should('exist');
@@ -20,6 +21,7 @@ describe('MonthPicker', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Display > renders an enabled, editable textbox with description and expandable additional description
     it('should have description', () => {
       const label = 'MonthPicker med beskrivelse';
       const descriptionText = 'Beskrivelse';
@@ -38,6 +40,7 @@ describe('MonthPicker', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates required month and moves focus from the error link
     it('should validate required field', () => {
       const label = 'MonthPicker påkrevd';
       cy.clickNextStep();
@@ -52,6 +55,7 @@ describe('MonthPicker', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should validate input format', () => {
       const label = 'MonthPicker påkrevd';
       cy.findByLabelText(label).type('24-02');
@@ -64,6 +68,7 @@ describe('MonthPicker', () => {
       cy.findAllByText(`${label} er ikke en gyldig dato.`).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should validate minYear', () => {
       const label = 'MonthPicker 2020 og senere';
       cy.findByLabelText(label).type('01.2019');
@@ -76,6 +81,7 @@ describe('MonthPicker', () => {
       cy.findAllByText(`${label} kan ikke være før 2020`).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should validate maxYear', () => {
       const label = 'MonthPicker 2030 og tidligere';
       cy.findByLabelText(label).type('01.2031');
@@ -88,6 +94,7 @@ describe('MonthPicker', () => {
       cy.findAllByText(`${label} kan ikke være senere enn 2030`).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should validate earliestAllowedDate', () => {
       const label = 'MonthPicker senere enn 5 år tilbake i tid';
       cy.findByLabelText(label).type('12.2019');
@@ -100,6 +107,7 @@ describe('MonthPicker', () => {
       cy.findAllByText(`${label} kan ikke være før 2020`).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should validate latestAllowedDate', () => {
       const label = 'MonthPicker tidligere enn om 4 år';
       cy.findByLabelText(label).type('01.2030');
@@ -118,6 +126,7 @@ describe('MonthPicker', () => {
       cy.visit('/fyllut/createmonthpicker?sub=paper');
       cy.defaultWaits();
     });
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Form > submits formatted Norwegian month names through summary and PDF download
     it('should submit form with valid month picker values', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -168,6 +177,7 @@ describe('MonthPicker', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Translations > translates label, description, month names in input and summary, and validation messages
     it('should translate label and description', () => {
       cy.withinComponent('MonthPicker med beskrivelse (en)', () => {
         cy.contains('Beskrivelse (en)').should('exist');
@@ -176,6 +186,7 @@ describe('MonthPicker', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Translations > translates label, description, month names in input and summary, and validation messages
     it('should translate month names', () => {
       cy.findByRole('textbox', { name: 'Månedsvelger (mm.åååå) (en)' }).type('02.2023');
       cy.findByLabelText('Månedsvelger (mm.åååå) (en)').should('have.value', 'February 2023');
@@ -191,6 +202,7 @@ describe('MonthPicker', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Translations > translates label, description, month names in input and summary, and validation messages
     it('should translate validation messages', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Validering (en)' }).click();

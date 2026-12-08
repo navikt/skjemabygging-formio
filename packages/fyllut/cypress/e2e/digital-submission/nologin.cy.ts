@@ -67,6 +67,7 @@ describe('Digital submission without user login', () => {
       assertPageHeader(TEXTS.statiske.attachment.title);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Submission of application > submits application successfully and renders nologin receipt
     it('should submit application successfully', () => {
       cy.mocksUseRouteVariant('post-nologin-soknad:success-tc02');
 
@@ -106,6 +107,7 @@ describe('Digital submission without user login', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Submission of application > prevents further editing when navigating back after submission
     it('prevents further editing when navigating back after submission', () => {
       cy.findByRole('radiogroup', { name: 'Vedlegg med masse greier Beskrivelse til vedlegget' }).within(() =>
         cy.findByLabelText(TEXTS.statiske.attachment.uploadLater).check(),
@@ -167,6 +169,7 @@ describe('Digital submission without user login', () => {
       cy.findByRole('heading', { name: 'Dine opplysninger' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Your information > uses "your information" to identify user national identity number
     it('should use "your information" to identify user ssn', () => {
       cy.findByRole('textbox', { name: 'Fornavn' }).type('Ola');
       cy.findByRole('textbox', { name: 'Etternavn' }).type('Nordmann');
@@ -193,6 +196,7 @@ describe('Digital submission without user login', () => {
       cy.findByRole('heading', { name: 'Kvittering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Your information > supports user without national identity number
     it('should support user without ssn', () => {
       cy.findByRole('textbox', { name: 'Fornavn' }).type('Ola');
       cy.findByRole('textbox', { name: 'Etternavn' }).type('Nordmann');
@@ -230,6 +234,7 @@ describe('Digital submission without user login', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > clears uploaded id when navigating back from id upload page
   it('should clear id when navigating back from id upload page', () => {
     cy.visit('/fyllut/nologinsubmission');
     cy.defaultWaits();
@@ -256,6 +261,7 @@ describe('Digital submission without user login', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > redirects to id upload page on direct visit to a later step
   it('should redirect to id upload page on initial render of page', () => {
     cy.skipIfNoIncludeDistTests();
 
@@ -274,6 +280,7 @@ describe('Digital submission without user login', () => {
       );
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Nologin service unavailable > shows service unavailable error when id upload fails
     it('shows service unavailable error when upload fails due to service unavailability', () => {
       cy.mocksUseRouteVariant('upload-file:service-unavailable');
       cy.intercept('POST', '/fyllut/api/send-inn/nologin-application/attachments/personal-id').as('uploadId');
@@ -284,6 +291,7 @@ describe('Digital submission without user login', () => {
       cy.findByRole('link', { name: TEXTS.statiske.uploadId.missingUploadError }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Nologin service unavailable > shows service unavailable error when submission fails
     it('shows service unavailable error when submission fails due to service unavailability', () => {
       cy.mocksUseRouteVariant('post-nologin-soknad:service-unavailable');
       cy.uploadFile('id-billy-bruker.jpg', { verifyUpload: true });
@@ -340,6 +348,7 @@ describe('Digital submission without user login', () => {
     });
 
     describe('Summary page', () => {
+      // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachments > shows titles, value and deadline for attachments with no uploads on summary
       it('shows titles, value and deadline for attachments with no uploads', () => {
         cy.findByRole('radiogroup', { name: 'Vedlegg med masse greier Beskrivelse til vedlegget' }).within(() =>
           cy.findByLabelText(TEXTS.statiske.attachment.uploadLater).check(),
@@ -365,6 +374,7 @@ describe('Digital submission without user login', () => {
           });
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachments > shows file names and titles for attachments with uploads on summary
       it('shows file names and titles for attachments with uploads', () => {
         cy.findByRole('radiogroup', { name: 'Vedlegg med masse greier Beskrivelse til vedlegget' }).within(() =>
           cy.findByLabelText(TEXTS.statiske.attachment.uploadNow).check(),
@@ -405,6 +415,7 @@ describe('Digital submission without user login', () => {
     });
 
     describe('Validation', () => {
+      // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachments > validates that all required attachment fields are filled
       it('validates that all required fields are filled', () => {
         cy.clickNextStep();
         cy.get('[data-cy=error-summary]').should('exist');
@@ -432,6 +443,7 @@ describe('Digital submission without user login', () => {
         cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachments > validates that files are uploaded for default attachment
       it('validates that files are uploaded for attachment', () => {
         cy.findByRole('radiogroup', { name: 'Vedlegg med masse greier Beskrivelse til vedlegget' }).within(() =>
           cy.findByLabelText(TEXTS.statiske.attachment.uploadNow).check(),
@@ -458,6 +470,7 @@ describe('Digital submission without user login', () => {
         cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachments > validates that files and titles are provided for other attachment
       it('validates that files are uploaded for other attachment', () => {
         cy.findByRole('radiogroup', { name: 'Vedlegg med masse greier Beskrivelse til vedlegget' }).within(() =>
           cy.findByLabelText(TEXTS.statiske.attachment.uploadLater).check(),
@@ -508,6 +521,7 @@ describe('Digital submission without user login', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachment in PDF > includes signature and lists attachments in pdf and submits application
     it('includes signature and lists attachments in pdf, and submits application', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc01');
       cy.mocksUseRouteVariant('post-nologin-soknad:success-tc01');
@@ -569,6 +583,7 @@ describe('Digital submission without user login', () => {
       cy.get('.aksel-alert--warning').should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Attachment in PDF > does not include file for attachment that was hidden by condition after upload
     it('does not include file for attachment that was hidden by condition after upload', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success');
       cy.mocksUseRouteVariant('post-nologin-soknad:success-tc05');
@@ -642,6 +657,7 @@ describe('Digital submission without user login', () => {
   });
 
   describe('Session expired flow', () => {
+    // Playwright: packages/fyllut/playwright/e2e/nologin/nologin.spec.ts | Digital submission without user login > Session expired flow > redirects user to session expired page after one hour
     it('should redirect user to session expired page', () => {
       cy.visit('/fyllut/nologinsubmission/legitimasjon?sub=digitalnologin');
       cy.defaultWaits();

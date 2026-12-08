@@ -9,6 +9,7 @@ describe('IBAN', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Display > renders interactable IBAN field and description
     it('should be visible and interactable', () => {
       const label = 'IBAN';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('IBAN', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Display > renders interactable IBAN field and description
     it('should have description', () => {
       const label = 'IBAN med beskrivelse';
       cy.withinComponent(label, () => {
@@ -31,6 +33,7 @@ describe('IBAN', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > requires only the required IBAN and moves focus from the error link
     it('should validate with required', () => {
       const label = 'IBAN påkrevd';
       cy.clickNextStep();
@@ -41,6 +44,7 @@ describe('IBAN', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > requires only the required IBAN and moves focus from the error link
     it('should not be required', () => {
       const label = 'IBAN ikke påkrevd';
       cy.clickNextStep();
@@ -48,6 +52,7 @@ describe('IBAN', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > rejects invalid country code, length, and checksum
     it('should validate invalid IBAN', () => {
       const label = 'IBAN ikke påkrevd';
       const errorMessage = 'Oppgitt IBAN har feil lengde.';
@@ -68,6 +73,7 @@ describe('IBAN', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Form > fills out the form, formats IBANs in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -108,6 +114,7 @@ describe('IBAN', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Translation > translates label and description
     it('should have english label and description', () => {
       cy.withinComponent('IBAN med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

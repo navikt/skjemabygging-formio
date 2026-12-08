@@ -9,6 +9,7 @@ describe('Year', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Display > renders an enabled, editable numeric textbox with description and expandable additional description
     it('should be visible and interactable', () => {
       const label = 'Årstall';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('Year', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Display > renders an enabled, editable numeric textbox with description and expandable additional description
     it('should have description', () => {
       const label = 'Årstall med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -28,6 +30,7 @@ describe('Year', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Display > renders an enabled, editable numeric textbox with description and expandable additional description
     it('should default to numeric inputmode', () => {
       cy.findByLabelText('Årstall').should('have.attr', 'inputmode', 'numeric');
     });
@@ -39,6 +42,7 @@ describe('Year', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > requires only the required year and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Årstall påkrevd';
       cy.clickNextStep();
@@ -49,6 +53,7 @@ describe('Year', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > requires only the required year and moves focus from the error link
     it('should not be required', () => {
       const label = 'Årstall ikke påkrevd';
       cy.clickNextStep();
@@ -56,6 +61,7 @@ describe('Year', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > validates 4-digit length, rejects decimals, and enforces minYear and maxYear with focus links
     it('should validate year length', () => {
       const label = 'Årstall påkrevd';
       const errorMessage = `${label} må ha 4 siffer`;
@@ -69,6 +75,7 @@ describe('Year', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > validates 4-digit length, rejects decimals, and enforces minYear and maxYear with focus links
     it('should validate minYear', () => {
       const label = 'Årstall tidligst 2000';
       const errorMessage = `${label} kan ikke være før 2000`;
@@ -82,6 +89,7 @@ describe('Year', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > validates 4-digit length, rejects decimals, and enforces minYear and maxYear with focus links
     it('should validate maxYear', () => {
       const label = 'Årstall senest 2030';
       const errorMessage = `${label} kan ikke være senere enn 2030`;
@@ -102,6 +110,7 @@ describe('Year', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Form > strips spaces, displays formatted years in summary and on back navigation, and submits numbers
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -153,6 +162,7 @@ describe('Year', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Translation > translates label, description, and additional description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Årstall med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');
