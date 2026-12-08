@@ -300,7 +300,11 @@ describe('http', () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValueOnce(firstError).mockRejectedValueOnce(secondError);
     const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
 
-    await expect(http.get('https://kodeverk.test/api/currencies')).rejects.toBe(secondError);
+    await expect(http.get('https://kodeverk.test/api/currencies')).rejects.toMatchObject({
+      name: 'HttpRequestError',
+      dependency: 'kodeverk.test',
+      cause: secondError,
+    });
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(warn).toHaveBeenCalledTimes(1);
   });
@@ -314,8 +318,12 @@ describe('http', () => {
     });
     const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
 
-    await expect(http.get('https://kodeverk.test/api/currencies', { signal: controller.signal })).rejects.toBe(
-      socketError,
+    await expect(http.get('https://kodeverk.test/api/currencies', { signal: controller.signal })).rejects.toMatchObject(
+      {
+        name: 'HttpRequestError',
+        dependency: 'kodeverk.test',
+        cause: socketError,
+      },
     );
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
@@ -329,7 +337,11 @@ describe('http', () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValueOnce(error);
     const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
 
-    await expect(http.get('https://kodeverk.test/api/currencies')).rejects.toBe(error);
+    await expect(http.get('https://kodeverk.test/api/currencies')).rejects.toMatchObject({
+      name: 'HttpRequestError',
+      dependency: 'kodeverk.test',
+      cause: error,
+    });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
   });
@@ -376,9 +388,11 @@ describe('http', () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValueOnce(socketError);
     const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
 
-    await expect(http.put('https://send-inn.test/fyllUt/v1/utfyltSoknad/123', { data: true })).rejects.toBe(
-      socketError,
-    );
+    await expect(http.put('https://send-inn.test/fyllUt/v1/utfyltSoknad/123', { data: true })).rejects.toMatchObject({
+      name: 'HttpRequestError',
+      dependency: 'send-inn.test',
+      cause: socketError,
+    });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
   });
@@ -393,7 +407,11 @@ describe('http', () => {
         ? http.postMultipart('https://send-inn.test/upload', new FormData())
         : http[method]('https://send-inn.test/resource', { data: true });
 
-    await expect(request).rejects.toBe(socketError);
+    await expect(request).rejects.toMatchObject({
+      name: 'HttpRequestError',
+      dependency: 'send-inn.test',
+      cause: socketError,
+    });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
   });
