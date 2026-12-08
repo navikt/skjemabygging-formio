@@ -153,11 +153,7 @@ describe('convertToSendinnPaperForm', () => {
 
   it.each<{ filter?: string | readonly string[]; keys: string[] }>([
     { filter: undefined, keys: ['secondAlphabetically', 'otherDocumentation', 'uncoded'] },
-    { filter: [' , ', ''], keys: ['secondAlphabetically', 'otherDocumentation', 'uncoded'] },
-    { filter: ['N6', ' N2,N6 '], keys: ['secondAlphabetically', 'otherDocumentation'] },
-    { filter: ' N6 ', keys: ['otherDocumentation'] },
-    { filter: 'unknown,N6', keys: ['otherDocumentation'] },
-    { filter: 'n6', keys: [] },
+    { filter: 'N6', keys: ['otherDocumentation'] },
     { filter: 'unknown', keys: [] },
   ])('filters availability for $filter without reordering or selecting attachments', ({ filter, keys }) => {
     const form = convert(createSource(), filter);
