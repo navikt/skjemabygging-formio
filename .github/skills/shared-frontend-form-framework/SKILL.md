@@ -282,13 +282,10 @@ by `formatKey`; cover it with vitest for idempotency on partial/invalid input.
    (form-builder `''`) are ignored.
 6. **Summary parity**: add/verify `Summary<Name>.tsx` in the same folder and its
    registry entry so input and summary stay aligned.
-7. **Tests (vitest)**: cover the isolated logic — validators, formatters,
-   registration behaviour (`context/validation/ValidationContext.test.tsx`,
-   `form-components/RenderInputForm.test.tsx`), the headless rebuild
-   (`form-components/page-validation/collectPageValidationFields.test.ts`) and,
-   for anything with nested paths, the parity between the two sources
-   (`form-components/page-validation/registrationParity.test.tsx`). UI behaviour
-   goes to Cypress.
+7. **Tests**: follow the `testing` skill. Vitest covers isolated logic, such
+   as validators, formatters and the headless rebuild
+   (`form-components/page-validation/collectPageValidationFields.test.ts`).
+   UI behaviour goes to Playwright.
 
 ## System/derived and hidden components
 

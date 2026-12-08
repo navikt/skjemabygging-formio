@@ -31,12 +31,14 @@ describe('Active tasks', () => {
       cy.mocksUseRouteVariant('post-soknad:already-exists');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > When draft already exists on creation > redirects to /paabegynt when visiting with sub=digital
     it('redirects to /fyllut/:skjemapath:/paabegynt', () => {
       cy.visit('/fyllut/activetasksmellomlagring?sub=digital');
       cy.wait('@getActiveTasks');
       cy.findByRole('heading', { name: TEXTS.statiske.paabegynt.oneActiveTaskHeading });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > When draft already exists on creation > redirects to /paabegynt without forceMellomlagring when choosing digital from chooser
     it('redirects to /fyllut/:skjemapath:/paabegynt when digital is selected on the intro page', () => {
       cy.visit('/fyllut/activetasksmellomlagring');
       cy.defaultWaits();
@@ -55,6 +57,7 @@ describe('Active tasks', () => {
       cy.wait('@getActiveTasks');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows both draft and ettersending links and lets the user start a new draft
     it('lets you go to the original mellomlagring and the active ettersending', () => {
       cy.findByRole('link', { name: new RegExp(`${TEXTS.statiske.paabegynt.continueTask}`) })
         .should('have.attr', 'href')
@@ -66,9 +69,11 @@ describe('Active tasks', () => {
         .and('include', '/minside');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows both draft and ettersending links and lets the user start a new draft
     it('lets you start a new mellomlagring', itLetsYouStartANewMellomlagring);
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > does not create a draft when visiting /paabegynt directly
   it('does not create a draft when visiting the active-tasks route directly', () => {
     cy.intercept('POST', '/fyllut/api/send-inn/soknad*', cy.spy().as('createDraft')).as('createMellomlagring');
     cy.mocksUseRouteVariant('get-active-tasks:success-mellomlagring');
@@ -84,12 +89,14 @@ describe('Active tasks', () => {
       cy.wait('@getActiveTasks');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only draft actions, opens the existing draft summary, and starts a new draft
     it('does not display heading or link for ettersending', () => {
       cy.findByText(TEXTS.statiske.paabegynt.activeTasksBody).should('be.visible');
       cy.findByRole('heading', { name: TEXTS.statiske.paabegynt.sendAttachmentsHeading }).should('not.exist');
       cy.findByText(TEXTS.statiske.paabegynt.sendAttachmentsHeading).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only draft actions, opens the existing draft summary, and starts a new draft
     it('lets you go to the original mellomlagring', () => {
       const continueLink = new RegExp(`${TEXTS.statiske.paabegynt.continueTask}`);
       cy.findByRole('link', { name: continueLink }).should('be.visible');
@@ -98,6 +105,7 @@ describe('Active tasks', () => {
       cy.findByRole('heading', { name: 'Oppsummering' });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only draft actions, opens the existing draft summary, and starts a new draft
     it('lets you start a new mellomlagring', itLetsYouStartANewMellomlagring);
   });
 
@@ -108,17 +116,20 @@ describe('Active tasks', () => {
       cy.wait('@getActiveTasks');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only ettersending section and lets the user start a new draft
     it('does not display text for mellomlagring', () => {
       cy.findByRole('heading', { name: TEXTS.statiske.paabegynt.sendAttachmentsHeading }).should('be.visible');
       cy.findByText(TEXTS.statiske.paabegynt.activeTasksBody).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only ettersending section and lets the user start a new draft
     it('lets you go to /minside', () => {
       cy.findByRole('link', { name: TEXTS.statiske.paabegynt.sendAttachment })
         .should('have.attr', 'href')
         .and('include', '/minside');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/active-tasks/active-tasks.spec.ts | Active tasks > shows only ettersending section and lets the user start a new draft
     it('lets you start a new mellomlagring', itLetsYouStartANewMellomlagring);
   });
 });

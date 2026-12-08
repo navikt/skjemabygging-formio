@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from '@test';
 
 // The decorator is disabled in tests, so dispatch the message its language menu sends.
 const selectDecoratorLanguage = async (page: Page, locale: string) => {

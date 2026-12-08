@@ -15,6 +15,7 @@ describe('PhoneNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Display > renders plain phone input and area code selector, preserving selection across steps
     it('should be visible and interactable', () => {
       cy.contains('label', 'Telefonnummer').closest('[data-form-component]').find('input[type="tel"]').should('exist');
       cy.contains('label', 'Telefonnummer')
@@ -27,6 +28,7 @@ describe('PhoneNumber', () => {
         .should('be.enabled');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Display > renders plain phone input and area code selector, preserving selection across steps
     it('should show area code selector', () => {
       cy.contains('label', 'Telefonnummer med landkode')
         .closest('[data-form-component]')
@@ -42,6 +44,7 @@ describe('PhoneNumber', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Display > renders plain phone input and area code selector, preserving selection across steps
     it('should preserve the selected country code while entering a number and navigating', () => {
       cy.findByRole('textbox', { name: /^Telefonnummer$/ }).type('12345678');
       cy.findByRole('combobox', { name: 'Landskode' }).select('+46');
@@ -57,6 +60,7 @@ describe('PhoneNumber', () => {
       cy.findByRole('textbox', { name: 'Telefonnummer med landkode' }).should('have.value', '12345678');
     });
 
+    // Playwright: dropped (visual layout geometry check)
     it('should keep country code and phone number on one line on a narrow screen', () => {
       cy.viewport(320, 800);
       cy.contains('label', 'Telefonnummer med landkode')
@@ -73,6 +77,7 @@ describe('PhoneNumber', () => {
             });
           });
 
+          // Playwright: dropped (visual layout geometry check)
           it('should keep the phone input width when adding a country code selector', () => {
             cy.get('input[type="tel"]')
               .first()
@@ -96,6 +101,7 @@ describe('PhoneNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Validation > validates required, digits-only, and 8-digit Norwegian phone number with accessible error link
     it('should validate with required', () => {
       const label = 'Telefonnummer påkrevd';
       cy.clickNextStep();
@@ -106,6 +112,7 @@ describe('PhoneNumber', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Validation > validates required, digits-only, and 8-digit Norwegian phone number with accessible error link
     it('should not be required', () => {
       const label = 'Telefonnummer ikke påkrevd';
       cy.clickNextStep();
@@ -113,6 +120,7 @@ describe('PhoneNumber', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Validation > validates required, digits-only, and 8-digit Norwegian phone number with accessible error link
     it('should validate phone number length when area code is selected', () => {
       const label = 'Telefonnummer landkode påkrevd';
       const errorMessage = `${label} må ha 8 siffer`;
@@ -158,6 +166,7 @@ describe('PhoneNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Form > formats +47 numbers, keeps non-Norwegian numbers unformatted, omits untouched optional field, and downloads values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -207,6 +216,7 @@ describe('PhoneNumber', () => {
       cy.testDownloadPdf();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Form > formats +47 numbers, keeps non-Norwegian numbers unformatted, omits untouched optional field, and downloads values
     it('should not include an untouched phone number with area code in the summary', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -245,6 +255,7 @@ describe('PhoneNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/phone-number/phone-number.spec.ts | PhoneNumber > Translation > translates phone number labels
     it('should have english label', () => {
       cy.contains('label', 'Telefonnummer (en)').should('exist');
       cy.contains('label', 'Telefonnummer med landkode (en)').should('exist');

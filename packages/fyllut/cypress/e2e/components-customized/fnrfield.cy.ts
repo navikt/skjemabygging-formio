@@ -9,6 +9,7 @@ describe('FnrField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Display > renders interactable field without spellcheck and shows descriptions
     it('should be visible and interactable with no spellcheck', () => {
       const label = 'Fødselsnummer eller d-nummer';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -18,6 +19,7 @@ describe('FnrField', () => {
       cy.findByLabelText(label).should('not.have.attr', 'spellcheck');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Display > renders interactable field without spellcheck and shows descriptions
     it('should have description', () => {
       const label = 'Fødselsnummer med beskrivelse';
       const additionalDescription = 'Utvidet beskrivelse';
@@ -39,6 +41,7 @@ describe('FnrField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
     it('validates with required', () => {
       cy.clickNextStep();
       cy.findAllByErrorMessageRequired(label).should('have.length', 2);
@@ -48,12 +51,14 @@ describe('FnrField', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
     it('validates invalid checksum', () => {
       cy.findByRole('textbox', { name: label }).type('18907299827');
       cy.clickNextStep();
       cy.findAllByText('Dette er ikke et gyldig fødselsnummer eller d-nummer (11 siffer)').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
     it('allows test-IDs', () => {
       cy.findByRole('textbox', { name: label }).type('18907299828');
       cy.clickNextStep();
@@ -68,6 +73,7 @@ describe('FnrField', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > rejects test-IDs in production
       it('does not allow test-ID in production', () => {
         cy.findByRole('textbox', { name: label }).type('18907299828');
         cy.clickNextStep();
@@ -82,6 +88,7 @@ describe('FnrField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Form > fills out the form, formats numbers in the summary, and downloads submitted values
     it('lets you fill out the full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -119,6 +126,7 @@ describe('FnrField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Translation > translates label, descriptions, and validation messages
     it('should translate label and description', () => {
       cy.withinComponent('Fødselsnummer med beskrivelse (en)', () => {
         cy.contains('Beskrivelse (en)').should('exist');
@@ -127,6 +135,7 @@ describe('FnrField', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Translation > translates label, descriptions, and validation messages
     it('should translate validation messages', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Validering (en)' }).click();

@@ -11,6 +11,7 @@ describe('FirstName', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Display > sets autocomplete to given-name and shows description
     it('should be visible and interactable', () => {
       const label = 'Fornavn';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -20,6 +21,7 @@ describe('FirstName', () => {
       cy.findByLabelText(label).should('have.attr', 'autocomplete', 'given-name');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Display > sets autocomplete to given-name and shows description
     it('should have description', () => {
       const label = 'Fornavn med beskrivelse';
       cy.withinComponent(label, () => {
@@ -34,6 +36,7 @@ describe('FirstName', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Validation > requires only the required first name and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Fornavn påkrevd';
       cy.clickNextStep();
@@ -44,6 +47,7 @@ describe('FirstName', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Validation > requires only the required first name and moves focus from the error link
     it('should not be required', () => {
       const label = 'Fornavn ikke påkrevd';
       cy.clickNextStep();
@@ -51,6 +55,7 @@ describe('FirstName', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Validation > rejects invalid characters and moves focus from the error link
     it('should reject invalid characters', () => {
       const label = 'Fornavn ikke påkrevd';
       const errorMessage = `${label} inneholder ugyldige tegn`;
@@ -71,6 +76,7 @@ describe('FirstName', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Form > fills out the form, shows values in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -111,6 +117,7 @@ describe('FirstName', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/first-name/first-name.spec.ts | FirstName > Translation > translates label and description
     it('should have english label and description', () => {
       cy.withinComponent('Fornavn med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

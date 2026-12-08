@@ -66,6 +66,7 @@ describe('Sender', () => {
       cy.findByRole('heading', { name: PANEL_SELECTOR_NAME }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Panel selection > shows the panel selector before any sender panel and navigates to the chosen panel
     it('shows the selector before any sender panel', () => {
       cy.findByRole('radiogroup', { name: PANEL_SELECTOR_NAME }).shouldBeVisible();
       cy.findByRole('heading', { name: 'Person' }).should('not.exist');
@@ -74,6 +75,7 @@ describe('Sender', () => {
       cy.findByRole('heading', { name: 'Valgstyrt avsender' }).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Panel selection > shows the panel selector before any sender panel and navigates to the chosen panel
     it('navigates to the selected sender panel', () => {
       cy.findByRole('radiogroup', { name: PANEL_SELECTOR_NAME }).within(() => {
         cy.findByRole('radio', { name: 'Organisasjon' }).click();
@@ -96,6 +98,7 @@ describe('Sender', () => {
       cy.findByRole('heading', { name: 'Person' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Person panel > renders interactable person fields and validates required and invalid input
     it('renders visible and interactable person fields', () => {
       PERSON_FIELDS.forEach(({ label }) => {
         cy.findByRole('textbox', { name: label }).should('exist');
@@ -105,6 +108,7 @@ describe('Sender', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Person panel > renders interactable person fields and validates required and invalid input
     it('shows required and field-specific validation errors', () => {
       cy.clickNextStep();
 
@@ -125,6 +129,7 @@ describe('Sender', () => {
       cy.findAllByText(`${PERSON_FIELDS[2].label} inneholder ugyldige tegn`).should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Person panel > submits no-login application with person sender to receipt
     it('submits all the way to kvittering with avsender set', () => {
       cy.visit(`${FORM_URL}/legitimasjon?sub=digitalnologin`);
       cy.defaultWaits();
@@ -183,6 +188,7 @@ describe('Sender', () => {
       cy.findByRole('heading', { name: 'Organisasjon' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Organization panel > renders interactable organization fields and validates required and invalid input
     it('renders visible and interactable organization fields', () => {
       ORGANIZATION_FIELDS.forEach(({ label }) => {
         cy.findByRole('textbox', { name: label }).should('exist');
@@ -192,6 +198,7 @@ describe('Sender', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Organization panel > renders interactable organization fields and validates required and invalid input
     it('shows required and field-specific validation errors', () => {
       cy.clickNextStep();
 
@@ -212,6 +219,7 @@ describe('Sender', () => {
       cy.findAllByText(`${ORGANIZATION_FIELDS[1].label} inneholder ugyldige tegn`).should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Organization panel > submits no-login application with organization sender to receipt
     it('submits all the way to kvittering with avsender set', () => {
       cy.visit(`${FORM_URL}/legitimasjon?sub=digitalnologin`);
       cy.defaultWaits();
@@ -258,6 +266,7 @@ describe('Sender', () => {
   });
 
   describe('Nested organization panel', () => {
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Nested organization panel > submits no-login application with nested organization sender to receipt
     it('submits all the way to kvittering with avsender set', () => {
       cy.visit(`${FORM_URL}/legitimasjon?sub=digitalnologin`);
       cy.defaultWaits();
@@ -318,6 +327,7 @@ describe('Sender', () => {
       cy.findByRole('heading', { name: 'Valgstyrt avsender' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Conditional sender panel > toggles between organization and person fields
     it('shows organization fields by default and hides them when person is selected', () => {
       cy.findByRole('radiogroup', { name: CONDITIONAL_SENDER_SELECTOR_NAME }).shouldBeVisible();
 
@@ -358,6 +368,7 @@ describe('Sender', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Conditional sender panel > submits no-login application with conditional person sender to receipt
     it('submits all the way to kvittering with avsender set', () => {
       cy.visit(`${FORM_URL}/legitimasjon?sub=digitalnologin`);
       cy.defaultWaits();
@@ -423,6 +434,7 @@ describe('Sender', () => {
         cy.findByRole('heading', { name: 'Valgstyrt avsender' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Conditional sender panel > Digital submission method > submits digital application with prefilled person as sender
       it('submits with prefilled person as avsender', () => {
         cy.findByRole('radiogroup', { name: CONDITIONAL_SENDER_SELECTOR_NAME }).within(() => {
           cy.findByRole('radio', { name: 'Person' }).click();
@@ -451,6 +463,7 @@ describe('Sender', () => {
         cy.findByRole('heading', { name: /Kvittering/ }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Conditional sender panel > Digital submission method > submits digital application with organization as sender
       it('submits with organization as avsender', () => {
         cy.findByRole('radiogroup', { name: CONDITIONAL_SENDER_SELECTOR_NAME }).within(() => {
           cy.findByRole('radio', { name: 'Organisasjon' }).click();
@@ -482,6 +495,7 @@ describe('Sender', () => {
   });
 
   describe('Translation', () => {
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Translation > translates panel selector, person fields, and conditional sender selector
     it('translates the panel selector and selected sender panels', () => {
       cy.visit(`${FORM_URL}?sub=paper&lang=en`);
       cy.defaultWaits();
@@ -501,6 +515,7 @@ describe('Sender', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/sender/sender.spec.ts | Sender > Translation > translates panel selector, person fields, and conditional sender selector
     it('translates the conditional sender selector', () => {
       cy.visit(`${FORM_URL}?sub=paper&lang=en`);
       cy.defaultWaits();
