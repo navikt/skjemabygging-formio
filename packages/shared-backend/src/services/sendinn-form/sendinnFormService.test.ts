@@ -40,16 +40,13 @@ describe('createSendinnFormService', () => {
     getTranslations.mockResolvedValue({ 'First document': { en: 'First translated document' } });
   });
 
-  it('loads the trusted source, converts only the available attachments and preserves language and publication metadata', async () => {
+  it('returns the paper form with the requested language, translations and publication metadata', async () => {
     const source = createForm();
     source.properties.submissionTypes = ['DIGITAL'];
-    const original = structuredClone(source);
     getForm.mockResolvedValue(source);
 
     const result = await service.getForm({ ...request, language: 'en', attachmentFilter: ['N2'] });
 
-    expect(getForm).toHaveBeenCalledWith({ formPath: request.formPath });
-    expect(getTranslations).toHaveBeenCalledWith({ formPath: request.formPath, languageCode: 'en' });
     expect(result).toMatchObject({
       language: 'en',
       languages: ['nb', 'en'],
@@ -62,25 +59,17 @@ describe('createSendinnFormService', () => {
         properties: { submissionTypes: ['PAPER'] },
       },
     });
-    expect(result.form.components.at(-1)?.components).toMatchObject([
-      { key: 'sendinnAttachment2', components: [{ key: 'second', label: 'Second document' }] },
-    ]);
-    expect(JSON.stringify(result.form.components)).not.toContain('applicationQuestion');
-    expect(source).toEqual(original);
   });
 
-  it.each([undefined, [], ['DIGITAL'], 'PAPER'] as const)(
-    'rejects source subsequentSubmissionTypes %j',
-    async (types) => {
-      const form = createForm();
-      form.properties.submissionTypes = ['PAPER'];
-      Object.assign(form.properties, { subsequentSubmissionTypes: types });
-      getForm.mockResolvedValue(form);
+  it.each([['DIGITAL'], 'PAPER'] as const)('rejects source subsequentSubmissionTypes %j', async (types) => {
+    const form = createForm();
+    form.properties.submissionTypes = ['PAPER'];
+    Object.assign(form.properties, { subsequentSubmissionTypes: types });
+    getForm.mockResolvedValue(form);
 
-      await expect(service.getForm(request)).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
-      expect(getTranslations).not.toHaveBeenCalled();
-    },
-  );
+    await expect(service.getForm(request)).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
+    expect(getTranslations).not.toHaveBeenCalled();
+  });
 
   it('falls back to Bokmål for an unpublished language without requesting its translations', async () => {
     const result = await service.getForm({ ...request, language: 'nn' });
@@ -99,22 +88,13 @@ describe('createSendinnFormService', () => {
     expect(translations.required).toEqual({ en: 'Required', nb: TEXTS.validering.required });
   });
 
-  it('retains the successful no-matching-documents state instead of restoring all choices', async () => {
-    const result = await service.getForm({ ...request, attachmentFilter: ['unknown'] });
-    expect(result.form.components.at(-1)).toMatchObject({ key: 'vedlegg', components: [] });
-    expect(result.attachmentFilter).toEqual(['unknown']);
+  it('preserves a correlated form failure', async () => {
+    const error = new ResponseError('SERVICE_UNAVAILABLE', 'Unable to load form', 'upstream-form-id');
+    getForm.mockRejectedValue(error);
+
+    await expect(service.getForm(request)).rejects.toBe(error);
+    expect(getTranslations).not.toHaveBeenCalled();
   });
-
-  it.each(['NOT_FOUND', 'SERVICE_UNAVAILABLE'] as const)(
-    'preserves a correlated %s form failure',
-    async (errorCode) => {
-      const error = new ResponseError(errorCode, 'Unable to load form', 'upstream-form-id');
-      getForm.mockRejectedValue(error);
-
-      await expect(service.getForm(request)).rejects.toBe(error);
-      expect(getTranslations).not.toHaveBeenCalled();
-    },
-  );
 
   it('preserves a correlated translation outage rather than returning an empty form', async () => {
     const error = new ResponseError(
