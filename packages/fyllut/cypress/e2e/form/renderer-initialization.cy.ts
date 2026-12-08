@@ -8,6 +8,7 @@ describe('Renderer initialization redirects', () => {
     cy.defaultIntercepts();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/renderer-initialization/renderer-initialization.spec.ts | Renderer initialization redirects > consumes a draft redirect once and retains initialization and edits across page navigation
   it('consumes a draft redirect once and retains initialization and edits across page navigation', () => {
     const draftId = 'a5230708-d0b1-4d2f-b30a-6c6519e67027';
     const draft = {

@@ -11,6 +11,7 @@ describe('Components', () => {
       cy.wait('@getCurrencies');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/bank-account/bank-account.spec.ts | BankAccount > Validation > rejects an invalid account number
     it('triggers errors', () => {
       cy.findByRole('textbox', { name: 'Kontonummer' }).should('exist').type('12345678980');
       cy.clickNextStep();
@@ -28,6 +29,7 @@ describe('Components', () => {
       cy.findAllByText('Du må fylle ut: Beløp').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > rejects invalid country code, length, and checksum
     it('triggers errors when IBAN has wrong country code', () => {
       cy.findByRole('textbox', { name: 'IBAN' }).should('exist').type('AB04RABO8424598490');
       cy.clickNextStep();
@@ -41,6 +43,7 @@ describe('Components', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > rejects invalid country code, length, and checksum
     it('triggers error when IBAN is too long', () => {
       cy.findByRole('textbox', { name: 'IBAN' }).should('exist').type('NL04RABO84245984901');
       cy.clickNextStep();
@@ -54,6 +57,7 @@ describe('Components', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Validation > rejects invalid country code, length, and checksum
     it('triggers error when IBAN has invalid checksum', () => {
       cy.findByRole('textbox', { name: 'IBAN' }).should('exist').type('NL04RABO8424598491');
       cy.clickNextStep();
@@ -67,6 +71,7 @@ describe('Components', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/bank-account/bank-account.spec.ts | BankAccount > Form > fills out the form and shows the account numbers in the summary
     it('allows kontonummer that starts with a 0', () => {
       cy.findByRole('textbox', { name: 'Kontonummer' }).should('exist');
       cy.findByRole('textbox', { name: 'Kontonummer' }).type('01234567892');
@@ -85,6 +90,7 @@ describe('Components', () => {
       cy.contains('dd', '450').should('exist');
     });
 
+    // Playwright: dropped (visual layout geometry check)
     it('stacks row fields without horizontal page scrolling at narrow widths', () => {
       cy.viewport(320, 800);
 

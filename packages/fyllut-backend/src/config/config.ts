@@ -87,15 +87,6 @@ const captcha: CaptchaConfig = {
   challengeTtlSeconds: 60,
 };
 
-function loadFormioApiServiceUrl() {
-  const formioApiService = process.env.FORMIO_API_SERVICE;
-  const formioProjectName = process.env.FORMIO_PROJECT_NAME;
-  if (formioApiService && formioProjectName) {
-    return `${formioApiService}/${formioProjectName}`;
-  }
-  return undefined;
-}
-
 const localDevelopmentConfig: DefaultConfig = {
   applicationName: 'skjemautfylling-local',
   gitVersion: 'local',
@@ -104,7 +95,6 @@ const localDevelopmentConfig: DefaultConfig = {
   pdfFooterEnvSlug: process.env.PDF_FOOTER_ENV_SLUG,
   mocksEnabled: process.env.MOCKS_ENABLED === 'true',
   useFormsApiStaging: !process.env.FORMS_SOURCE || process.env.FORMS_SOURCE === 'formsapi-staging',
-  formioApiServiceUrl: loadFormioApiServiceUrl() || 'https://formio-api.intern.dev.nav.no/jvcemxwcpghcqjn',
   decoratorUrl: 'https://www.nav.no/dekoratoren?simple=true',
   skjemabyggingProxyUrl: process.env.SKJEMABYGGING_PROXY_URL || 'https://skjemabygging-proxy.dev-fss-pub.nais.io',
   skjemabyggingProxyClientId: '95170319-b4d7-4190-8271-118ed19bafbf',
@@ -182,7 +172,6 @@ const defaultConfig: DefaultConfig = {
   pdfFooterEnvSlug: process.env.PDF_FOOTER_ENV_SLUG,
   mocksEnabled: process.env.MOCKS_ENABLED === 'true',
   useFormsApiStaging: process.env.FORMS_SOURCE === 'formsapi-staging',
-  formioApiServiceUrl: loadFormioApiServiceUrl(),
   decoratorUrl: process.env.DECORATOR_URL!,
   skjemabyggingProxyUrl: process.env.SKJEMABYGGING_PROXY_URL!,
   skjemabyggingProxyClientId: process.env.SKJEMABYGGING_PROXY_CLIENT_ID!,
@@ -240,14 +229,14 @@ const config: FyllutBackendConfig = {
 };
 
 const checkConfigConsistency = (config: FyllutBackendConfig, logError = logger.error, exit = process.exit) => {
-  const { mocksEnabled, useFormsApiStaging, naisClusterName, formioApiServiceUrl, formsApiUrl, captcha } = config;
+  const { mocksEnabled, useFormsApiStaging, naisClusterName, formsApiUrl, captcha } = config;
   if (mocksEnabled) {
     if (naisClusterName === NaisCluster.PROD || naisClusterName === NaisCluster.DEV) {
       logError(`Invalid configuration: Mocks is not allowed in ${naisClusterName}`);
       exit(1);
     }
-    if (!formioApiServiceUrl) {
-      logError('Invalid configuration: Formio api service url is required when mocks enabled');
+    if (!formsApiUrl) {
+      logError('Invalid configuration: Forms api url is required when mocks enabled');
       exit(1);
     }
   }

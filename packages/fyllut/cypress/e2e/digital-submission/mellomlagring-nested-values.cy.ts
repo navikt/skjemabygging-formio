@@ -14,6 +14,7 @@ describe('Mellomlagring nested values', () => {
     cy.mocksRestoreRouteVariants();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/mellomlagring-nested-values/mellomlagring-nested-values.spec.ts | Mellomlagring nested values > populates flat and nested fields from draft for Norwegian business
   it('Should populate flat and nested fields from mellomlagring for Norwegian business', () => {
     cy.mocksUseRouteVariant('get-soknad:success-mellomlagring-nested-norwegian-business');
     cy.visit('/fyllut/nav020805/dineOpplysninger?sub=digital&innsendingsId=e212cb83-e1da-4134-a228-2809eede2b92');
@@ -42,6 +43,7 @@ describe('Mellomlagring nested values', () => {
     cy.contains('Har du andre arbeidsinntekter?').closest('fieldset').find('input[value="nei"]').should('be.checked');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/mellomlagring-nested-values/mellomlagring-nested-values.spec.ts | Mellomlagring nested values > populates flat and nested fields from draft for foreign business
   it('Should populate flat and nested fields from mellomlagring for foreign business', () => {
     cy.mocksUseRouteVariant('get-soknad:success-mellomlagring-nested-foreign-business');
     cy.visit('/fyllut/nav020805/dineOpplysninger?sub=digital&innsendingsId=a212cb83-e1da-4134-a228-2809eede2b92');

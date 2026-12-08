@@ -132,11 +132,13 @@ describe('Mellomlagring v2', () => {
   });
 
   describe('When submission method is "paper"', () => {
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "paper" > navigates directly to and renders summary page even though submission is empty
     it('navigates directly to and renders summary page even though submission is empty', () => {
       cy.visitRouteAndWait('/fyllut/mellomlagring2mellomlagring/oppsummering?sub=paper&lang=nb-NO');
       expectSummaryPage();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "paper" > does not fetch or update mellomlagring
     it('does not fetch or update mellomlagring', () => {
       cy.visitRouteAndWait('/fyllut/mellomlagring2mellomlagring?sub=paper');
 
@@ -194,6 +196,7 @@ describe('Mellomlagring v2', () => {
       cy.intercept('DELETE', `/fyllut/api/send-inn/soknad/${validInnsendingsId}`).as('deleteMellomlagring');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > creates and updates mellomlagring across steps
     it('creates and updates mellomlagring', () => {
       cy.visitRouteAndWait('/fyllut/mellomlagring2mellomlagring?sub=digital');
 
@@ -237,6 +240,7 @@ describe('Mellomlagring v2', () => {
       cy.findByRole('button', { name: TEXTS.grensesnitt.navigation.cancelAndDelete }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > fetches mellomlagring and starts from the intro page when url contains innsendingsId
     it('fetches mellomlagring and starts from the intro page when url contains "innsendingsId"', () => {
       cy.visitRouteAndWait(
         `/fyllut/mellomlagring2mellomlagring?sub=digital&innsendingsId=${validInnsendingsId}&lang=nb-NO`,
@@ -251,6 +255,7 @@ describe('Mellomlagring v2', () => {
       cy.findByText(new RegExp(`^${TEXTS.grensesnitt.mostRecentSave} \\d{2}\\.\\d{2}\\.\\d{4}`)).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > renders translated intro page texts when opening a draft
     it('renders translated intro page texts when opening a draft', () => {
       cy.visitRouteAndWait(`/fyllut/mellomlagring2intropagedraft?sub=digital&innsendingsId=${validInnsendingsId}`, [
         '@getMellomlagringValid',
@@ -261,6 +266,7 @@ describe('Mellomlagring v2', () => {
       cy.findByText('introPage.selfDeclaration.inputLabel').should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > redirects to form not found page when draft is not found
     it('redirects to form not found page when not found', () => {
       cy.mocksUseRouteVariant('get-soknad:not-found');
 
@@ -275,6 +281,7 @@ describe('Mellomlagring v2', () => {
       cy.url().should('equal', `${Cypress.expose('BASE_URL')}/fyllut/soknad-ikke-funnet`);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > shows an error when deleting mellomlagring fails
     it('shows an error when deleting mellomlagring fails', () => {
       cy.mocksUseRouteVariant('delete-digital-application:failure');
       cy.visitRouteAndWait(
@@ -290,6 +297,7 @@ describe('Mellomlagring v2', () => {
         .and('contain.text', TEXTS.statiske.mellomlagringError.delete.message);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > shows an error when saving mellomlagring before cancelling fails
     it('shows an error when saving mellomlagring before cancelling fails', () => {
       cy.mocksUseRouteVariant('put-soknad:failure');
       cy.visitRouteAndWait(
@@ -304,6 +312,7 @@ describe('Mellomlagring v2', () => {
     });
 
     describe('When partially filling out a form', () => {
+      // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When partially filling out a form > navigates to first component with validation error from summary
       it('should navigate to first component with validation error from summary', () => {
         cy.defaultInterceptsExternal();
         failOnSubmitApplicationAttempt();
@@ -323,6 +332,7 @@ describe('Mellomlagring v2', () => {
         );
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When partially filling out a form > navigates to first component with validation error from summary in a large form
       it('should navigate to first component with validation error from summary, in a large form', () => {
         cy.visitRouteAndWait('/fyllut/largeform?sub=digital');
 
@@ -353,6 +363,7 @@ describe('Mellomlagring v2', () => {
     });
 
     describe('When starting on the summary page', () => {
+      // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > redirects to start page if url does not contain innsendingsId
       it('redirects to start page if url does not contain "innsendingsId"', () => {
         cy.skipIfNoIncludeDistTests();
         cy.visitRouteAndWait('/fyllut/mellomlagring2mellomlagring/oppsummering?sub=digital&lang=nb-NO');
@@ -372,6 +383,7 @@ describe('Mellomlagring v2', () => {
           });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > retrieves mellomlagring and submits migrated attachments
         it('retrieves mellomlagring and redirects after submitting', () => {
           cy.visitRouteAndWait(
             `/fyllut/mellomlagring2mellomlagring?sub=digital&innsendingsId=${validInnsendingsId}&lang=nb-NO`,
@@ -387,6 +399,7 @@ describe('Mellomlagring v2', () => {
           cy.findByRole('heading', { name: 'Kvittering' }).shouldBeVisible();
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > retrieves mellomlagring once and still submits full data when retrieval is slow
         it('retrieves mellomlagring exactly once and still submits full data when the retrieval is slow', () => {
           cy.intercept('GET', `/fyllut/api/send-inn/soknad/${validInnsendingsId}`, (req) => {
             req.on('response', (res) => {
@@ -408,6 +421,7 @@ describe('Mellomlagring v2', () => {
           cy.get('@getMellomlagringValidSlow.all').should('have.length', 1);
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > navigates from summary to first panel with error after clearing required select
         it('retrieves mellomlagring and lets you navigate to first panel with error', () => {
           failOnSubmitApplicationAttempt();
           cy.visitRouteAndWait(
@@ -432,6 +446,7 @@ describe('Mellomlagring v2', () => {
         });
 
         describe('retrieves mellomlagring containing vedleggsliste', () => {
+          // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > shows attachment step in stepper when vedleggsliste is empty
           it('shows attachment page when empty', () => {
             cy.visitRouteAndWait(
               `/fyllut/mellomlagring2mellomlagring/oppsummering?sub=digital&innsendingsId=${validInnsendingsId}&lang=nb-NO`,
@@ -442,6 +457,7 @@ describe('Mellomlagring v2', () => {
           });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > lets user edit submission data and validates newly revealed required fields
         it('lets you edit and update submission data', () => {
           cy.visitRouteAndWait(
             `/fyllut/mellomlagring2mellomlagring/oppsummering?sub=digital&innsendingsId=${validInnsendingsId}&lang=nb-NO`,
@@ -487,6 +503,7 @@ describe('Mellomlagring v2', () => {
           cy.findByText('Tekst på kortet').should('exist').next('dd').should('contain.text', 'Takk for hjelpen!');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > shows an error when deleting mellomlagring from summary fails
         it('shows an error when deleting mellomlagring from summary fails', () => {
           cy.mocksUseRouteVariant('delete-digital-application:failure');
           cy.visitRouteAndWait(
@@ -499,6 +516,7 @@ describe('Mellomlagring v2', () => {
           cy.findByText(TEXTS.statiske.mellomlagringError.delete.message).shouldBeVisible();
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > shows an error when saving mellomlagring from summary fails
         it('shows an error when saving mellomlagring from summary fails', () => {
           cy.mocksUseRouteVariant('put-soknad:failure');
           cy.visitRouteAndWait(
@@ -511,6 +529,7 @@ describe('Mellomlagring v2', () => {
           cy.findByText(TEXTS.statiske.mellomlagringError.update.message).shouldBeVisible();
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > renders summary and submits after delayed draft load on direct summary visit
         it('shows loading state and submits correctly when entering directly on summary page', () => {
           cy.intercept('GET', `/fyllut/api/send-inn/soknad/${validInnsendingsId}`, (req) => {
             req.continue((res) => {
@@ -548,6 +567,7 @@ describe('Mellomlagring v2', () => {
           });
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > removes unused values from submission before submitting
         it('removes the unused values from submission before submitting', () => {
           cy.visitRouteAndWait(
             `/fyllut/mellomlagring2mellomlagring/oppsummering?sub=digital&innsendingsId=${validInnsendingsId}&lang=nb-NO`,
@@ -562,6 +582,7 @@ describe('Mellomlagring v2', () => {
       });
 
       describe('When stored submission contains value which no longer is available in select', () => {
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > shows an info message and blocks submission when stored select value is no longer available
         it('shows an info message and blocks submission on the summary page', () => {
           cy.mocksUseRouteVariant('get-form-deprecated:success-v2');
           failOnSubmitApplicationAttempt();
@@ -582,6 +603,7 @@ describe('Mellomlagring v2', () => {
         });
 
         describe('it does not allow user to continue to sendinn application', () => {
+          // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Select components with values and url > blocks submission when select submission data is incomplete
           it('when submission data is not complete', () => {
             cy.mocksUseRouteVariant('get-soknad:form-select-partial-v1');
             failOnSubmitApplicationAttempt();
@@ -602,6 +624,7 @@ describe('Mellomlagring v2', () => {
             expectSummaryValidationToBlockSubmission();
           });
 
+          // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Select components with values and url > blocks submission when form v2 no longer allows stored instrument value
           it('when form-v2 does not allow value anymore', () => {
             cy.mocksUseRouteVariant('get-form-deprecated:success-v2');
             cy.mocksUseRouteVariant('get-soknad:form-select-invalid-instrument-v1');
@@ -629,6 +652,7 @@ describe('Mellomlagring v2', () => {
         });
 
         describe('allows user to submit application', () => {
+          // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Select components with values and url > allows submitting when select submission data is complete and valid
           it('when submission data is complete and valid', () => {
             cy.mocksUseRouteVariant('get-soknad:form-select-complete-v1');
             cy.submitApplication((req) => {
@@ -664,6 +688,7 @@ describe('Mellomlagring v2', () => {
             cy.findByRole('heading', { name: 'Kvittering' }).shouldBeVisible();
           });
 
+          // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Select components with values and url > allows submitting even if submission data contains an invalid country
           it('even if submission data contains an invalid country', () => {
             cy.mocksUseRouteVariant('get-soknad:form-select-invalid-country-v1');
             cy.submitApplication((req) => {
@@ -713,6 +738,7 @@ describe('Mellomlagring v2', () => {
             ['@getMellomlagring'],
           );
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Legacy draft resumption > shows complete legacy draft without a validation warning
         it('shows the complete draft without a validation warning', () => {
           visitSummary();
 
@@ -721,6 +747,7 @@ describe('Mellomlagring v2', () => {
           cy.findAllByRole('button', { name: /Fortsett utfylling|Continue filling in/ }).should('not.exist');
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/mellomlagring/mellomlagring.spec.ts | Mellomlagring > When submission method is "digital" > When starting on the summary page > Legacy draft resumption > blocks submission and focuses the missing required answer in an incomplete legacy draft
         it('blocks submission and focuses the missing required answer in an incomplete draft', () => {
           failOnSubmitApplicationAttempt();
           cy.mocksUseRouteVariant('get-soknad:nav083501-incomplete-v1');
