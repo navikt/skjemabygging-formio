@@ -282,7 +282,9 @@ test.describe('Sender', () => {
 
       await roleSelector.getByRole('radio', { name: 'Organisasjon', exact: true }).check();
       for (const { label } of ORGANIZATION_FIELDS) {
-        await expect(page.getByRole('textbox', { name: label, exact: true })).toBeVisible();
+        const field = page.getByRole('textbox', { name: label, exact: true });
+        await expect(field).toBeVisible();
+        await expect(field).toBeEditable();
       }
       for (const { label } of PERSON_FIELDS) {
         await expect(page.getByRole('textbox', { name: label, exact: true })).toHaveCount(0);

@@ -111,6 +111,19 @@ Do not test:
 - log lines
 - every combination of input when one case shows the rule
 
+## Assertions
+
+- Avoid tautological and vacuous assertions:
+    - Do not derive expected values from the UI or the code under test, such as
+      reading an input value back to build an expected request body. Use fixed
+      test constants.
+    - Do not assert a state that was already true before the action without
+      first asserting a visible post-action state, such as a rendered error
+      summary or a navigation.
+- Mutation-check key assertions: for each behavior a test covers, verify that
+  breaking the implementation, changing a submitted value, or targeting the
+  wrong field causes the test to fail.
+
 ## Deleting existing tests
 
 Many existing tests break these rules. You may delete one that:

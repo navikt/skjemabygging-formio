@@ -24,18 +24,13 @@ test.describe('DatePicker', () => {
       await expect(extendedDescription).toBeVisible();
     });
 
-    test('opens on the latest allowed month with month and year dropdowns and six weeks', async ({ page }) => {
+    test('opens on the latest allowed month with month and year dropdowns', async ({ page }) => {
       await openDatePicker(page, 'Dato mellom 01.01.2020 og 30.06.2024');
       const dialog = page.getByRole('dialog');
       const month = dialog.getByRole('combobox', { name: 'Måned', exact: true });
       const year = dialog.getByRole('combobox', { name: 'År', exact: true });
       await expect(month.getByRole('option', { selected: true })).toHaveText('juni');
       await expect(year.getByRole('option', { selected: true })).toHaveText('2024');
-      const weeks = dialog
-        .getByRole('grid')
-        .getByRole('row')
-        .filter({ has: page.getByRole('gridcell') });
-      await expect(weeks).toHaveCount(6);
     });
   });
 

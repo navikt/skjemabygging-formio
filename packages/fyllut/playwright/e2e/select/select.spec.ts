@@ -1,5 +1,13 @@
 import { expect, test } from '@test';
-import { downloadApplication, expectSummaryGroup, nextStep, previousStep, visitForm } from '../../helpers/form';
+import {
+  downloadApplication,
+  editSummaryGroup,
+  expectSummaryGroup,
+  nextStep,
+  previousStep,
+  showAllSteps,
+  visitForm,
+} from '../../helpers/form';
 
 test.describe('Select', () => {
   test.describe('Display', () => {
@@ -97,6 +105,8 @@ test.describe('Select', () => {
       await page.getByRole('listbox').getByRole('option', { name: 'Alternativ 1', exact: true }).click();
       await page.getByRole('combobox', { name: 'Velg alternativ med beskrivelse', exact: true }).click();
       await page.getByRole('listbox').getByRole('option', { name: 'Alternativ 3', exact: true }).click();
+      await page.getByRole('combobox', { name: 'Nedtrekksmeny med standardverdi', exact: true }).click();
+      await page.getByRole('listbox').getByRole('option', { name: 'Alternativ 3', exact: true }).click();
       await nextStep(page);
 
       await expect(page.getByRole('heading', { name: 'Eldre select', exact: true })).toBeVisible();
@@ -114,7 +124,7 @@ test.describe('Select', () => {
       await expectSummaryGroup(page, 'Visning', [
         { label: 'Velg alternativ', value: 'Alternativ 1' },
         { label: 'Velg alternativ med beskrivelse', value: 'Alternativ 3' },
-        { label: 'Nedtrekksmeny med standardverdi', value: 'Alternativ 2' },
+        { label: 'Nedtrekksmeny med standardverdi', value: 'Alternativ 3' },
         { label: 'Låst alternativ', value: 'Alternativ 1' },
       ]);
       await expectSummaryGroup(page, 'Eldre select', [
@@ -124,6 +134,17 @@ test.describe('Select', () => {
       ]);
       await expectSummaryGroup(page, 'Validering', [{ label: 'Alternativ påkrevd', value: 'Alternativ 2' }]);
 
+      await editSummaryGroup(page, 'Visning');
+      const withDefault = page.getByRole('combobox', { name: 'Nedtrekksmeny med standardverdi', exact: true });
+      await withDefault.click();
+      await expect(
+        page.getByRole('listbox').getByRole('option', { name: 'Alternativ 3', exact: true }),
+      ).toHaveAttribute('aria-selected', 'true');
+      await withDefault.press('Escape');
+      await showAllSteps(page);
+      await page.getByRole('link', { name: 'Oppsummering', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
+
       await page.getByRole('button', { name: 'Instruksjoner for innsending', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Skjemaet er ikke sendt ennå', exact: true })).toBeVisible();
       const { formPath, data } = await downloadApplication(page);
@@ -131,7 +152,7 @@ test.describe('Select', () => {
       expect(data).toMatchObject({
         velgAlternativ: { label: 'Alternativ 1', value: 'alt1' },
         velgAlternativMedBeskrivelse: { label: 'Alternativ 3', value: 'alt3' },
-        nedtrekksmenyMedStandardverdi: { label: 'Alternativ 2', value: 'alt2' },
+        nedtrekksmenyMedStandardverdi: { label: 'Alternativ 3', value: 'alt3' },
         lastAlternativ: { label: 'Alternativ 1', value: 'alt1' },
         nedtrekksmenyGammelType: { label: 'Ape', value: 'ape' },
         landChoiceJs: { label: 'Sverige', value: 'sverige' },

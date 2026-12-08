@@ -175,6 +175,8 @@ test.describe('Activities', () => {
 
       const submitted = await submitDigitalAndReadActivityData(page);
       expect(submitted.aktivitet.aktivitetId).toBe(DEFAULT_ACTIVITY.aktivitetId);
+      expect(submitted.aktivitet.periode?.fom).toBeUndefined();
+      expect(submitted.aktivitet.periode?.tom).toBeUndefined();
       expect(submitted.maalgruppe.prefilled).toMatchObject({
         maalgruppetype: 'ARBSOKERE',
         gyldighetsperiode: { fom: '2024-01-01', tom: '2024-05-13' },

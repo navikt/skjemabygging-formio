@@ -62,32 +62,6 @@ test.describe('DrivingList', () => {
       await expect(page.getByRole('checkbox', { name: 'søndag 08. juni 2025' })).toBeVisible();
     });
 
-    test('renders parking expense field directly below its checked date', async ({ page }) => {
-      await visitForm(page, '/fyllut/drivinglist/standard?sub=paper');
-
-      await fillDate(page, '02.06.2025');
-      await page.getByRole('radio', { name: 'Ja' }).check();
-      await page.getByRole('button', { name: '02. juni 2025 - 08. juni 2025' }).click();
-
-      const tuesdayCheckbox = page.getByRole('checkbox', { name: 'tirsdag 03. juni 2025' });
-      const wednesdayCheckbox = page.getByRole('checkbox', { name: 'onsdag 04. juni 2025' });
-      await tuesdayCheckbox.check();
-
-      const parkingInput = page.getByRole('textbox', { name: 'Parkeringsutgifter (kr)' });
-      await expect(parkingInput).toBeVisible();
-
-      const [tuesdayBox, parkingBox, wednesdayBox] = await Promise.all([
-        tuesdayCheckbox.boundingBox(),
-        parkingInput.boundingBox(),
-        wednesdayCheckbox.boundingBox(),
-      ]);
-      expect(tuesdayBox).not.toBeNull();
-      expect(parkingBox).not.toBeNull();
-      expect(wednesdayBox).not.toBeNull();
-      expect(parkingBox!.y).toBeGreaterThan(tuesdayBox!.y);
-      expect(parkingBox!.y).toBeLessThan(wednesdayBox!.y);
-    });
-
     test('renders description and additionalDescription and translates them to English', async ({ page }) => {
       await visitForm(page, '/fyllut/drivinglist/beskrivelse?sub=paper');
 

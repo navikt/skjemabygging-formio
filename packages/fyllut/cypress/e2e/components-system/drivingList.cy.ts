@@ -47,7 +47,7 @@ describe('DrivingList', () => {
       cy.findByRole('checkbox', { name: 'søndag 08. juni 2025' }).should('exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders parking expense field directly below its checked date
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Paper mode > fills out driving list with parking expense and displays values in summary
     it('should show parking expense field when parking is Ja and date is checked', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Ja' }).check();
@@ -56,7 +56,7 @@ describe('DrivingList', () => {
       cy.findByRole('textbox', { name: /Parkeringsutgifter/ }).should('exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders parking expense field directly below its checked date
+    // Playwright: dropped (visual detail: checks bounding-box position of parking expense field)
     it('should show parking expense field directly below its checked date', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Ja' }).check();

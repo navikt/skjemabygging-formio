@@ -30,7 +30,7 @@ describe('Data fetcher', () => {
           });
       });
 
-      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows a message instead of the activity picker when there are no activities
+      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows a message instead of the activity picker and skips required validation when data is empty
       it('should not render component when data is empty', () => {
         cy.mocksUseRouteVariant('get-register-data-activities:success-empty');
         cy.visit('/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');
@@ -38,7 +38,7 @@ describe('Data fetcher', () => {
         cy.get('.aksel-alert--warning').contains('Ingen aktiviteter ble hentet');
       });
 
-      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows an error instead of the activity picker when the activity call fails
+      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows an error instead of the activity picker and skips required validation when fetch fails
       it('should not render component when backend fails', () => {
         cy.mocksUseRouteVariant('get-register-data-activities:error');
         cy.visit('/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');
@@ -48,7 +48,7 @@ describe('Data fetcher', () => {
     });
 
     describe('dataFetcher inside container', () => {
-      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering inside container > renders component and success alert when data exists
+      // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Summary page and PDF > shows selected activity in summary and allows editing selected activities
       it('should render component when data exists', () => {
         cy.mocksUseRouteVariant('get-register-data-activities:success');
         cy.visit('/fyllut/datafetchercontainer/aktivitetsoversikt?sub=digital');
@@ -139,7 +139,7 @@ describe('Data fetcher', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Validation > skips required validation when data is empty
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows a message instead of the activity picker and skips required validation when data is empty
     it('should not display validation error when data is empty', () => {
       cy.mocksUseRouteVariant('get-register-data-activities:success-empty');
       cy.visit('/fyllut/datafetchertest/arbeidsrettetaktivitet?sub=digital');
@@ -148,7 +148,7 @@ describe('Data fetcher', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Validation > disregards required validation when fetch fails
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Rendering outside container > shows an error instead of the activity picker and skips required validation when fetch fails
     it('should disregard required validation when fetch fails', () => {
       cy.mocksUseRouteVariant('get-register-data-activities:error');
 

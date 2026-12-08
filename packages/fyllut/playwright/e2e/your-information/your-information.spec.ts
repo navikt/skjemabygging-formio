@@ -80,6 +80,10 @@ test.describe('YourInformation', () => {
       ).toHaveValue('The Landmark Building, 1 Market St');
       await expect(page.getByRole('textbox', { name: 'Postnummer', exact: true })).toHaveValue('94105');
       await expect(page.getByRole('textbox', { name: 'By / stedsnavn', exact: true })).toHaveValue('San Francisco');
+      const countryList = page.getByRole('list').filter({
+        has: page.getByRole('combobox', { name: 'Skrivebeskyttet Land', exact: true }),
+      });
+      await expect(countryList.getByRole('listitem').filter({ hasText: 'USA' })).toBeVisible();
 
       await saveAndContinue(page);
       await expect(page.getByRole('heading', { name: 'Navn', exact: true })).toBeVisible();

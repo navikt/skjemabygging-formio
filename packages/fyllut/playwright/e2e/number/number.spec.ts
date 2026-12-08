@@ -70,6 +70,8 @@ test.describe('Number', () => {
       await expect(required).toBeFocused();
       await required.fill('-15');
       await expect(page.getByText(error, { exact: true })).toHaveCount(0);
+      await nextStep(page);
+      await expect(page.getByRole('heading', { name: 'Oppsummering', exact: true })).toBeVisible();
     });
 
     test('validates integer, decimal, minimum, and maximum rules', async ({ page }) => {

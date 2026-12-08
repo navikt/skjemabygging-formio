@@ -74,7 +74,7 @@ describe('DataFetcher', () => {
   });
 
   describe('Paper mode', () => {
-    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Display and translation > does not render in paper mode
+    // Playwright: packages/fyllut/playwright/e2e/data-fetcher/data-fetcher.spec.ts | DataFetcher > Conditionals and paper mode > hides component without fetching data, skips validation, and evaluates fetchDisabled in paper mode
     it('does not render the component', () => {
       cy.defaultIntercepts();
       cy.visit(`${PANEL_URL}?sub=paper`);

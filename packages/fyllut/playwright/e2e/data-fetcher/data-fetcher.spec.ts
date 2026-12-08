@@ -65,20 +65,6 @@ test.describe('DataFetcher', () => {
       await expect(withDescription.getByRole('button', { name: 'mer' })).toBeVisible();
     });
 
-    test('does not render in paper mode', async ({ page }) => {
-      const registerDataRequests: string[] = [];
-      page.on('request', (request) => {
-        if (request.url().includes('/fyllut/api/register-data/')) {
-          registerDataRequests.push(request.url());
-        }
-      });
-
-      await visitForm(page, '/fyllut/datafetcherdisplay/visning?sub=paper');
-      await expect(page.getByRole('heading', { name: 'Visning' })).toBeVisible();
-      await expect(page.getByRole('group', { name: LABEL, exact: true })).toHaveCount(0);
-      expect(registerDataRequests).toEqual([]);
-    });
-
     test('translates label and description to English', async ({ page }) => {
       const activities = waitForActivities(page);
       await visitForm(page, `/fyllut/datafetcherdisplay/visning?sub=digital&lang=en&innsendingsId=${ENGLISH_DRAFT_ID}`);
@@ -99,7 +85,7 @@ test.describe('DataFetcher', () => {
       await expect(page.getByRole('group', { name: LABEL }).getByRole('checkbox')).toHaveCount(3);
     });
 
-    test('shows a message instead of the activity picker when there are no activities', async ({
+    test('shows a message instead of the activity picker and skips required validation when data is empty', async ({
       page,
       mockEndpoint,
     }) => {
@@ -110,9 +96,13 @@ test.describe('DataFetcher', () => {
 
       await expect(page.getByText('Ingen aktiviteter ble hentet', { exact: true })).toBeVisible();
       await expect(page.getByRole('group', { name: LABEL })).toHaveCount(0);
+
+      await saveAndContinue(page);
+      await expect(page.getByRole('link', { name: `Du må fylle ut: ${LABEL}` })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();
     });
 
-    test('shows an error instead of the activity picker when the activity call fails', async ({
+    test('shows an error instead of the activity picker and skips required validation when fetch fails', async ({
       page,
       mockEndpoint,
     }) => {
@@ -124,19 +114,14 @@ test.describe('DataFetcher', () => {
       await expect(page.getByText('Kall for å hente aktiviteter feilet', { exact: true })).toBeVisible();
       await expect(page.getByText('Ingen aktiviteter ble hentet', { exact: true })).toHaveCount(0);
       await expect(page.getByRole('group', { name: LABEL })).toHaveCount(0);
+
+      await saveAndContinue(page);
+      await expect(page.getByRole('link', { name: `Du må fylle ut: ${LABEL}` })).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();
     });
   });
 
   test.describe('Rendering inside container', () => {
-    test('renders component and success alert when data exists', async ({ page }) => {
-      const activities = waitForActivities(page);
-      await visitForm(page, '/fyllut/datafetchercontainer/aktivitetsoversikt?sub=digital');
-      await activities;
-
-      await expect(page.getByText('Aktiviteter er hentet', { exact: true })).toBeVisible();
-      await expect(page.getByRole('group', { name: LABEL }).getByRole('checkbox')).toHaveCount(3);
-    });
-
     test('hides component and keeps success alert when data is empty', async ({ page, mockEndpoint }) => {
       await mockEndpoint('registerData.activities', { json: [] });
       const activities = waitForActivities(page);
@@ -204,29 +189,6 @@ test.describe('DataFetcher', () => {
       await saveAndContinue(page);
       await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();
     });
-
-    test('skips required validation when data is empty', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('registerData.activities', { json: [] });
-      const activities = waitForActivities(page);
-      await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
-      await activities;
-
-      await saveAndContinue(page);
-      await expect(page.getByRole('link', { name: `Du må fylle ut: ${LABEL}` })).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();
-    });
-
-    test('disregards required validation when fetch fails', async ({ page, mockEndpoint }) => {
-      await mockEndpoint('registerData.activities', { status: 500 });
-      const activities = waitForActivities(page);
-      await visitForm(page, '/fyllut/datafetcher/arbeidsrettetaktivitet?sub=digital');
-      await activities;
-
-      await expect(page.getByText('Kall for å hente aktiviteter feilet')).toBeVisible();
-      await saveAndContinue(page);
-      await expect(page.getByRole('link', { name: `Du må fylle ut: ${LABEL}` })).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();
-    });
   });
 
   test.describe('Conditionals and paper mode', () => {
@@ -279,7 +241,10 @@ test.describe('DataFetcher', () => {
       await visitForm(page, '/fyllut/datafetchercontainer/aktivitetsoversikt?sub=digital');
       await activities;
 
-      await page.getByRole('group', { name: LABEL }).getByRole('checkbox', { name: 'Aktivitet 1' }).check();
+      await expect(page.getByText('Aktiviteter er hentet', { exact: true })).toBeVisible();
+      const group = page.getByRole('group', { name: LABEL });
+      await expect(group.getByRole('checkbox')).toHaveCount(3);
+      await group.getByRole('checkbox', { name: 'Aktivitet 1' }).check();
       await saveAndContinue(page);
       await showAllSteps(page);
       await page.getByRole('link', { name: 'Oppsummering' }).click();

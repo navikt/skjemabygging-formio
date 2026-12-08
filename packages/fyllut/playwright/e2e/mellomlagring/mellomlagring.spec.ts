@@ -1,6 +1,13 @@
 import { expect, skipUnlessBuilt, test, type Page } from '@test';
 import { readDraftDocument } from '../../helpers/draft';
-import { editSummaryGroup, nextStep, saveAndContinue, showAllSteps, visitForm } from '../../helpers/form';
+import {
+  editSummaryGroup,
+  expectSummaryGroup,
+  nextStep,
+  saveAndContinue,
+  showAllSteps,
+  visitForm,
+} from '../../helpers/form';
 
 const VALID_MAIN_ID = '8e3c3621-76d7-4ebd-90d4-34448ebcccc3';
 const EXTRA_VALUES_ID = '8e3c3621-76d7-4ebd-90d4-34448ebcccc4';
@@ -37,7 +44,9 @@ const watchSubmitAttempts = async (page: Page) => {
 
 const expectSummaryValidationToBlockSubmission = async (page: Page, submitAttempts: string[]) => {
   await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 2, name: 'Oppsummering' })).toBeVisible();
+  const errorSummary = page.getByTestId('error-summary');
+  await expect(errorSummary).toBeVisible();
+  await expect(errorSummary.getByRole('heading', { name: 'For å gå videre må du rette opp følgende:' })).toBeFocused();
   await expect(page).not.toHaveURL(/\/kvittering/);
   expect(submitAttempts).toEqual([]);
 };
@@ -60,6 +69,37 @@ const cancelAndConfirmDialog = async (
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(dialogBody)).toBeVisible();
   await dialog.getByRole('button', { name: confirmLabel }).click();
+};
+
+const expectMainFormSubmission = (submission: { data: Record<string, unknown>; attachments: unknown[] }) => {
+  expect(submission.data).toMatchObject({
+    onskerDuAFaGavenInnpakket: 'nei',
+    hvordanOnskerDuAMottaPakken: { label: 'På døra', value: 'paDora' },
+    oppmotebekreftelse: {
+      attachmentId: 'eijyzy',
+      navId: 'eijyzy',
+      type: 'default',
+      value: 'ettersender',
+      title: 'Oppmøtebekreftelse',
+    },
+    bekreftelsePaAtDuAvHelsemessigeArsakerMaBenytteDyrereTransport: {
+      attachmentId: 'e3dw1sg',
+      navId: 'e3dw1sg',
+      type: 'default',
+      value: 'ettersender',
+      title: 'Bekreftelse på at du av helsemessige årsaker må benytte dyrere transport',
+    },
+    annenDokumentasjon: [
+      {
+        attachmentId: 'em26fir',
+        navId: 'em26fir',
+        type: 'other',
+        value: 'nei',
+        title: 'Annet',
+      },
+    ],
+  });
+  expect(submission.attachments).toEqual([]);
 };
 
 const expectSelectFormAttachments = (submissionData: Record<string, unknown>) => {
@@ -380,11 +420,7 @@ test.describe('Mellomlagring', () => {
         const { submission } = (await submitRequest).postDataJSON() as {
           submission: { data: Record<string, unknown>; attachments: unknown[] };
         };
-        expect(submission.data).toMatchObject({
-          onskerDuAFaGavenInnpakket: 'nei',
-          hvordanOnskerDuAMottaPakken: { label: 'På døra', value: 'paDora' },
-        });
-        expect(submission.attachments).toEqual([]);
+        expectMainFormSubmission(submission);
         await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
       });
 
@@ -402,7 +438,7 @@ test.describe('Mellomlagring', () => {
 
         await visitForm(page, `/fyllut/mellomlagringmain?sub=digital&innsendingsId=${VALID_MAIN_ID}&lang=nb-NO`);
         await openSummaryInStepper(page);
-        await expect(page.getByText('Ønsker du å få gaven innpakket')).toBeVisible();
+        await expectSummaryGroup(page, 'Gave', [{ label: 'Ønsker du å få gaven innpakket', value: 'Nei' }]);
 
         const submitResponse = page.waitForResponse(
           (response) =>
@@ -411,7 +447,12 @@ test.describe('Mellomlagring', () => {
             !response.url().includes('/attachments/'),
         );
         await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
-        expect((await submitResponse).status()).toBe(200);
+        const response = await submitResponse;
+        expect(response.status()).toBe(200);
+        const { submission } = response.request().postDataJSON() as {
+          submission: { data: Record<string, unknown>; attachments: unknown[] };
+        };
+        expectMainFormSubmission(submission);
         await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
         expect(fetchCount).toBe(1);
       });
@@ -551,7 +592,7 @@ test.describe('Mellomlagring', () => {
 
         releaseDraft();
         await expect(page.getByRole('heading', { level: 2, name: 'Oppsummering' })).toBeVisible();
-        await expect(page.getByText('Ønsker du å få gaven innpakket')).toBeVisible();
+        await expectSummaryGroup(page, 'Gave', [{ label: 'Ønsker du å få gaven innpakket', value: 'Nei' }]);
 
         const submitResponse = page.waitForResponse(
           (response) =>
@@ -560,7 +601,12 @@ test.describe('Mellomlagring', () => {
             !response.url().includes('/attachments/'),
         );
         await page.getByRole('button', { name: 'Send til Nav', exact: true }).click();
-        expect((await submitResponse).status()).toBe(200);
+        const response = await submitResponse;
+        expect(response.status()).toBe(200);
+        const { submission } = response.request().postDataJSON() as {
+          submission: { data: Record<string, unknown>; attachments: unknown[] };
+        };
+        expectMainFormSubmission(submission);
         await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
       });
 

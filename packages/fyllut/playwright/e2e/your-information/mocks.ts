@@ -10,8 +10,10 @@ export default defineSpecMocks({
       innsendingsId: 'd2f41ebc-ba98-4fc5-a195-29b098bf50a7',
       submission: {
         data: {
-          fornavn: 'John',
-          etternavn: 'Doe',
+          dineOpplysninger: {
+            fornavn: 'John',
+            etternavn: 'Doe',
+          },
           fornavn1: 'John',
           etternavn1: 'Cena',
         },

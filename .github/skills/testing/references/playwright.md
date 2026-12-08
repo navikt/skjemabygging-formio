@@ -18,7 +18,11 @@ the rules and helpers that apply only to that app. Read it as well.
   before the action that sends it, then await it.
 - Check the values the test entered, not only that a value exists. A shared
   helper returns what it read, such as a request body, and the test asserts
-  the values. `toBeTruthy` or a length above zero catches almost no bugs.
+  the values against fixed constants rather than values read back from the UI.
+  `toBeTruthy` or a length above zero catches almost no bugs.
+- Do not assert only pre-existing state after an action. For example, before
+  asserting that a submit request was not sent, assert that the error summary
+  became visible after clicking submit.
 - Each test is independent of other tests. See [Parallel tests](#parallel-tests).
 - Fixtures set up the state a test needs. Import `test`, `expect`, and
   Playwright types from `@test`, not from `@playwright/test` or a relative

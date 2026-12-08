@@ -30,6 +30,7 @@ test.describe('TextField', () => {
       await expect(calculated).toHaveAttribute('readonly');
 
       await page.getByRole('textbox', { name: 'Tekstfelt A', exact: true }).fill('Hei-');
+      await expect(calculated).toHaveValue('Hei-');
       await page.getByRole('textbox', { name: 'Tekstfelt B', exact: true }).fill('verden');
       await expect(calculated).toHaveValue('Hei-verden');
     });

@@ -14,13 +14,11 @@ test.describe('Intro page', () => {
       await visitForm(page, '/fyllut/intropagepaper?sub=paper');
     });
 
-    test('shows validation error when selfDeclaration is not checked', async ({ page }) => {
+    test('requires selfDeclaration before starting the form', async ({ page }) => {
       await nextStep(page);
       await expect(page.getByText(SELF_DECLARATION_ERROR)).toBeVisible();
       await expect(page.getByRole('link', { name: 'Dine opplysninger', exact: true })).toHaveCount(0);
-    });
 
-    test('starts the form when selfDeclaration is checked', async ({ page }) => {
       await page.getByRole('checkbox', { name: /Jeg bekrefter at jeg vil svare så riktig som jeg kan/ }).check();
       await nextStep(page);
       await expect(page.getByText(SELF_DECLARATION_ERROR)).toHaveCount(0);

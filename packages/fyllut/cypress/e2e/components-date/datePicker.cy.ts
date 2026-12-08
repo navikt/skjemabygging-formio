@@ -62,7 +62,7 @@ describe('DatePicker', () => {
       });
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Display > opens on the latest allowed month with month and year dropdowns and six weeks
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Display > opens on the latest allowed month with month and year dropdowns
     it('should open on the latest allowed month with month and year dropdowns and six weeks', () => {
       cy.withinComponent('Dato mellom 01.01.2020 og 30.06.2024', () => {
         cy.findByRole('button', { name: 'Åpne datovelger' }).click();

@@ -13,14 +13,14 @@ describe('Intro page', () => {
       cy.defaultWaits();
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/intro-page/intro-page.spec.ts | Intro page > Paper submission > shows validation error when selfDeclaration is not checked
+    // Playwright: packages/fyllut/playwright/e2e/intro-page/intro-page.spec.ts | Intro page > Paper submission > requires selfDeclaration before starting the form
     it('should show validation error is shown when selfDeclaration is not checked', () => {
       cy.clickStart();
       cy.findByText('Du må bekrefte at du vil svare så riktig som du kan.').should('exist');
       cy.findByRole('link', { name: 'Dine opplysninger' }).should('not.exist');
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/intro-page/intro-page.spec.ts | Intro page > Paper submission > starts the form when selfDeclaration is checked
+    // Playwright: packages/fyllut/playwright/e2e/intro-page/intro-page.spec.ts | Intro page > Paper submission > requires selfDeclaration before starting the form
     it('should render form when selfDeclaration is checked', () => {
       cy.clickIntroPageConfirmation();
       cy.clickStart();

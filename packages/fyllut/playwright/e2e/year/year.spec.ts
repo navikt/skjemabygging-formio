@@ -1,5 +1,12 @@
 import { expect, test } from '@test';
-import { downloadApplication, expectSummaryGroup, nextStep, previousStep, visitForm } from '../../helpers/form';
+import {
+  downloadApplication,
+  expectSummaryGroup,
+  nextStep,
+  previousStep,
+  summaryGroup,
+  visitForm,
+} from '../../helpers/form';
 
 test.describe('Year', () => {
   test.describe('Display', () => {
@@ -123,6 +130,7 @@ test.describe('Year', () => {
         { label: 'Årstall', value: '2023' },
         { label: 'Årstall med beskrivelse', value: '2024' },
       ]);
+      await expect(summaryGroup(page, 'Visning').getByRole('definition')).toHaveText(['2023', '2024']);
       await expectSummaryGroup(page, 'Validering', [
         { label: 'Årstall påkrevd', value: '2025' },
         { label: 'Årstall ikke påkrevd', value: '2026' },
@@ -140,7 +148,14 @@ test.describe('Year', () => {
       await expect(page.getByRole('heading', { name: 'Skjemaet er ikke sendt ennå', exact: true })).toBeVisible();
       const { formPath, data } = await downloadApplication(page);
       expect(formPath).toBe('year');
-      expect(Object.values(data)).toEqual(expect.arrayContaining([2023, 2024, 2025, 2026, 2010, 2020]));
+      expect(data).toMatchObject({
+        arstall: 2023,
+        arstallMedBeskrivelse: 2024,
+        arstallPakrevd: 2025,
+        arstallIkkePakrevd: 2026,
+        arstallTidligst2000: 2010,
+        arstallSenest2030: 2020,
+      });
     });
   });
 

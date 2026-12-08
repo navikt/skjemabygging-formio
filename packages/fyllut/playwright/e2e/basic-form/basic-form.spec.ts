@@ -92,7 +92,7 @@ const fillBasicFormAndVerifyRoundtrip = async (page: Page, submissionMethod: 'pa
     await expect(summaryPanel).toContainText('Kari');
     await expect(summaryPanel).toContainText('Norman');
     await expect(summaryPanel).toContainText('10.05.1995');
-    await expect(summaryPanel.getByRole('term', { name: 'Folkeregistrert adresse' })).toHaveCount(0);
+    await expect(summaryPanel.getByRole('term').filter({ hasText: 'Folkeregistrert adresse' })).toHaveCount(0);
   } else {
     await expect(summaryPanel).toContainText('Ola');
     await expect(summaryPanel).toContainText('Nordmann');
@@ -153,17 +153,17 @@ test.describe('Basic form', () => {
   });
 
   test.describe('Submission method chooser', () => {
-    test('selects paper submission from chooser and completes form roundtrip', async ({ page }) => {
+    test('selects paper submission from chooser and opens paper intro', async ({ page }) => {
       await visitForm(page, '/fyllut/basicform');
 
       await page.getByRole('link', { name: 'Send i posten', exact: true }).click();
+      await expect(page).toHaveURL(/\/basicform(?:\?|\/).*sub=paper/);
       await expect(page.getByRole('heading', { name: 'Introduksjon' })).toBeVisible();
       await nextStep(page);
-
-      await fillBasicFormAndVerifyRoundtrip(page, 'paper');
+      await expect(page.getByRole('heading', { level: 2, name: 'Veiledning' })).toBeVisible();
     });
 
-    test('selects digital submission from chooser and completes form roundtrip', async ({ page }) => {
+    test('selects digital submission from chooser, creates draft, and opens digital intro', async ({ page }) => {
       await visitForm(page, '/fyllut/basicform');
 
       const createDraft = page.waitForResponse(
@@ -171,6 +171,7 @@ test.describe('Basic form', () => {
       );
       await page.getByRole('link', { name: 'Send digitalt', exact: true }).click();
       expect((await createDraft).status()).toBe(200);
+      await expect(page).toHaveURL(/\/basicform(?:\?|\/).*sub=digital/);
       await expect(page.getByRole('heading', { name: 'Introduksjon' })).toBeVisible();
 
       const initialSave = page.waitForResponse(
@@ -178,8 +179,7 @@ test.describe('Basic form', () => {
       );
       await saveAndContinue(page);
       expect((await initialSave).status()).toBe(200);
-
-      await fillBasicFormAndVerifyRoundtrip(page, 'digital');
+      await expect(page.getByRole('heading', { level: 2, name: 'Veiledning' })).toBeVisible();
     });
   });
 

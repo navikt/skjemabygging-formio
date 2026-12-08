@@ -12,10 +12,11 @@ const yearForm = () => {
         title: 'Visning',
         components: [
           {
-            ...year({ label: 'Årstall' }),
+            ...year({ key: 'arstall', label: 'Årstall' }),
             inputType: undefined,
           },
           year({
+            key: 'arstallMedBeskrivelse',
             label: 'Årstall med beskrivelse',
             description: '<p>Dette er en beskrivelse</p>',
             additionalDescriptionText: '<p>Dette er utvidet beskrivelse</p>',
@@ -26,10 +27,18 @@ const yearForm = () => {
       panel({
         title: 'Validering',
         components: [
-          year({ label: 'Årstall påkrevd', validate: { required: true } }),
-          year({ label: 'Årstall ikke påkrevd', validate: { required: false } }),
-          year({ label: 'Årstall tidligst 2000', validate: { required: false, minYear: 2000 } }),
-          year({ label: 'Årstall senest 2030', validate: { required: false, maxYear: 2030 } }),
+          year({ key: 'arstallPakrevd', label: 'Årstall påkrevd', validate: { required: true } }),
+          year({ key: 'arstallIkkePakrevd', label: 'Årstall ikke påkrevd', validate: { required: false } }),
+          year({
+            key: 'arstallTidligst2000',
+            label: 'Årstall tidligst 2000',
+            validate: { required: false, minYear: 2000 },
+          }),
+          year({
+            key: 'arstallSenest2030',
+            label: 'Årstall senest 2030',
+            validate: { required: false, maxYear: 2030 },
+          }),
         ],
       }),
     ],

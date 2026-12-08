@@ -182,7 +182,7 @@ describe('Basic form', () => {
     });
 
     describe('Fill in form', () => {
-      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects paper submission from chooser and completes form roundtrip
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects paper submission from chooser and opens paper intro
       it('select submission method paper - fill in - go to summary - edit form - navigate back to summary', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).click();
         cy.findByRole('heading', { name: TEXTS.statiske.introPage.title });
@@ -190,7 +190,7 @@ describe('Basic form', () => {
         fillInForm('paper');
       });
 
-      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects digital submission from chooser and completes form roundtrip
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Submission method chooser > selects digital submission from chooser, creates draft, and opens digital intro
       it('select submission method digital - fill in - go to summary - edit form - navigate back to summary', () => {
         cy.clickSendDigital();
         cy.findByRole('heading', { name: TEXTS.statiske.introPage.title });

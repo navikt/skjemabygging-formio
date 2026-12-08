@@ -106,6 +106,19 @@ test.describe('DataGrid', () => {
 
       await editSummaryGroup(page, 'Datagrid med react');
 
+      await expect(checkboxField).toBeChecked();
+      await expect(dateField).toHaveValue('01.01.2021');
+      await selectField.click();
+      await expect(page.getByRole('listbox').getByRole('option', { name: 'Buss', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      await selectField.press('Escape');
+      await expect(radioGroup.getByRole('radio', { name: 'Ja' })).toBeChecked();
+      await expect(textAreaField).toHaveValue('Dette er en tekst i tekstområde');
+      await expect(textField).toHaveValue('Dette er en tekst i tekstfelt');
+      await expect(ibanField).toHaveValue('NO93 8601 1117 947');
+
       await checkboxField.uncheck();
       await dateField.fill('02.02.2022');
       await selectField.click();
