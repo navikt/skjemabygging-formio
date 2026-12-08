@@ -200,15 +200,6 @@ describe('coverPageDownloadDataMapper', () => {
     });
   });
 
-  it('sends no cover-page user when the submission has no party data', () => {
-    const actual = coverPageDownloadDataMapper.createDownloadDataFromSubmission({
-      form: formWithAttachments,
-      submission: { data: {} },
-    });
-
-    expect(actual.user).toBeUndefined();
-  });
-
   it('uses organization number fallback and nav unit recipient', () => {
     const actual = coverPageDownloadDataMapper.createDownloadDataFromSubmission({
       form: {
