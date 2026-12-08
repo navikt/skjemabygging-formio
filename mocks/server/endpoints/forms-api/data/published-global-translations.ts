@@ -11,7 +11,7 @@ const en: Record<string, string> = {
   'Skriv ut førstesiden': 'Print the cover page',
   'Lager førstesiden. Vent litt.': 'Preparing the cover page. Please wait.',
   'Vi kunne ikke laste ned førstesiden. Prøv igjen.': 'We could not download the cover page. Try again.',
-  'Instruksjoner for innsending': 'Submission instructions',
+  'Instruksjoner for innsending': 'Instructions for submission',
   'Legg førstesiden med strekkode på toppen av dokumentene.':
     'Place the cover page with the barcode on top of the documents.',
   'Legg dokumentene i en konvolutt som du sender i posten til adressen som står på førstesiden.':

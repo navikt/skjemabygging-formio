@@ -81,7 +81,7 @@ test.describe('Paper cover-page download', () => {
     await nextStep(page);
     await page.getByRole('checkbox').check();
     await nextStep(page);
-    await page.getByRole('button', { name: 'Submission instructions', exact: true }).click();
+    await page.getByRole('button', { name: 'Instructions for submission', exact: true }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'The documents have not been sent yet' })).toBeFocused();
     await expect(page.getByRole('heading', { level: 3, name: '3. Attach the following document' })).toBeVisible();
     await expect(page.getByRole('listitem')).toHaveText(['Evidence document (en)']);
