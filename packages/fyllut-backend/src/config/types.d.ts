@@ -58,7 +58,6 @@ export type DefaultConfig = {
   sentryDsn?: string;
   mocksEnabled: boolean;
   useFormsApiStaging: boolean;
-  formioApiServiceUrl?: string;
   decoratorUrl: string;
   skjemabyggingProxyUrl: string;
   skjemabyggingProxyClientId: string;

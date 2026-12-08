@@ -1,12 +1,12 @@
 import multer from 'multer';
 import { readFileSync } from 'node:fs';
 import { v4 as uuidv4 } from 'uuid';
+import activitiesMultiple from '../../server/endpoints/innsending-api/data/activities-multiple.json';
+import activities from '../../server/endpoints/innsending-api/data/activities.json';
+import paabegyntMellomlagringOgInnsendt from '../../server/endpoints/innsending-api/data/mellomlagringOgEttersending.json';
 import paabegyntInnsendt from '../data/innsending-api/active-tasks/ettersending.json';
 import paabegyntMellomlagring from '../data/innsending-api/active-tasks/mellomlagring.json';
-import paabegyntMellomlagringOgInnsendt from '../data/innsending-api/active-tasks/mellomlagringOgEttersending.json';
 import activitesFuture from '../data/innsending-api/activities/activities-future.json';
-import activitiesMultiple from '../data/innsending-api/activities/activities-multiple.json';
-import activities from '../data/innsending-api/activities/activities.json';
 import mellomlagringActivitiesPrefilledMaalgruppe from '../data/innsending-api/activities/mellomlagring-activities-prefilled-maalgruppe.json';
 import mellomlagringActivities from '../data/innsending-api/activities/mellomlagring-activities.json';
 import mellomlagringCheckbox from '../data/innsending-api/checkbox/mellomlagring-checkbox.json';
@@ -56,7 +56,7 @@ import { compareBodyMiddleware } from '../utils/testCaseUtils';
 
 const upload = multer();
 
-const miniPdfFileBuffer = readFileSync(`${__dirname}/../data/innsending-api/files/mini.pdf`);
+const miniPdfFileBuffer = readFileSync(`${__dirname}/../../server/endpoints/innsending-api/data/mini.pdf`);
 
 const objectToByteArray = (obj: any): number[] => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
 

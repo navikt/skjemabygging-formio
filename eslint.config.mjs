@@ -7,6 +7,7 @@ import pluginChaiFriendly from 'eslint-plugin-chai-friendly';
 import pluginCypress from 'eslint-plugin-cypress';
 import _import from 'eslint-plugin-import';
 import pluginMocha from 'eslint-plugin-mocha';
+import pluginPlaywright from 'eslint-plugin-playwright';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
@@ -22,6 +23,29 @@ const noFormioPaths = [
 ];
 const noFormioPatterns = [
   { group: ['formiojs', 'formiojs/*'], message: 'Formio is only used by the legacy renderer.' },
+];
+const noSendinnLegacyPatterns = [
+  ...noFormioPatterns,
+  {
+    group: ['@navikt/skjemadigitalisering-shared-components', '@navikt/skjemadigitalisering-shared-components/*'],
+    message: 'shared-components is legacy. Move what you need to shared-frontend/src/app.',
+  },
+  {
+    group: ['**/fyllut', '**/fyllut/**'],
+    message: 'Do not depend on shared-frontend/src/fyllut from sendinn or the app shell.',
+  },
+];
+const noDirectPlaywrightPaths = [
+  {
+    name: '@playwright/test',
+    message: "Import from '@test' instead of '@playwright/test'.",
+  },
+];
+const noRelativeFixturesPatterns = [
+  {
+    group: ['**/fixtures/test', '**/fixtures/test.ts'],
+    message: "Import from '@test' instead of a relative path to fixtures/test.",
+  },
 ];
 
 export default tseslint.config(
@@ -125,20 +149,7 @@ export default tseslint.config(
         'error',
         {
           paths: noFormioPaths,
-          patterns: [
-            ...noFormioPatterns,
-            {
-              group: [
-                '@navikt/skjemadigitalisering-shared-components',
-                '@navikt/skjemadigitalisering-shared-components/*',
-              ],
-              message: 'shared-components is legacy. Move what you need to shared-frontend/src/app.',
-            },
-            {
-              group: ['**/fyllut', '**/fyllut/**'],
-              message: 'Do not depend on shared-frontend/src/fyllut from sendinn or the app shell.',
-            },
-          ],
+          patterns: noSendinnLegacyPatterns,
         },
       ],
     },
@@ -159,6 +170,7 @@ export default tseslint.config(
       'packages/fyllut/playwright.config.ts',
       'packages/sendinn/playwright/**/*.ts',
       'packages/sendinn/playwright.config.ts',
+      'playwright/**/*.ts',
     ],
     languageOptions: {
       parserOptions: {
@@ -167,9 +179,57 @@ export default tseslint.config(
       },
     },
     rules: {
-      // Playwright's use() and useRouteVariant() are fixture helpers, not React hooks.
+      // Playwright's use() is a fixture helper, not a React hook.
       'react-hooks/rules-of-hooks': 'off',
       '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['packages/fyllut/playwright/**/*.ts'],
+    ignores: ['**/fixtures/test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: noDirectPlaywrightPaths,
+          patterns: noRelativeFixturesPatterns,
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/sendinn/playwright/**/*.ts'],
+    ignores: ['**/fixtures/test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [...noFormioPaths, ...noDirectPlaywrightPaths],
+          patterns: [...noSendinnLegacyPatterns, ...noRelativeFixturesPatterns],
+        },
+      ],
+    },
+  },
+  {
+    // See .github/skills/testing/references/playwright.md. CSS selectors belong in shared helpers, not in specs.
+    files: ['packages/fyllut/playwright/e2e/**/*.spec.ts', 'packages/sendinn/playwright/e2e/**/*.spec.ts'],
+    ...pluginPlaywright.configs['flat/recommended'],
+    rules: {
+      ...pluginPlaywright.configs['flat/recommended'].rules,
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.type='MemberExpression'][callee.property.name='locator']",
+          message:
+            'Find elements by role, label, placeholder, text, alt text, title or test ID. Move CSS selectors to a shared helper in playwright/helpers/.',
+        },
+      ],
+      'playwright/expect-expect': ['warn', { assertFunctionPatterns: ['^expect[A-Z]'] }],
+      'playwright/no-element-handle': 'error',
+      'playwright/no-eval': 'error',
+      'playwright/no-wait-for-selector': 'error',
+      'playwright/no-wait-for-timeout': 'error',
+      'playwright/prefer-locator': 'error',
     },
   },
 );

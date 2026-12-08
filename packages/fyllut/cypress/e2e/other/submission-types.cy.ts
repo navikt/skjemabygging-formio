@@ -14,6 +14,7 @@ describe('Submission Type', () => {
   });
 
   describe('Type: Paper', () => {
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper > shows custom text on the PDF download button
     it('shows custom text on the PDF download button', () => {
       cy.visit('/fyllut/customdownloadbuttontext?sub=paper');
       cy.defaultWaits();
@@ -33,6 +34,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper > Intro page > renders attachment links when vedleggskjema field exists
       it('should render attachment links when vedleggskjema field exists', () => {
         cy.clickStart();
         cy.findByRole('textbox', { name: 'Tekstfelt' }).type('test');
@@ -57,6 +59,7 @@ describe('Submission Type', () => {
           .should('contain', 'Nav skjema test');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper > Intro page > shows attachments in stepper
       it('Should show attachments', () => {
         cy.clickStart();
 
@@ -65,6 +68,7 @@ describe('Submission Type', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper > shows error when using digital submission type on paper-only form
     it('Use digital submission type on paper only', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit('/fyllut/submissiontypespaper?sub=digital');
@@ -74,6 +78,7 @@ describe('Submission Type', () => {
       cy.url().should('not.include', 'innsendingsId');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper > adds sub=paper when missing
     it('Add sub if missing (INCLUDE_DIST_TESTS)', () => {
       cy.skipIfNoIncludeDistTests();
 
@@ -91,6 +96,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital > shows link to attachments panel
       it('Do show link to attachments panel', () => {
         cy.clickStart();
 
@@ -99,12 +105,14 @@ describe('Submission Type', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital > shows error when using paper submission type on digital-only form
     it('Use paper submission type on digital only', () => {
       cy.visit('/fyllut/submissiontypesdigital?sub=paper');
       cy.defaultWaits();
       cy.findByRole('heading', { name: 'Ugyldig innsendingsvalg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital > adds sub=digital when missing
     it('Add sub if missing (INCLUDE_DIST_TESTS)', () => {
       cy.skipIfNoIncludeDistTests();
       cy.visit('/fyllut/submissiontypesdigital');
@@ -114,6 +122,7 @@ describe('Submission Type', () => {
   });
 
   describe('Type: Digital No Login', () => {
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital No Login > goes to upload page
     it('goes to upload page', () => {
       cy.skipIfNoIncludeDistTests();
       cy.visit('/fyllut/submissiontypesdigitalnologin?sub=digitalnologin');
@@ -121,12 +130,14 @@ describe('Submission Type', () => {
       cy.findByRole('heading', { name: TEXTS.statiske.uploadId.title }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital No Login > shows error when using paper submission type on digital-no-login-only form
     it('Use paper submission type on digital no login only', () => {
       cy.visit('/fyllut/submissiontypesdigitalnologin?sub=paper');
       cy.defaultWaits();
       cy.findByRole('heading', { name: 'Ugyldig innsendingsvalg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital No Login > adds sub=digitalnologin when missing
     it('Add sub if missing (INCLUDE_DIST_TESTS)', () => {
       cy.skipIfNoIncludeDistTests();
       cy.visit('/fyllut/submissiontypesdigitalnologin');
@@ -142,6 +153,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Paper > Intro page > switches between paper and digital
       it('Change between paper and digital', () => {
         cy.findByRole('link', { name: digitalLinkLoggedInName }).should('exist');
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).should('exist');
@@ -155,6 +167,7 @@ describe('Submission Type', () => {
         cy.url().should('include', 'sub=digital');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Paper > Intro page > selects paper
       it('Select paper', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).click();
         cy.clickStart();
@@ -174,6 +187,7 @@ describe('Submission Type', () => {
         cy.findByRole('button', { name: TEXTS.grensesnitt.downloadApplication }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Paper > Intro page > selects digital
       it('Select digital', () => {
         cy.clickSendDigital();
         cy.clickStart();
@@ -187,6 +201,7 @@ describe('Submission Type', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Paper > redirects to intro page when sub is missing on a step URL
     it('Missing sub paper or digital (INCLUDE_DIST_TESTS)', () => {
       cy.skipIfNoIncludeDistTests();
 
@@ -206,6 +221,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Digital No Login > shows the correct link panels
       it('Check that the correct link panels are shown', () => {
         cy.findByRole('link', { name: digitalLinkLoggedInName }).should('exist');
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.noLogin }).should('not.exist');
@@ -213,6 +229,7 @@ describe('Submission Type', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Digital No Login > selects digital no login
       it('Select digtal no login', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendDigitalNoLogin }).click();
         cy.findByRole('heading', { name: TEXTS.statiske.uploadId.title }).should('exist');
@@ -220,6 +237,7 @@ describe('Submission Type', () => {
         cy.url().should('include', 'sub=digitalnologin');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital and Digital No Login > selects digital
       it('Select digital', () => {
         cy.clickSendDigital();
         cy.clickSaveAndContinue();
@@ -236,6 +254,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper and Digital No Login > shows the correct link panels
       it('Check that the correct link panels are shown', () => {
         assertDigitalLinksNotExist();
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.noLogin }).should('not.exist');
@@ -243,6 +262,7 @@ describe('Submission Type', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper and Digital No Login > selects paper
       it('Select paper', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendOnPaper }).click();
         cy.clickStart();
@@ -250,6 +270,7 @@ describe('Submission Type', () => {
         cy.url().should('include', 'sub=paper');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Paper and Digital No Login > selects digital no login
       it('Select digtal no login', () => {
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.sendDigitalNoLogin }).click();
         cy.findByRole('heading', { name: TEXTS.statiske.uploadId.title }).should('exist');
@@ -266,6 +287,7 @@ describe('Submission Type', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Digital, Digital No Login and Paper > toggles between login and no-login submission options
       it('Check that the correct link panels are shown', () => {
         cy.findByRole('link', { name: digitalLinkLoggedInName }).should('exist');
         cy.findByRole('link', { name: TEXTS.grensesnitt.introPage.noLogin }).should('exist');
@@ -315,6 +337,7 @@ describe('Submission Type', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: None > only allows user to continue from summary page if form is valid
     it('only allows user to continue from summary page if form is valid', () => {
       cy.clickStart();
       cy.url().should('not.include', '?');
@@ -348,6 +371,7 @@ describe('Submission Type', () => {
       cy.findByRole('button', { name: TEXTS.grensesnitt.downloadApplication }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: None > shows submission explanation on download instructions page
     it('should render attachment links when vedleggskjema field exists', () => {
       cy.clickStart();
       cy.findByRole('textbox', { name: 'Tekstfelt' }).type('test');
@@ -373,6 +397,7 @@ describe('Submission Type', () => {
       //   .should('contain', 'Nav skjema test');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: None > shows attachments in stepper
     it('Should show attachments', () => {
       cy.clickStart();
 
@@ -380,6 +405,7 @@ describe('Submission Type', () => {
       cy.findByRole('link', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: None > redirects when non-supported sub is manually set in URL
     it('redirects when non-supported sub is manually set in url', () => {
       cy.skipIfNoIncludeDistTests();
 
@@ -389,6 +415,7 @@ describe('Submission Type', () => {
       cy.url().should('not.include', 'sub=');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: None > does not add sub if missing
     it('does not add sub if missing (INCLUDE_DIST_TESTS)', () => {
       cy.skipIfNoIncludeDistTests();
 
@@ -401,6 +428,7 @@ describe('Submission Type', () => {
   describe('Type: Static PDF and Paper No Cover Page', () => {
     const paperNoCoverPageStaticPdfFormPath = 'papernocoverpagestaticpdf';
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Static PDF and Paper No Cover Page > allows filling and downloading through the no-cover-page flow
     it('allows filling and downloading through the no-cover-page flow', () => {
       cy.intercept('POST', '/fyllut/api/documents/application').as('downloadApplication');
       cy.visit(`/fyllut/${paperNoCoverPageStaticPdfFormPath}`);
@@ -424,6 +452,7 @@ describe('Submission Type', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > Type: Static PDF and Paper No Cover Page > allows filling and downloading through the static-pdf flow
     it('allows filling and downloading through the static-pdf flow', () => {
       cy.intercept('GET', `/fyllut/api/forms/${paperNoCoverPageStaticPdfFormPath}/static-pdfs`).as('getStaticPdf');
       cy.intercept('POST', `/fyllut/api/forms/${paperNoCoverPageStaticPdfFormPath}/static-pdfs/*`).as(
@@ -447,6 +476,7 @@ describe('Submission Type', () => {
   });
 
   describe('Other', () => {
+    // Playwright: packages/fyllut/playwright/e2e/submission-types/submission-types.spec.ts | Submission Type > preserves existing search params when choosing submission type
     it('Make sure the url is correct when you already have search params.', () => {
       cy.visit('/fyllut/submissiontypespaperdigital?lang=en');
       cy.defaultWaits();

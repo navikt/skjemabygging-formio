@@ -1,37 +1,18 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { restoreRouteVariants, useRouteVariant } from '../../../../mocks/mock-client';
-
-type TestOptions = {
-  mockAdminURL: string;
-};
-type Fixtures = {
-  resetMocks: void;
-  readyPage: Page;
-  signIn: () => Promise<void>;
-  useRouteVariant: (id: string) => Promise<void>;
-};
+import { createSendinnServerConfig } from '../../../../bin/sendinn-server-config.mjs';
+import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
 // Synthetic bearer value: the local Texas mock determines the session state.
 const signedInHeaders = { Authorization: 'Bearer playwright-test-token' };
 
-const test = base.extend<TestOptions & Fixtures>({
-  mockAdminURL: ['', { option: true }],
-  resetMocks: [
-    async ({ mockAdminURL }, use) => {
-      await restoreRouteVariants(mockAdminURL);
-      await use();
-    },
-    { auto: true },
-  ],
-  useRouteVariant: async ({ mockAdminURL }, use) => {
-    await use((id) => useRouteVariant(mockAdminURL, id));
-  },
+const test = base.extend<AppFixtures & { signIn: () => Promise<void> }, AppWorkerFixtures>({
+  ...createAppFixtures<Page>({
+    app: 'sendinn',
+    createServerConfig: createSendinnServerConfig,
+    expect,
+  }),
   signIn: async ({ page }, use) => {
     await use(() => page.setExtraHTTPHeaders(signedInHeaders));
-  },
-  readyPage: async ({ page }, use) => {
-    await page.route('**/sendinn/api/log/**', (route) => route.fulfill({ status: 200, body: 'ok' }));
-    await use(page);
   },
 });
 
@@ -42,5 +23,5 @@ const skipUnlessBuilt = () => {
   );
 };
 
-export { expect, signedInHeaders, skipUnlessBuilt, test };
-export type { TestOptions };
+export * from '@playwright/test';
+export { signedInHeaders, skipUnlessBuilt, test };
