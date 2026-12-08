@@ -1,4 +1,5 @@
 import { requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import { SendInnApplication } from '@navikt/skjemadigitalisering-shared-domain';
 import { NextFunction, Request, Response } from 'express';
 import { logger } from '../../logger';
 import { getIdportenPid, getTokenxAccessToken } from '../../security/tokenHelper';
@@ -8,7 +9,6 @@ import {
   assembleSendInnSoknadBody,
   byteArrayToObject,
   sanitizeInnsendingsId,
-  SendInnSoknadBody,
   validateInnsendingsId,
 } from './helpers/sendInn';
 
@@ -34,7 +34,7 @@ const sendInnSoknad = {
         return res.sendStatus(404);
       }
 
-      const json = await applicationService.getApplication<SendInnSoknadBody>({
+      const json = await applicationService.getApplication<SendInnApplication>({
         accessToken: tokenxAccessToken,
         innsendingsId: sanitizedInnsendingsId,
       });
@@ -66,7 +66,7 @@ const sendInnSoknad = {
 
       const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid);
       const envQualifier = req.getEnvQualifier();
-      const response = await applicationService.createApplication<SendInnSoknadBody>({
+      const response = await applicationService.createApplication<SendInnApplication>({
         accessToken: tokenxAccessToken,
         body,
         envQualifier,
@@ -104,7 +104,7 @@ const sendInnSoknad = {
 
       const body = assembleSendInnSoknadBody({ ...requestBody, form, translations }, idportenPid);
 
-      const response = await applicationService.updateApplication<SendInnSoknadBody>({
+      const response = await applicationService.updateApplication<SendInnApplication>({
         accessToken: tokenxAccessToken,
         body,
         innsendingsId: sanitizedInnsendingsId,

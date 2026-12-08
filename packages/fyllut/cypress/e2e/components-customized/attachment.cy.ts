@@ -46,6 +46,7 @@ describe('Attachment', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Display > renders enabled default options, allows selection, and shows descriptions
     it('renders enabled options for default type', () => {
       cy.findByRole('radiogroup', { name: LABEL }).within(() => {
         cy.findByLabelText(TEXTS.statiske.attachment.leggerVedNaa).should('exist');
@@ -55,6 +56,7 @@ describe('Attachment', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Display > renders enabled default options, allows selection, and shows descriptions
     it('can select an option', () => {
       cy.findByRole('radiogroup', { name: LABEL }).within(() => {
         cy.findByLabelText(TEXTS.statiske.attachment.leggerVedNaa).should('not.be.checked').check();
@@ -62,12 +64,14 @@ describe('Attachment', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Display > renders enabled default options, allows selection, and shows descriptions
     it('renders description', () => {
       cy.withinComponent(LABEL_WITH_DESCRIPTION, () => {
         cy.contains('Dette er en beskrivelse').should('exist');
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Display > renders enabled default options, allows selection, and shows descriptions
     it('renders additionalDescription', () => {
       cy.withinComponent(LABEL_WITH_DESCRIPTION, () => {
         cy.contains('Dette er utvidet beskrivelse').should('not.be.visible');
@@ -83,6 +87,7 @@ describe('Attachment', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Type other > renders leggerVedNaa and nei options, requires 50-char paper title with no upload controls, and preserves value
     it('renders leggerVedNaa and nei options', () => {
       cy.withinComponent(LABEL_OTHER, () => {
         cy.findByLabelText(TEXTS.statiske.attachment.leggerVedNaa).should('exist');
@@ -91,6 +96,7 @@ describe('Attachment', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Type other > renders leggerVedNaa and nei options, requires 50-char paper title with no upload controls, and preserves value
     it('requires a paper description with the digital title limit and no upload controls', () => {
       cy.findByRole('textbox', { name: TEXTS.statiske.attachment.attachmentTitle }).should('not.exist');
       cy.withinComponent(LABEL_OTHER, () => {
@@ -122,6 +128,7 @@ describe('Attachment', () => {
       );
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Type other > clears paper title when switching to nei and back
     it('clears the description when other documentation is no longer selected', () => {
       cy.withinComponent(LABEL_OTHER, () => {
         cy.findByLabelText(TEXTS.statiske.attachment.leggerVedNaa).check();
@@ -144,6 +151,7 @@ describe('Attachment', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Validation > requires only the required attachment and moves focus to its radiogroup
     it('validates required field', () => {
       cy.clickNextStep();
       cy.findAllByErrorMessageRequired(LABEL_REQUIRED).should('have.length', 2);
@@ -155,6 +163,7 @@ describe('Attachment', () => {
       cy.findAllByErrorMessageRequired(LABEL_REQUIRED).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Validation > requires only the required attachment and moves focus to its radiogroup
     it('does not validate when not required', () => {
       cy.clickNextStep();
       cy.findAllByErrorMessageRequired(LABEL_NOT_REQUIRED).should('have.length', 0);
@@ -167,10 +176,12 @@ describe('Attachment', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Translation > translates label and description
     it('translates label', () => {
       cy.findByRole('radiogroup', { name: `${LABEL} (en)` }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Translation > translates label and description
     it('translates description', () => {
       cy.withinComponent(`${LABEL_WITH_DESCRIPTION} (en)`, () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');
@@ -188,6 +199,7 @@ describe('Attachment', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Upload-only digital mode > hides uploadNow selector, uploads and downloads a file, allows direct other upload, and validates required file
     it('does not render uploadNow selector and shows upload button immediately', () => {
       cy.findByRole('radiogroup', { name: 'Vedlegg upload-only' }).should('not.exist');
       getUploadOnlyAttachment().within(() => {
@@ -195,6 +207,7 @@ describe('Attachment', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Upload-only digital mode > hides uploadNow selector, uploads and downloads a file, allows direct other upload, and validates required file
     it('downloads uploaded file when clicking file name', () => {
       cy.intercept({
         method: 'POST',
@@ -223,6 +236,7 @@ describe('Attachment', () => {
       navigateToAttachmentsForDigitalNoLogin();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Upload-only digital no-login mode > hides uploadNow selector and shows upload button immediately after ID step
     it('does not render uploadNow selector and shows upload button immediately', () => {
       cy.findByRole('radiogroup', { name: 'Vedlegg upload-only' }).should('not.exist');
       getUploadOnlyAttachment().within(() => {
@@ -241,6 +255,7 @@ describe('Attachment', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Upload-only digital mode > hides uploadNow selector, uploads and downloads a file, allows direct other upload, and validates required file
     it('does not render uploadNow selector for other attachment and can upload directly', () => {
       cy.findByRole('radiogroup', { name: 'Annen dokumentasjon upload-only' }).should('not.exist');
       getUploadOnlyOtherAttachment().within(() => {
@@ -262,6 +277,7 @@ describe('Attachment', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Upload-only digital mode > hides uploadNow selector, uploads and downloads a file, allows direct other upload, and validates required file
     it('requires uploaded file even when selector is hidden', () => {
       cy.clickSaveAndContinue();
       cy.findAllByText('Du må laste opp fil: Vedlegg upload-only').should('have.length', 2);

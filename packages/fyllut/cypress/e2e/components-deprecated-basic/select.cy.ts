@@ -9,6 +9,7 @@ describe('Select', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Display > renders legacy select widgets and preserves selections when navigating back
     it('selects values correctly and displays them on the summary page', () => {
       // React select components
 

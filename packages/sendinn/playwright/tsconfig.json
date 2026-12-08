@@ -4,12 +4,18 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
+    "noImplicitAny": false,
     "skipLibCheck": true,
     "allowJs": true,
     "noEmit": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@test": ["./fixtures/test.ts"],
+      "@navikt/skjemadigitalisering-shared-domain": ["../../shared-domain/src"],
+      "@mocks/builders": ["../../../mocks/builders/index.ts"]
+    }
   },
   "include": ["**/*.ts", "../playwright.config.ts"]
 }

@@ -3,7 +3,7 @@ name: backend-development
 description: >-
     Mandatory repository guidance for every backend change or review. Always use
     for server code, API routes, middleware, services, external clients,
-    authentication, configuration, logging, metrics, and backend tests.
+    authentication, configuration, logging, and metrics.
 ---
 
 # Backend development
@@ -113,12 +113,8 @@ vulnerabilities.
 
 ## Testing
 
-- Use Vitest for isolated backend, service, mapper, validator, and domain logic.
-- Test external clients at their boundary, including request and response
-  mapping and representative dependency failures.
-- Use `request-body-verification` when a Cypress journey must prove the payload
-  sent from a backend to an external service.
-- Use Cypress only when browser-to-backend behavior is part of the outcome.
+Load the `testing` skill for every test change. It decides which backend
+behavior gets a Vitest test and which gets a Playwright test through the app.
 
 ## Asking and exceptions
 

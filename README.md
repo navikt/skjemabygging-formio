@@ -39,8 +39,8 @@ _(Les mer om bruk av Github npm registry i Nav her: https://github.com/navikt/fr
 | `pnpm test:coverage`           | Tester med rapportering av dekningsgrad                                     |
 | `pnpm cypress:bygger`          | Kjører Cypress-tester for Bygger                                            |
 | `pnpm cypress:fyllut`          | Kjører Cypress-tester for Fyllut                                            |
-| `pnpm playwright:fyllut`       | Kjører FyllUt-piloten i Playwright med egne servere og mocks                |
-| `pnpm playwright:fyllut:built` | Kjører samme pilot mot ferdig bygget kode                                   |
+| `pnpm playwright:fyllut`       | Kjører Playwright-tester for Fyllut med egne servere og mocks               |
+| `pnpm playwright:fyllut:built` | Kjører Playwright-tester for Fyllut mot ferdig bygget kode                  |
 | `pnpm start:fyllut:mocks`      | Starter Fyllut med mocks på ledige porter og skriver Cypress runtime config |
 | `pnpm start:bygger:mocks`      | Starter Bygger på ledige porter og skriver Cypress runtime config           |
 | `pnpm mocks:fyllut`            | Starter bare Mocks Server for Fyllut ved manuell feilsøking                 |

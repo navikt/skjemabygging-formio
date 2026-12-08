@@ -13,6 +13,7 @@ describe('FormGroup', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > display > renders group legend, description, and interactable child components
     it('should render a native legend and children with group spacing', () => {
       cy.findByRole('group', { name: 'Skjemagruppe' })
         .find('> legend')
@@ -36,6 +37,7 @@ describe('FormGroup', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > display > renders group legend, description, and interactable child components
     it('should show description', () => {
       cy.findByRole('group', { name: describedGroupName }).within(() => {
         cy.findByText('Dette er en beskrivelse av gruppen')
@@ -46,24 +48,28 @@ describe('FormGroup', () => {
       });
     });
 
+    // Playwright: dropped (visual detail: CSS background-color check)
     it('should show a background color when backgroundColor is true', () => {
       cy.findByRole('group', { name: 'Skjemagruppe' })
         .find('[data-cy="fieldset-content"]')
         .should('not.have.css', 'background-color', 'rgba(0, 0, 0, 0)');
     });
 
+    // Playwright: dropped (visual detail: CSS background-color check)
     it('should show a background color when backgroundColor is missing', () => {
       cy.findByRole('group', { name: 'Skjemagruppe uten bakgrunnsfarge-egenskap' })
         .find('[data-cy="fieldset-content"]')
         .should('not.have.css', 'background-color', 'rgba(0, 0, 0, 0)');
     });
 
+    // Playwright: dropped (visual detail: CSS background-color check)
     it('should have a transparent background when backgroundColor is false', () => {
       cy.findByRole('group', { name: 'Skjemagruppe uten bakgrunnsfarge' })
         .find('[data-cy="fieldset-content"]')
         .should('have.css', 'background-color', 'rgba(0, 0, 0, 0)');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > display > renders group legend, description, and interactable child components
     it('child components should be interactable', () => {
       cy.findByRole('textbox', { name: 'Tekstfelt i gruppe' }).type('Test verdi');
       cy.findByRole('textbox', { name: 'Tekstfelt i gruppe' }).should('have.value', 'Test verdi');
@@ -76,18 +82,21 @@ describe('FormGroup', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > translation > translates legend, description, and child labels
     it('should translate legend', () => {
       cy.findByRole('group', { name: 'Skjemagruppe (en)' })
         .find('> legend')
         .should('contain.text', 'Skjemagruppe (en)');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > translation > translates legend, description, and child labels
     it('should translate description', () => {
       cy.findByRole('group', { name: translatedDescribedGroupName })
         .findByText('Dette er en beskrivelse av gruppen (en)')
         .should('be.visible');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > translation > translates legend, description, and child labels
     it('should translate child component labels', () => {
       cy.findByRole('textbox', { name: 'Tekstfelt i gruppe (en)' }).should('exist');
     });

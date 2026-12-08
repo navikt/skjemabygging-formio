@@ -55,6 +55,7 @@ describe('SummaryPage', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     };
 
+    // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > Submission type digital > downloads uploaded attachment from summary
     it('downloads uploaded attachment from summary', () => {
       cy.defaultInterceptsMellomlagring();
       cy.intercept({
@@ -121,6 +122,7 @@ describe('SummaryPage', () => {
       cy.findByRole('heading', { name: 'Kvittering' }).should('be.visible');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > Submission type digital > does not expose summary attachment download in digital no-login mode
     it('does not expose summary attachment download in digital no-login mode', () => {
       cy.intercept({
         method: 'POST',
@@ -152,6 +154,7 @@ describe('SummaryPage', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > does not submit before summary validation is finished
   it('does not submit before summary validation is finished', () => {
     cy.defaultInterceptsMellomlagring();
     cy.submitMellomlagring(() => {});
@@ -184,6 +187,7 @@ describe('SummaryPage', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > renders all component values in summary (nb)
   it('All values', () => {
     cy.clock(new Date('2025-10-20'), ['Date']);
     cy.visit('/fyllut/components?sub=paper');
@@ -488,6 +492,7 @@ describe('SummaryPage', () => {
       });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > renders all component values in summary (en)
   it('All values (en)', () => {
     cy.clock(new Date('2025-10-20'), ['Date']);
     cy.visit('/fyllut/components?sub=paper&lang=en');
@@ -796,6 +801,7 @@ describe('SummaryPage', () => {
       });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > renders digital no-login attachment summary values
   it('Digital no login, some components', () => {
     cy.visit('/fyllut/components/legitimasjon?sub=digitalnologin');
     cy.findByRole('radiogroup', { name: 'Hvilken legitimasjon ønsker du å bruke?' }).within(() =>

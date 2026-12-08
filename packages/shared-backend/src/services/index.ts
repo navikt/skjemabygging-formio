@@ -24,7 +24,7 @@ export type { CaptchaFailureReason, CaptchaService, CreateCaptchaServiceProps } 
 export { createCommonCodesService } from './common-codes';
 export type { CommonCodesService } from './common-codes';
 export { coverPageMapper, createCoverPageService } from './cover-page';
-export type { CoverPagePartyData, CoverPageService, ForstesideRequestBody } from './cover-page';
+export type { CoverPagePartyData, CoverPageService } from './cover-page';
 export { createFormService } from './form';
 export type { FormService } from './form';
 export { createMergeFileService } from './merge-file';

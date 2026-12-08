@@ -21,6 +21,7 @@ describe('Checkbox', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Form > shows only checked checkboxes in the summary and downloads the submitted booleans
     it('should check all checkboxes and show correct values in summary', () => {
       cy.findByRole('checkbox', { name: 'Normal checkbox (valgfritt)' }).check();
       cy.findByRole('checkbox', { name: 'Required checkbox' }).check();
@@ -45,6 +46,7 @@ describe('Checkbox', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Form > shows only checked checkboxes in the summary and downloads the submitted booleans
     it('should check only required checkboxes and show corect values in summary', () => {
       cy.findByRole('checkbox', { name: 'Required checkbox' }).check();
 
@@ -65,6 +67,7 @@ describe('Checkbox', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Validation > requires only the required checkbox and moves focus from the error link
     it('should show error for required checkbox', () => {
       cy.clickNextStep();
 
@@ -79,6 +82,7 @@ describe('Checkbox', () => {
       cy.findAllByText('Du må fylle ut: Required checkbox').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Display > renders checkboxes with descriptions, extended descriptions, and read-only states
     it('should show description', () => {
       cy.findByText('Normal description text').should('exist');
       cy.findByRole('button', { name: 'Extended description' }).should('exist');
@@ -88,6 +92,7 @@ describe('Checkbox', () => {
   });
 
   describe('Digital', () => {
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Form > hydrates saved checkbox states from a digital draft and sends updated booleans on save
     it('should have correct submission values', () => {
       cy.defaultIntercepts();
       cy.visit('/fyllut/checkboxtest/checkboxPage?sub=digital');
@@ -113,6 +118,7 @@ describe('Checkbox', () => {
       cy.wait('@updateMellomlagring');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Form > hydrates saved checkbox states from a digital draft and sends updated booleans on save
     it('should load mellomlagring', () => {
       cy.mocksUseRouteVariant('get-soknad:success-checkbox');
 

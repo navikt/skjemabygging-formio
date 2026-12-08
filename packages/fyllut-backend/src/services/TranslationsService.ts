@@ -1,6 +1,5 @@
 import { fileUtil, urlUtil } from '@navikt/skjemadigitalisering-shared-backend';
 import {
-  FormioTranslationPayload,
   FormsApiTranslation,
   I18nTranslations,
   Language,
@@ -52,19 +51,6 @@ class TranslationsService {
     if (!urlUtil.isValidPath(formPath)) {
       throw new ResponseError('BAD_REQUEST', 'Form path contains invalid characters.');
     }
-  }
-
-  async fetchTranslationsFromFormioApi(formPath: string) {
-    this.validateFormPath(formPath);
-    const { formioApiServiceUrl } = this._config;
-    const response = await fetch(`${formioApiServiceUrl}/language/submission?data.form=${formPath}&limit=1000`, {
-      method: 'GET',
-    });
-    if (response.ok) {
-      const translationsForForm = (await response.json()) as FormioTranslationPayload[];
-      return translationsForForm.reduce((acc, obj) => ({ ...acc, [obj.data.language]: { ...obj.data.i18n } }), {});
-    }
-    return {};
   }
 
   async fetchTranslationsFromFormsApi(formPath: string): Promise<I18nTranslations> {
@@ -129,10 +115,7 @@ class TranslationsService {
   async loadTranslation(formPath: string): Promise<I18nTranslations> {
     const { useFormsApiStaging, mocksEnabled, translationDir } = this._config;
     this.validateFormPath(formPath);
-    if (mocksEnabled) {
-      return this.fetchTranslationsFromFormioApi(formPath);
-    }
-    return useFormsApiStaging
+    return useFormsApiStaging || mocksEnabled
       ? await this.fetchTranslationsFromFormsApi(formPath)
       : ((await fileUtil.loadJsonFileFromDirectory(translationDir, formPath)) ?? {});
   }

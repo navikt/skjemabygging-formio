@@ -2,35 +2,14 @@ import {
   Form,
   FormsApiTranslationMap,
   formsApiTranslationUtils,
+  SendInnApplication,
+  SendInnMainDocument,
   Submission,
   TranslationLang,
   validatorUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { logger } from '../../../logger';
 import { base64EncodeByteArray } from '../../../utils/base64';
-
-interface HovedDokument {
-  vedleggsnr: string;
-  label: string;
-  tittel: string;
-  mimetype: 'application/json' | 'application/pdf';
-  pakrevd: boolean;
-  document: string | null;
-}
-
-interface SendInnSoknadBody {
-  brukerId: string;
-  skjemanr: string;
-  skjemaPath: string;
-  tittel: string;
-  tema: string;
-  spraak: string;
-  hoveddokument: HovedDokument;
-  hoveddokumentVariant: HovedDokument;
-  fristForEttersendelse?: number;
-  innsendingsId?: string;
-  mellomlagringDager?: number;
-}
 
 const DEFAULT_LANGUAGE = 'nb';
 const objectToByteArray = (obj: object) => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
@@ -68,7 +47,7 @@ const assembleSendInnSoknadBody = (
     innsendingsId?: string;
   },
   idportenPid: string,
-): SendInnSoknadBody => {
+): SendInnApplication => {
   const { form, submission, language, translations = {}, innsendingsId } = requestBody;
   const translate = formsApiTranslationUtils.createTranslate(translations, language);
 
@@ -78,14 +57,14 @@ const assembleSendInnSoknadBody = (
     tittel: translate(form.title),
   };
 
-  const hoveddokument: HovedDokument = {
+  const hoveddokument: SendInnMainDocument = {
     ...dokumentMetaData,
     mimetype: 'application/pdf',
     pakrevd: true,
     document: null,
   };
 
-  const hoveddokumentVariant: HovedDokument = {
+  const hoveddokumentVariant: SendInnMainDocument = {
     ...dokumentMetaData,
     mimetype: 'application/json',
     pakrevd: false,
@@ -98,7 +77,7 @@ const assembleSendInnSoknadBody = (
     ),
   };
 
-  const body: SendInnSoknadBody = {
+  const body: SendInnApplication = {
     brukerId: idportenPid,
     skjemanr: form.properties.skjemanummer,
     skjemaPath: form.path,
@@ -128,4 +107,3 @@ export {
   sanitizeInnsendingsId,
   validateInnsendingsId,
 };
-export type { SendInnSoknadBody };
