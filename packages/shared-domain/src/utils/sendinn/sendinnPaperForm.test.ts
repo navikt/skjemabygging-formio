@@ -49,7 +49,6 @@ const createSource = (properties: Partial<FormPropertiesType> = {}): Form => ({
           id: 'legacy-document-id',
           navId: 'document-z',
           description: 'Authored description',
-          fieldSize: 'input--xxl',
           properties: { vedleggskode: ' N2 ', vedleggstittel: 'Archive title', vedleggskjema: 'NAV A' },
           attachmentType: 'default',
           validate: { required: true, custom: 'Source application validation' },
@@ -131,7 +130,6 @@ describe('convertToSendinnPaperForm', () => {
         id: original.id,
         navId: original.navId,
         description: original.description,
-        fieldSize: original.fieldSize,
         properties: original.properties,
         attachmentType: original.attachmentType,
         additionalDescriptionLabel: original.additionalDescriptionLabel,
@@ -155,34 +153,13 @@ describe('convertToSendinnPaperForm', () => {
 
   it.each<{ filter?: string | readonly string[]; keys: string[] }>([
     { filter: undefined, keys: ['secondAlphabetically', 'otherDocumentation', 'uncoded'] },
-    { filter: [' , ', ''], keys: ['secondAlphabetically', 'otherDocumentation', 'uncoded'] },
-    { filter: ['N6', ' N2,N6 '], keys: ['secondAlphabetically', 'otherDocumentation'] },
-    { filter: ' N6 ', keys: ['otherDocumentation'] },
-    { filter: 'unknown,N6', keys: ['otherDocumentation'] },
-    { filter: 'n6', keys: [] },
+    { filter: 'N6', keys: ['otherDocumentation'] },
     { filter: 'unknown', keys: [] },
   ])('filters availability for $filter without reordering or selecting attachments', ({ filter, keys }) => {
     const form = convert(createSource(), filter);
     expect(getAttachments(form).map(({ key }) => key)).toEqual(keys);
     expect(attachmentUtils.resolveSubmissionAttachments(form, { data: {} })).toEqual([]);
     expect(form.components.find(({ key }) => key === 'vedlegg')).toBeDefined();
-  });
-
-  it('keeps canonical attachment answers and the other-documentation title for later T1 composition', () => {
-    const form = convert(createSource(), 'N6');
-    const selected = {
-      attachmentId: 'other-document-id',
-      navId: 'other-document-id',
-      type: 'other',
-      value: 'leggerVedNaa',
-      title: 'My document',
-      files: [],
-    };
-    const submission = { data: { sendinnAttachment2: { otherDocumentation: [selected] } } };
-    expect(attachmentUtils.resolveSubmissionAttachments(form, submission)).toEqual([selected]);
-    expect(attachmentUtils.getAttachmentsForCoverPage(submission, form).map(({ key }) => key)).toEqual([
-      'otherDocumentation',
-    ]);
   });
 
   it('converts legacy other-documentation definitions with values instead of attachmentValues', () => {

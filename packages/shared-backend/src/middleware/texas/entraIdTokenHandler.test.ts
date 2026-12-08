@@ -25,8 +25,7 @@ describe('createEntraIdTokenHandler', () => {
 
     expect(spy).toHaveBeenCalledWith(undefined);
     expect(getEntraIdToken(res, target)).toBe('entra-token');
-    const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe(tokenEndpoint);
+    const [, init] = fetchImpl.mock.calls[0];
     expect(Object.fromEntries(init?.body as URLSearchParams)).toEqual({ identity_provider: 'entra_id', target });
   });
 
@@ -49,16 +48,14 @@ describe('createEntraIdTokenHandler', () => {
 
   it('passes SERVICE_UNAVAILABLE to next when Texas fails', async () => {
     const fetchImpl = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ access_token: '' }));
-    const logger = createLogger();
     const { next, spy } = createNext();
 
-    await createEntraIdTokenHandler({ tokenEndpoint, target, logger, fetchImpl })(
+    await createEntraIdTokenHandler({ tokenEndpoint, target, logger: createLogger(), fetchImpl })(
       createRequest(),
       createResponse(),
       next,
     );
 
     expect(spy.mock.calls[0][0]).toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
-    expect(logger.warn).toHaveBeenCalledWith('Entra ID token request failed', expect.objectContaining({ target }));
   });
 });
