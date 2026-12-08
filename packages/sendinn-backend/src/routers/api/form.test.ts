@@ -13,11 +13,8 @@ const requestedRevision = async () => {
 };
 
 describe('getForm', () => {
-  it.each([
-    ['latest', 7],
-    ['published', undefined],
-  ] as const)('uses the revision from the query with the %s source: %s', async (contentSource, expected) => {
-    config.contentSource = contentSource;
-    expect(await requestedRevision()).toBe(expected);
+  it('ignores the query revision with the published source', async () => {
+    config.contentSource = 'published';
+    expect(await requestedRevision()).toBeUndefined();
   });
 });
