@@ -35,7 +35,10 @@ type TestInfo = { file: string; project: { testDir: string } };
 type RoutablePage = {
   route: (
     url: string,
-    handler: (route: { fulfill: (response: { status: number; body: string }) => Promise<void> }) => Promise<void>,
+    handler: (route: {
+      abort: () => Promise<void>;
+      fulfill: (response: { status: number; body: string }) => Promise<void>;
+    }) => Promise<void>,
   ) => Promise<unknown>;
 };
 type PlaywrightExpect = {
@@ -223,9 +226,12 @@ const createAppFixtures = <Page extends RoutablePage>({
       await clearRecordedRequests(appEnvironment.adminURL, endpoint);
     });
   },
-  // Tests do not depend on frontend logging, and the backend allows 60 log calls per minute.
+  // Tests do not depend on frontend logging (the backend caps at 60/min), external Aksel fonts,
+  // or the hardcoded local Umami mock endpoint (overridden per test in umami.spec.ts).
   page: async ({ page }: { page: Page }, use: Use<Page>) => {
     await page.route(`**/${app}/api/log/**`, (route) => route.fulfill({ status: 200, body: 'ok' }));
+    await page.route('https://cdn.nav.no/aksel/fonts/**', (route) => route.abort());
+    await page.route('http://localhost:3300/umami', (route) => route.fulfill({ status: 200, body: 'ok' }));
     await use(page);
   },
 });

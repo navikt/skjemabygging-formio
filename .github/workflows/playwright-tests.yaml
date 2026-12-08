@@ -31,8 +31,12 @@ jobs:
           registry-url: https://npm.pkg.github.com/
           scope: '@navikt'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir packages/fyllut exec playwright install chromium
-      - run: pnpm build:fyllut
+      - name: Install Chromium headless shell and build Fyllut
+        run: |
+          pnpm --dir packages/fyllut exec playwright install --only-shell --no-progress chromium &
+          browser_pid=$!
+          pnpm build:fyllut
+          wait "$browser_pid"
       - name: Run the built Fyllut suite
         run: pnpm playwright:fyllut:built
       - name: Check for flaky tests
@@ -72,8 +76,12 @@ jobs:
           registry-url: https://npm.pkg.github.com/
           scope: '@navikt'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir packages/sendinn exec playwright install chromium
-      - run: pnpm build:sendinn
+      - name: Install Chromium headless shell and build Sendinn
+        run: |
+          pnpm --dir packages/sendinn exec playwright install --only-shell --no-progress chromium &
+          browser_pid=$!
+          pnpm build:sendinn
+          wait "$browser_pid"
       - name: Run the built Sendinn suite
         run: pnpm playwright:sendinn:built
       - name: Check for flaky tests

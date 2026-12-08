@@ -13,7 +13,15 @@ const readPlaywrightMode = (app: string): PlaywrightMode => {
  * Each worker starts its own servers through the app's worker fixture, see worker-environment.ts.
  * The app's playwright.config.ts adds `use` and passes the result to defineConfig.
  */
-const createPlaywrightAppConfig = ({ app, configDir }: { app: string; configDir: string }) => {
+const createPlaywrightAppConfig = ({
+  app,
+  configDir,
+  ciWorkers = 4,
+}: {
+  app: string;
+  configDir: string;
+  ciWorkers?: number;
+}) => {
   const envPrefix = `${app.toUpperCase()}_PLAYWRIGHT`;
   readPlaywrightMode(app);
   // Workers reload the config; inherit the run id so they write to the same output folder.
@@ -24,7 +32,7 @@ const createPlaywrightAppConfig = ({ app, configDir }: { app: string; configDir:
   return {
     testDir: './playwright/e2e',
     fullyParallel: true,
-    workers: ci ? 4 : 1,
+    workers: ci ? ciWorkers : 1,
     retries: ci ? 2 : 0,
     forbidOnly: true,
     timeout: 60000,
