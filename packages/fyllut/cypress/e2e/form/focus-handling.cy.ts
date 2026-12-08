@@ -21,6 +21,7 @@ describe('Focus handling', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Set focus on heading > focuses panel headings across next, previous, intro, and summary navigation
     it('has focus after navigating to next panel', () => {
       cy.findByLabelText('Fornavn').should('exist').type('Gaute');
       cy.findByRole('radiogroup', { name: 'Trenger barnet briller?' })
@@ -32,11 +33,13 @@ describe('Focus handling', () => {
       cy.focused().should('match', 'h2');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Set focus on heading > focuses panel headings across next, previous, intro, and summary navigation
     it('has focus after navigating to previous panel', () => {
       cy.clickPreviousStep();
       cy.focused().should('match', 'h2');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Set focus on heading > focuses panel headings across next, previous, intro, and summary navigation
     it('has focus on intro and summary page', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Introduksjon' }).click();
@@ -47,6 +50,7 @@ describe('Focus handling', () => {
   });
 
   describe('Datagrid', () => {
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Datagrid > keeps focus on toggled radio option when conditional content mounts and unmounts
     it('sets focus to correct radio input when value is toggled back and forth', () => {
       cy.visit('/fyllut/datagridconditional/barnSomSoknadenGjelderFor?sub=paper');
       cy.defaultWaits();
@@ -85,6 +89,7 @@ describe('Focus handling', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Datagrid > keeps text field focus after conditional alert appears
     it('restores textfield focus after rerender due to conditional', () => {
       cy.visit('/fyllut/datagridconditional/levering?sub=paper');
       cy.defaultWaits();
@@ -95,6 +100,7 @@ describe('Focus handling', () => {
   });
 
   describe('Error summary', () => {
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Error summary > focuses error summary heading on repeated next clicks without aria-live
     it('gets focus when clicking next page and errors exists on page', () => {
       cy.visit('/fyllut/datagridconditional/levering?sub=paper');
       cy.defaultWaits();
@@ -112,6 +118,7 @@ describe('Focus handling', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > Error summary > focuses each errored component from error summary links and clears summary once fixed
     it('puts focus on correct component when clicking in error summary', () => {
       cy.visit('/fyllut/datagridconditional/levering?sub=paper');
       cy.defaultWaits();
@@ -174,6 +181,7 @@ describe('Focus handling', () => {
       cy.clickDownloadInstructions();
     };
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > One-time field focus > preserves focus during conditional changes and restores heading focus across next, back, and stepper navigation
     it('preserves focus during conditional changes and restores heading focus for next, back and stepper navigation', () => {
       openSummaryErrors();
       cy.findByRole('link', { name: 'Du må fylle ut: Answer' }).click();
@@ -205,6 +213,7 @@ describe('Focus handling', () => {
       cy.findByRole('heading', { name: 'Answers', level: 2 }).should('have.focus');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > One-time field focus > allows fresh group-focus requests and focuses same-page errors
     it('allows fresh group-focus requests and still focuses same-page errors', () => {
       openSummaryErrors();
       cy.findByRole('link', { name: 'Du må fylle ut: Choice' }).click();
@@ -227,6 +236,7 @@ describe('Focus handling', () => {
       cy.findByRole('textbox', { name: 'Answer' }).should('have.focus');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > One-time field focus > consumes a direct field hash without replaying it after a conditional update
     it('consumes a direct field hash without replaying it after a conditional update', () => {
       cy.visit('/fyllut/errorfocus/answers?sub=paper#input-answer');
       cy.defaultWaits();
@@ -237,6 +247,7 @@ describe('Focus handling', () => {
       cy.findByRole('checkbox', { name: /^Show details/ }).should('have.focus');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/focus-handling/focus-handling.spec.ts | Focus handling > One-time field focus > does not revive an expired field request when a missing target later becomes visible
     it('does not revive an expired field request when a missing target later becomes visible', () => {
       cy.visit('/fyllut/errorfocus/answers?sub=paper#input-details');
       cy.defaultWaits();

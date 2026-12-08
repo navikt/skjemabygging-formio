@@ -36,6 +36,7 @@ describe('Pdf', () => {
   });
 
   describe('Conditional rendering of pages', () => {
+    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Conditional pages > includes all visible conditional pages and conditional alert in digital PDF
     it('pdfFormData get populated with the all conditional pages', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc13');
       cy.visit('/fyllut/conditionalpage?sub=digital');
@@ -61,6 +62,7 @@ describe('Pdf', () => {
       cy.findByRole('heading', { name: 'Kvittering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Conditional pages > omits hidden conditional pages in digital PDF
     it('pdfFormData get populated with the correct number of pages', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc14');
       cy.visit('/fyllut/conditionalpage?sub=digital');
@@ -79,6 +81,7 @@ describe('Pdf', () => {
       cy.findByRole('heading', { name: 'Kvittering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Conditional pages > includes only visible conditional pages and paper signature in paper PDF
     it('pdfFormData get populated with the correct number of pages, paper', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc15');
       cy.visit('/fyllut/conditionalpage?sub=paper');
@@ -118,6 +121,7 @@ describe('Pdf', () => {
         cy.clickShowAllSteps();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Components > generates paper PDF with only identity and default static PDF blocks
       it('Only identity', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc09');
         cy.clickIntroPageConfirmation();
@@ -136,6 +140,7 @@ describe('Pdf', () => {
         cy.findByText(/Nedlastingen er ferdig/).shouldBeVisible();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Components > generates paper PDF with all component values and versioned footer
       it('sends all values and the versioned footer', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc03');
         const date = '20.10.2025';
@@ -260,6 +265,7 @@ describe('Pdf', () => {
         cy.clickShowAllSteps();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Components > generates digital PDF with only prefilled identity and required activity
       it('Only identity', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc10');
         cy.clickIntroPageConfirmation();
@@ -278,6 +284,7 @@ describe('Pdf', () => {
         downloadPdf('digital');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Components > generates digital PDF with all component values and no paper signatures
       it('All values', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc12');
         const date = '20.10.2025';
@@ -408,6 +415,7 @@ describe('Pdf', () => {
         cy.clickShowAllSteps();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Components > generates nologin PDF with ID type instead of paper signature fields
       it('Pdf does not contain signature field when submission method is digitalnologin', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc11');
         cy.clickIntroPageConfirmation();
@@ -430,6 +438,7 @@ describe('Pdf', () => {
 
   describe('Verify signatures', () => {
     describe('Default signature', () => {
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Signatures > uses default signature layout for a single empty signature entry
       it('Check the default empty signature', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc16');
         cy.intercept('GET', 'fyllut/api/forms/pdfpaperdigital*', (req) => {
@@ -465,6 +474,7 @@ describe('Pdf', () => {
         cy.findByText(/Nedlastingen er ferdig/).shouldBeVisible();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Signatures > falls back to default signature layout when signatures property is omitted
       it('Check the old default signature (undefined)', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc17');
         cy.intercept('GET', 'fyllut/api/forms/pdfpaper*', (req) => {
@@ -503,6 +513,7 @@ describe('Pdf', () => {
     });
 
     describe('Multiple signatures', () => {
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Signatures > renders multiple signatures and footer in English
       it('Check for two signatures, english', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc18');
         cy.visit('/fyllut/components?sub=paper&lang=en');
@@ -538,6 +549,7 @@ describe('Pdf', () => {
 
   describe('Verify attachments', () => {
     describe('paper submission', () => {
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Attachments and escaping > includes attachment comment in paper PDF
       it('Check for attachment with comment', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:success-tc19');
         cy.visit('/fyllut/components?sub=paper');
@@ -581,6 +593,7 @@ describe('Pdf', () => {
       cy.clickShowAllSteps();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Attachments and escaping > escapes tabs and vertical tabs in paper PDF values
     it('replaces tab', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc04');
       cy.clickIntroPageConfirmation();
@@ -636,18 +649,21 @@ describe('Pdf', () => {
         downloadPdf('paper');
       };
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Generation failures > shows error message when application PDF generation fails
       it('shows error message when application PDF generation fails', () => {
         cy.mocksUseRouteVariant('post-familie-pdf:failure');
         fillFormAndDownloadPdf(500);
         cy.findByText(TEXTS.statiske.prepareLetterPage.downloadError).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Generation failures > shows error message when cover page generation fails
       it('shows error message when cover page generation fails', () => {
         cy.mocksUseRouteVariant('foersteside:failure');
         fillFormAndDownloadPdf(503);
         cy.findByText(TEXTS.statiske.prepareLetterPage.downloadError).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Generation failures > shows error message when merging application and cover page fails
       it('shows error message when pdf merge of application and cover page fails', () => {
         cy.mocksUseRouteVariant('merge-files:failure');
         fillFormAndDownloadPdf(500);

@@ -9,6 +9,7 @@ describe('Number', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Display > shows descriptions, extended descriptions, and inputmode attributes
     it('should be visible and interactable', () => {
       const label = 'Tall';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('Number', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Display > shows descriptions, extended descriptions, and inputmode attributes
     it('should have description', () => {
       const label = 'Tall med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -28,6 +30,7 @@ describe('Number', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Display > shows descriptions, extended descriptions, and inputmode attributes
     it('should support decimal inputType', () => {
       const label = 'Desimaltall';
       cy.findByLabelText(label).should('exist');
@@ -35,11 +38,13 @@ describe('Number', () => {
       cy.findByLabelText(label).should('have.attr', 'inputmode', 'decimal');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Display > shows descriptions, extended descriptions, and inputmode attributes
     it('should use numeric inputType for integer fields', () => {
       const label = 'Tall';
       cy.findByLabelText(label).should('have.attr', 'inputmode', 'numeric');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Display > shows descriptions, extended descriptions, and inputmode attributes
     it('should default to decimal inputmode', () => {
       cy.findByLabelText('Tall uten inputType (valgfritt)').should('have.attr', 'inputmode', 'decimal');
     });
@@ -51,6 +56,7 @@ describe('Number', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Data > calculates and formats read-only integer and decimal values
     it('should calculate value', () => {
       const label = 'Kalkulert sum';
       cy.findByLabelText(label).should('have.value', '');
@@ -67,6 +73,7 @@ describe('Number', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > requires only the required number and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Tall påkrevd';
       cy.clickNextStep();
@@ -77,6 +84,7 @@ describe('Number', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > requires only the required number and moves focus from the error link
     it('should not be required', () => {
       const label = 'Tall ikke påkrevd';
       cy.clickNextStep();
@@ -84,6 +92,7 @@ describe('Number', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('should validate min value', () => {
       const label = 'Tall min og max';
       const errorMessage = `${label} kan ikke være mindre enn 0.`;
@@ -97,6 +106,7 @@ describe('Number', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('should validate max value', () => {
       const label = 'Tall min og max';
       const errorMessage = `${label} kan ikke være større enn 100.`;
@@ -110,6 +120,7 @@ describe('Number', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('should validate that numeric field only accepts integers', () => {
       const label = 'Tall påkrevd';
       const errorMessage = 'Oppgi et tall uten desimaler.';
@@ -130,6 +141,7 @@ describe('Number', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -189,6 +201,7 @@ describe('Number', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Tall med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

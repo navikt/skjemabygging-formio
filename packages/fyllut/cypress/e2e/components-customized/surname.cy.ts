@@ -11,6 +11,7 @@ describe('Surname', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Display > sets autocomplete to family-name and shows description
     it('should be visible and interactable', () => {
       const label = 'Etternavn';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -20,6 +21,7 @@ describe('Surname', () => {
       cy.findByLabelText(label).should('have.attr', 'autocomplete', 'family-name');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Display > sets autocomplete to family-name and shows description
     it('should have description', () => {
       const label = 'Etternavn med beskrivelse';
       cy.withinComponent(label, () => {
@@ -34,6 +36,7 @@ describe('Surname', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Validation > requires only the required surname and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Etternavn påkrevd';
       cy.clickNextStep();
@@ -44,6 +47,7 @@ describe('Surname', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Validation > requires only the required surname and moves focus from the error link
     it('should not be required', () => {
       const label = 'Etternavn ikke påkrevd';
       cy.clickNextStep();
@@ -51,6 +55,7 @@ describe('Surname', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Validation > rejects invalid characters and moves focus from the error link
     it('should reject invalid characters', () => {
       const label = 'Etternavn ikke påkrevd';
       const errorMessage = `${label} inneholder ugyldige tegn`;
@@ -71,6 +76,7 @@ describe('Surname', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Form > fills out the form, shows values in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -111,6 +117,7 @@ describe('Surname', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/surname/surname.spec.ts | Surname > Translation > translates label and description
     it('should have english label and description', () => {
       cy.withinComponent('Etternavn med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

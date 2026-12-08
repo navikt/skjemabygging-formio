@@ -22,6 +22,7 @@ describe('Attachment', () => {
     textarea: 'Ledetekst tilleggsinformasjon',
   };
 
+  // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Attachment settings and legacy configurations > lists options in predefined order, handles conditional textarea, single option, and legacy values array
   it('lists attachment values in pre-defined order', () => {
     cy.findByRole('radiogroup', { name: attachmentGroupName })
       .should('exist')
@@ -33,6 +34,7 @@ describe('Attachment', () => {
       });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Attachment settings and legacy configurations > lists options in predefined order, handles conditional textarea, single option, and legacy values array
   it('check different attachment settings', () => {
     cy.findByRole('textbox', { name: TITLE.textarea }).should('not.exist');
 
@@ -93,6 +95,7 @@ describe('Attachment', () => {
     cy.get('.aksel-alert').should('not.exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Attachment settings and legacy configurations > focuses required attachment radiogroups from error summary links and clears errors once answered
   it('is focusable', () => {
     cy.clickNextStep();
 
@@ -138,6 +141,7 @@ describe('Attachment', () => {
     cy.findByRole('heading', { name: 'Oppsummering' }).shouldBeVisible();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/attachment/attachment.spec.ts | Attachment > Attachment settings and legacy configurations > validates single-option attachment after being checked and unchecked
   it('validates attachment with one option after being checked and unchecked', () => {
     cy.findByRole('radiogroup', { name: attachmentGroupName }).within(() => {
       cy.findByLabelText(TEXTS.statiske.attachment.ettersender).check();

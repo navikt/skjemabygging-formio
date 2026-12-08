@@ -91,15 +91,18 @@ describe('Umami', () => {
         });
     };
 
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > Submission method "digitalnologin" > logs umami events
     it('logs umami events', () => {
       fillNologinForm();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > Submission method "digitalnologin" > ignores umami event logging failures
     it('ignores umami event logging failures', () => {
       cy.mocksUseRouteVariant('post-umami-event:failure');
       fillNologinForm();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > Submission method "digitalnologin" > logs umami events when session expires and user restarts
     it('logs umami events when session expires and user restarts', () => {
       cy.visit('/fyllut/umaminologin/legitimasjon?sub=digitalnologin');
       cy.defaultWaits();
@@ -136,6 +139,7 @@ describe('Umami', () => {
   });
 
   describe('Submission method "digital"', () => {
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > logs umami events for digital submission
     it('logs umami events', () => {
       cy.visit('/fyllut/umaminologin?sub=digital');
       cy.defaultWaits();
@@ -176,6 +180,7 @@ describe('Umami', () => {
   });
 
   describe('Submission method "paper"', () => {
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > logs umami events for paper submission
     it('logs umami events', () => {
       cy.visit('/fyllut/umaminologin?sub=paper');
       cy.defaultWaits();
@@ -229,6 +234,7 @@ describe('Umami', () => {
   });
 
   describe('Submission method "ingen"', () => {
+    // Playwright: packages/fyllut/playwright/e2e/umami/umami.spec.ts | Umami > logs umami events for ingen submission
     it('logs umami events', () => {
       cy.visit('/fyllut/submissiontypesnone');
       cy.defaultWaits();

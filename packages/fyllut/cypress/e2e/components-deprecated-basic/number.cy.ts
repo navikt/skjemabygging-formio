@@ -13,6 +13,7 @@ describe('number component', () => {
   });
 
   describe('integer', () => {
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Data > calculates and formats read-only integer and decimal values
     it('set integer values', () => {
       cy.findByRole('textbox', { name: 'Påkrevd' }).should('exist');
       cy.findByRole('textbox', { name: 'Påkrevd' }).type('123456789');
@@ -35,6 +36,7 @@ describe('number component', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('set 0 value and verify it exist on summary', () => {
       cy.findByRole('textbox', { name: 'Påkrevd' }).type('0');
 
@@ -50,6 +52,7 @@ describe('number component', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('set negative value', () => {
       cy.findByRole('textbox', { name: 'Påkrevd' }).should('exist');
       cy.findByRole('textbox', { name: 'Påkrevd' }).type('-20');
@@ -58,6 +61,7 @@ describe('number component', () => {
       cy.findByRole('heading', { name: 'Desimaltall' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > requires only the required number and moves focus from the error link
     it('required values', () => {
       cy.clickSaveAndContinue();
 
@@ -69,6 +73,7 @@ describe('number component', () => {
       cy.findByRole('heading', { name: 'Desimaltall' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > requires only the required number and moves focus from the error link
     it('click error message sets focus to element.', () => {
       cy.clickSaveAndContinue();
 
@@ -78,6 +83,7 @@ describe('number component', () => {
       cy.findByRole('textbox', { name: 'Påkrevd' }).should('have.value', '25');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('should show error for min value', () => {
       cy.findByRole('textbox', { name: /^Påkrevd/ }).should('exist');
       cy.findByRole('textbox', { name: /^Påkrevd/ }).type('0');
@@ -88,6 +94,7 @@ describe('number component', () => {
       cy.findByRole('link', { name: `Minmax kan ikke være mindre enn 0.` }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('should show error for max value', () => {
       cy.findByRole('textbox', { name: /^Påkrevd/ }).should('exist');
       cy.findByRole('textbox', { name: /^Minmax/ }).type('101');
@@ -96,6 +103,7 @@ describe('number component', () => {
       cy.findByRole('link', { name: `Minmax kan ikke være større enn 100.` }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('set illegal integer values', () => {
       cy.findByRole('textbox', { name: /^Påkrevd/ }).should('exist');
       cy.findByRole('textbox', { name: /^Påkrevd/ }).type('0,2');
@@ -121,6 +129,7 @@ describe('number component', () => {
       cy.clickSaveAndContinue();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('set decimal values', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('10,1');
@@ -141,6 +150,7 @@ describe('number component', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('set integer value in decimal fields', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('10');
@@ -161,6 +171,7 @@ describe('number component', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Data > calculates and formats read-only integer and decimal values
     it('check calculate value is correctly formated', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('1000005,1');
@@ -172,6 +183,7 @@ describe('number component', () => {
       cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > displays 0 in the summary, normalizes dot decimals on edit, and downloads numeric values
     it('set decimal value with dot, change to comma when going back from summary', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('10.10');
@@ -185,6 +197,7 @@ describe('number component', () => {
       cy.findByRole('textbox', { name: /^Desimal 2/ }).should('have.value', '1\u00a0010,10');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Form > saves numeric values including dataGrid decimals to a digital draft
     it('check that all values are stored in submission as float', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('12');
@@ -211,6 +224,7 @@ describe('number component', () => {
       cy.clickSaveAndContinue();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/number/number.spec.ts | Number > Validation > validates integer, decimal, minimum, and maximum rules
     it('set illegal decimal values', () => {
       cy.findByRole('textbox', { name: /^Desimal 1/ }).should('exist');
       cy.findByRole('textbox', { name: /^Desimal 1/ }).type('10f');

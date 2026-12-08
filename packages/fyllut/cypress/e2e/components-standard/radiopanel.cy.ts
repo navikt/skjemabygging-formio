@@ -16,6 +16,7 @@ describe('Radiopanel', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Display > renders radio groups, group description, extended description, and option descriptions
     it('should be visible and interactable', () => {
       const label = 'Radio';
       cy.findByLabelText(label).shouldBeVisible();
@@ -27,6 +28,7 @@ describe('Radiopanel', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Display > renders radio groups, group description, extended description, and option descriptions
     it('should have description and additional description', () => {
       const label = 'Radio med beskrivelse';
       const additionalDescription = 'Utvidet beskrivelse';
@@ -45,6 +47,7 @@ describe('Radiopanel', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Display > renders radio groups, group description, extended description, and option descriptions
     it('should display descriptions for each radio option', () => {
       const label = 'Radioknapper med beskrivelse';
       cy.withinComponent(label, () => {
@@ -61,6 +64,7 @@ describe('Radiopanel', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Validation > requires only the required radio group and moves focus from the error link
     it('validates required radio panel', () => {
       const label = 'Radioknapper påkrevd';
       cy.clickNextStep();
@@ -73,6 +77,7 @@ describe('Radiopanel', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Validation > requires only the required radio group and moves focus from the error link
     it('does not validate non-required radio panel', () => {
       const label = 'Radioknapper ikke påkrevd';
       cy.clickNextStep();
@@ -86,6 +91,7 @@ describe('Radiopanel', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Form > fills out the form, displays selected options in the summary, and downloads submitted values
     it('lets you fill out the full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -139,6 +145,7 @@ describe('Radiopanel', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Translation > translates labels, group descriptions, and option labels and descriptions
     it('should have english label, options and description', () => {
       cy.withinComponent('Radio (en)', () => {
         cy.findByRole('radio', { name: 'NRK P1 (en)' }).should('exist');
@@ -151,6 +158,7 @@ describe('Radiopanel', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Translation > translates labels, group descriptions, and option labels and descriptions
     it('should have english option descriptions', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Data (en)' }).click();

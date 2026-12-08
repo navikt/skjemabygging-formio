@@ -21,6 +21,7 @@ describe('clearOnHide', () => {
       cy.clickShowAllSteps();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/clear-on-hide/clear-on-hide.spec.ts | Clear on hide > clears value when hidden and shown again at root
     it('clears value when field is hidden and shown again', () => {
       cy.findByRole('checkbox', { name: 'Show TextField' }).check();
       cy.findByRole('textbox', { name: 'TextField' }).type('Hello world');
@@ -59,6 +60,7 @@ describe('clearOnHide', () => {
       cy.findByRole('heading', { name: 'Within Container' }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/clear-on-hide/clear-on-hide.spec.ts | Clear on hide > clears value when hidden and shown again within a container
     it('clears value when field is hidden inside container and shown again', () => {
       cy.findByRole('checkbox', { name: 'Show TextField in Container' }).check();
       cy.findByRole('textbox', { name: 'TextField' }).type('Hello container');
@@ -96,6 +98,7 @@ describe('clearOnHide', () => {
       cy.findByRole('heading', { name: 'Within DataGrid' }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/clear-on-hide/clear-on-hide.spec.ts | Clear on hide > clears value when hidden and shown again within a data grid
     it('clears value when field is hidden inside datagrid and shown again', () => {
       cy.findByRole('checkbox', { name: 'Show TextField in DataGrid' }).check();
       cy.findByRole('textbox', { name: 'TextField' }).type('Hello datagrid');

@@ -5,9 +5,8 @@ import {
   createRecipientService,
   createSendinnCoverPageService,
   createSendinnFormService,
-  ForstesideRequestBody,
 } from '@navikt/skjemadigitalisering-shared-backend';
-import { Form } from '@navikt/skjemadigitalisering-shared-domain';
+import { CoverPageRequestBody, Form } from '@navikt/skjemadigitalisering-shared-domain';
 import { createServer, Server } from 'node:http';
 import request from 'supertest';
 import { createApp } from '../../app';
@@ -86,7 +85,7 @@ describe('Sendinn cover page HTTP boundaries', () => {
   let translationStatus: number;
   let generatorResponse: unknown;
   let requests: { path: string; body: string; correlation?: string; authorization?: string }[];
-  let generated: ForstesideRequestBody[];
+  let generated: CoverPageRequestBody[];
 
   beforeAll(async () => {
     server = createServer(async (req, res) => {
