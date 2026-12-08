@@ -1,6 +1,6 @@
-import { organizationNumber, panel } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { organizationNumber, panel } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const organizationNumberCoverPageForm = () => {
   const formNumber = 'coverpageorganizationnumber';

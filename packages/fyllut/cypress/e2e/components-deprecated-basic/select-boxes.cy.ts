@@ -21,6 +21,7 @@ describe('Select boxes', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select-boxes/select-boxes.spec.ts | SelectBoxes > Form > fills out the form, shows selected choices in the summary, and downloads submitted objects
     it('should check 2 select boxes and show correct values in summary', () => {
       cy.findByRole('group', { name: 'Select boxes' }).within(() => {
         cy.findByRole('checkbox', { name: 'Choice 1' }).check();
@@ -53,6 +54,7 @@ describe('Select boxes', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select-boxes/select-boxes.spec.ts | SelectBoxes > Validation > requires only the required select-boxes group and moves focus from the error link
     it('should show error for required select boxes', () => {
       cy.clickNextStep();
 
@@ -67,6 +69,7 @@ describe('Select boxes', () => {
       cy.findAllByText('Du må fylle ut: Select boxes').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select-boxes/select-boxes.spec.ts | SelectBoxes > Display > renders options, group descriptions, option descriptions, extended descriptions, and default values
     it('should show description', () => {
       cy.findByText('Normal description').should('exist');
       cy.findByRole('button', { name: 'Extended description' }).should('exist');
@@ -76,6 +79,7 @@ describe('Select boxes', () => {
   });
 
   describe('Digital', () => {
+    // Playwright: packages/fyllut/playwright/e2e/select-boxes/select-boxes.spec.ts | SelectBoxes > Form > hydrates saved choices from a digital draft and sends exact boolean maps on save
     it('should have correct submission values', () => {
       cy.defaultIntercepts();
       cy.visit('/fyllut/selectboxestest/selectBoxes?sub=digital');
@@ -116,6 +120,7 @@ describe('Select boxes', () => {
       cy.wait('@updateMellomlagring');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select-boxes/select-boxes.spec.ts | SelectBoxes > Form > hydrates saved choices from a digital draft and sends exact boolean maps on save
     it('should load mellomlagring', () => {
       cy.mocksUseRouteVariant('get-soknad:success-select-boxes');
 

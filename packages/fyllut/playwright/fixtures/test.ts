@@ -1,36 +1,14 @@
 import { test as base, expect, type Page } from '@playwright/test';
-import { restoreRouteVariants, useRouteVariant } from '../../../../mocks/mock-client';
+import { createFyllutServerConfig } from '../../../../bin/fyllut-server-config.mjs';
+import { type AppFixtures, type AppWorkerFixtures, createAppFixtures } from '../../../../playwright/fixtures';
 
-type TestOptions = {
-  mockAdminURL: string;
-};
-type Fixtures = {
-  resetMocks: void;
-  readyPage: Page;
-  useRouteVariant: (id: string) => Promise<void>;
-};
-
-const test = base.extend<TestOptions & Fixtures>({
-  mockAdminURL: ['', { option: true }],
-  resetMocks: [
-    async ({ mockAdminURL }, use) => {
-      await restoreRouteVariants(mockAdminURL);
-      await use();
-    },
-    { auto: true },
-  ],
-  useRouteVariant: async ({ mockAdminURL }, use) => {
-    await use((id) => useRouteVariant(mockAdminURL, id));
-  },
-  readyPage: async ({ page }, use) => {
-    await preparePage(page);
-    await use(page);
-  },
-});
-
-const preparePage = async (page: Page) => {
-  await page.route('**/fyllut/api/log*', (route) => route.fulfill({ status: 200, body: 'ok' }));
-};
+const test = base.extend<AppFixtures, AppWorkerFixtures>(
+  createAppFixtures<Page>({
+    app: 'fyllut',
+    createServerConfig: createFyllutServerConfig,
+    expect,
+  }),
+);
 
 const skipUnlessBuilt = () => {
   test.skip(
@@ -39,5 +17,5 @@ const skipUnlessBuilt = () => {
   );
 };
 
-export { expect, skipUnlessBuilt, test };
-export type { TestOptions };
+export * from '@playwright/test';
+export { skipUnlessBuilt, test };

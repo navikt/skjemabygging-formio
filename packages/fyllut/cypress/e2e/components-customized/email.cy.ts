@@ -9,6 +9,7 @@ describe('Email', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Display > sets autocomplete to email and shows description
     it('should be visible and interactable', () => {
       const label = 'E-post';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -18,6 +19,7 @@ describe('Email', () => {
       cy.findByLabelText(label).should('have.attr', 'autocomplete', 'email');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Display > sets autocomplete to email and shows description
     it('should have description', () => {
       const label = 'E-post med beskrivelse';
       cy.withinComponent(label, () => {
@@ -32,6 +34,7 @@ describe('Email', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > requires only the required email and moves focus from the error link
     it('should validate with required', () => {
       const label = 'E-post påkrevd';
       cy.clickNextStep();
@@ -42,6 +45,7 @@ describe('Email', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > requires only the required email and moves focus from the error link
     it('should not be required', () => {
       const label = 'E-post ikke påkrevd';
       cy.clickNextStep();
@@ -49,6 +53,7 @@ describe('Email', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > rejects invalid email formats and moves focus from the error link
     it('should validate invalid email format', () => {
       const label = 'E-post ikke påkrevd';
       const errorMessage = 'E-post ikke påkrevd må være en gyldig epost-adresse (for eksempel navn@eksempel.no)';
@@ -69,6 +74,7 @@ describe('Email', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Form > fills out the form, preserves trimmed values when editing from summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -109,6 +115,7 @@ describe('Email', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Translation > translates label and description
     it('should have english label and description', () => {
       cy.withinComponent('E-post med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

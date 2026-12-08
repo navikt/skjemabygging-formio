@@ -9,6 +9,7 @@ describe('TextField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Display > shows descriptions, extended descriptions, autocomplete, and spellcheck attributes
     it('should be visible and interactable', () => {
       const label = 'Tekstfelt';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('TextField', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Display > shows descriptions, extended descriptions, autocomplete, and spellcheck attributes
     it('should have description', () => {
       const label = 'Tekstfelt med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -28,6 +30,7 @@ describe('TextField', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Display > shows descriptions, extended descriptions, autocomplete, and spellcheck attributes
     it('should have properties', () => {
       const label = 'Tekstfelt med egenskaper';
       cy.findByLabelText(label).should('have.attr', 'autocomplete', 'name');
@@ -41,6 +44,7 @@ describe('TextField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Data > calculates a read-only value from other text fields
     it('should calculate value', () => {
       const label = 'Tekstfelt A+B';
       const a = 'a';
@@ -60,6 +64,7 @@ describe('TextField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Validation > requires only required text fields and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Tekstfelt påkrevd';
       cy.clickNextStep();
@@ -70,6 +75,7 @@ describe('TextField', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Validation > requires only required text fields and moves focus from the error link
     it('should not be required', () => {
       const label = 'Tekstfelt ikke påkrevd';
       cy.clickNextStep();
@@ -77,6 +83,7 @@ describe('TextField', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Validation > enforces digits-only, minimum length, and maximum length rules
     it('should validate to make sure only numbers are allowed', () => {
       const label = 'Tekstfelt kun siffer';
       const errorMessage = `${label} kan bare inneholde tall`;
@@ -90,6 +97,7 @@ describe('TextField', () => {
       cy.findAllByText(errorMessage).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Validation > enforces digits-only, minimum length, and maximum length rules
     it('should validate the min length', () => {
       const label = 'Tekstfelt min og max lengde';
       cy.findByLabelText(label).type('a');
@@ -102,6 +110,7 @@ describe('TextField', () => {
       cy.findAllByErrorMessageMinLength(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Validation > enforces digits-only, minimum length, and maximum length rules
     it('should validate the max length', () => {
       const label = 'Tekstfelt min og max lengde';
       cy.findByLabelText(label).type('abcdefghij');
@@ -121,6 +130,7 @@ describe('TextField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Form > fills out the form, omits focused empty optional fields, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -176,6 +186,7 @@ describe('TextField', () => {
       cy.testDownloadPdf();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Form > fills out the form, omits focused empty optional fields, and downloads submitted values
     it('should not store an optional field the user only focused', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -212,6 +223,7 @@ describe('TextField', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-field/text-field.spec.ts | TextField > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Tekstfelt med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

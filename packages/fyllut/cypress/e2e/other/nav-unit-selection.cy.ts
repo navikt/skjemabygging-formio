@@ -22,6 +22,7 @@ describe('NAV unit selection', () => {
     cy.defaultWaits();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nav-unit-selection/nav-unit-selection.spec.ts | NAV unit selection > requires a filtered NAV unit and includes it in the cover-page request
   it('requires a filtered NAV unit and includes it in the cover-page request', () => {
     goToPostalInstructions();
 
@@ -61,6 +62,7 @@ describe('NAV unit selection', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nav-unit-selection/nav-unit-selection.spec.ts | NAV unit selection > shows a fetch error and prevents downloading without the required NAV units
   it('shows a fetch error and prevents downloading without the required NAV units', () => {
     cy.intercept('GET', '/fyllut/api/enhetsliste', { statusCode: 500, body: {} }).as('failedNavUnits');
 
@@ -72,6 +74,7 @@ describe('NAV unit selection', () => {
     cy.findByRole('combobox', { name: TEXTS.statiske.navUnit.choose }).should('not.exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nav-unit-selection/nav-unit-selection.spec.ts | NAV unit selection > keeps the selected NAV unit when retrying a failed download
   it('keeps the selected NAV unit when retrying a failed download', () => {
     let requests = 0;
     cy.intercept('POST', '/fyllut/api/documents/cover-page-and-application', (request) => {

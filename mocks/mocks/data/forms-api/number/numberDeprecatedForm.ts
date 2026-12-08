@@ -1,8 +1,8 @@
-import { dataGrid, number, panel } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { formIntroPageWithoutSelfDeclaration } from '../../../form-builder/form/formIntroPage';
-import formProperties from '../../../form-builder/form/formProperties';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { dataGrid, number, panel } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { formIntroPageWithoutSelfDeclaration } from '../../../../builders/form/form/formIntroPage';
+import formProperties from '../../../../builders/form/form/formProperties';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const numberDeprecatedForm = () =>
   form({

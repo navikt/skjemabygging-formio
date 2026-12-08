@@ -1,7 +1,7 @@
-import { attachment, htmlElement, navSelect, panel, radio, textField } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { formIntroPageWithoutSelfDeclaration } from '../../../form-builder/form/formIntroPage';
-import formProperties from '../../../form-builder/form/formProperties';
+import { attachment, htmlElement, navSelect, panel, radio, textField } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { formIntroPageWithoutSelfDeclaration } from '../../../../builders/form/form/formIntroPage';
+import formProperties from '../../../../builders/form/form/formProperties';
 
 const submissionMethodForm = () =>
   form({

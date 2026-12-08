@@ -5,6 +5,7 @@ describe('NationalIdentityNumber', () => {
     cy.defaultWaits();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
   it('triggers error when NIN is empty', () => {
     cy.findByRole('radio', { name: 'Ja' }).should('exist').click();
     cy.clickNextStep();
@@ -15,6 +16,7 @@ describe('NationalIdentityNumber', () => {
       });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
   it('triggers error when NIN has invalid checksum', () => {
     cy.findByRole('radio', { name: 'Ja' }).should('exist').click();
     cy.findByRole('textbox', { name: 'Fødselsnummer / D-nummer' }).should('exist').type('18907299827');
@@ -28,6 +30,7 @@ describe('NationalIdentityNumber', () => {
       });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > validates required, invalid checksum, and allows test-IDs outside production
   it('allows test-IDs', () => {
     cy.findByRole('radio', { name: 'Ja' }).should('exist').click();
     cy.findByRole('textbox', { name: 'Fødselsnummer / D-nummer' }).should('exist').type('18907299828');
@@ -49,6 +52,7 @@ describe('NationalIdentityNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/national-identity-number/national-identity-number.spec.ts | NationalIdentityNumber > Validation > rejects test-IDs in production
     it('does not allow test-ID in production', () => {
       cy.findByRole('radio', { name: 'Ja' }).should('exist').click();
       cy.findByRole('textbox', { name: 'Fødselsnummer / D-nummer' }).should('exist').type('18907299828');
