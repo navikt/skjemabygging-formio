@@ -236,19 +236,20 @@ test.describe('Generated paper journey', () => {
   });
 
   test('retains answers when changing language after global translations failed to load', async ({
-    readyPage: page,
-    useRouteVariant,
+    page,
+    mockEndpoint,
   }) => {
+    // The backend caches translations per worker, so an upstream failure could be hidden by an earlier test.
     await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 500 }));
-    await useRouteVariant('get-form:sendinn-forced-unit');
-    await page.goto('/sendinn/sendinnjourney?filter=N1&lang=en');
+    await mockEndpoint('formsApi.form', 'forced-unit');
+    await page.goto('/sendinn/journey?filter=N1&lang=en');
     const englishUnit = page.getByRole('combobox', {
       name: 'Select the NAV unit that will process your case',
       exact: true,
     });
     await englishUnit.selectOption('0101');
     await selectDecoratorLanguage(page, 'nb');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'nb');
+    await expect(documentRoot(page)).toHaveAttribute('lang', 'nb');
     await expect(unitSelect(page)).toHaveValue('0101');
   });
 
