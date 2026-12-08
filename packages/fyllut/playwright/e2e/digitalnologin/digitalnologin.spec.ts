@@ -267,7 +267,12 @@ test.describe('Digital no login', () => {
       await uploadFile(page, page.getByRole('button', { name: 'Velg fil', exact: true }), TINY_JPEG);
       expect((await captcha).status()).toBe(200);
 
-      await expect(page.getByText('id-billy-bruker.jpg')).toBeVisible();
+      await expect(
+        page.getByRole('listitem').filter({
+          hasText: 'id-billy-bruker.jpg',
+          has: page.getByRole('button', { name: 'Slett filen' }),
+        }),
+      ).toBeVisible();
       await expect(page.getByRole('button', { name: 'Slett filen' })).toBeVisible();
       await expect(page.getByText('Det oppstod en feil under opplasting av filen. Prøv igjen senere.')).toHaveCount(0);
     });

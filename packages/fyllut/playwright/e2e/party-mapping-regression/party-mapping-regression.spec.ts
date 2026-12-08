@@ -30,7 +30,12 @@ const startNoLoginSubmission = async (page: Page, formPath: string) => {
   ]);
   await fileChooser.setFiles({ name: 'id-billy-bruker.jpg', mimeType: 'image/jpeg', buffer: TINY_JPEG });
   expect((await uploadId).status()).toBe(201);
-  await expect(page.getByText('id-billy-bruker.jpg')).toBeVisible();
+  await expect(
+    page.getByRole('listitem').filter({
+      hasText: 'id-billy-bruker.jpg',
+      has: page.getByRole('button', { name: 'Slett filen' }),
+    }),
+  ).toBeVisible();
 
   await nextStep(page);
   await page.getByRole('checkbox', { name: /Jeg bekrefter at jeg vil svare så riktig som jeg kan/ }).check();
