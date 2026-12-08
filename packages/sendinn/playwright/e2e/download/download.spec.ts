@@ -221,6 +221,17 @@ test.describe('Paper cover-page download', () => {
     await expectPdf(await download);
   });
 
+  test('rejects a malformed JSON body without echoing it', async ({ request }) => {
+    const response = await request.post('/sendinn/api/cover-page', {
+      headers: { 'content-type': 'application/json' },
+      data: '{"private-answer":broken}',
+    });
+    expect(response.status()).toBe(400);
+    const body = await response.text();
+    expect(JSON.parse(body)).toMatchObject({ errorCode: 'BAD_REQUEST', message: 'Invalid JSON request body' });
+    expect(body).not.toContain('private-answer');
+  });
+
   test('starts over on a full reload without storing answers in the route', async ({ page, mockEndpoint }) => {
     await reachPaperSubmission(page, mockEndpoint);
     await expect(page).toHaveURL(

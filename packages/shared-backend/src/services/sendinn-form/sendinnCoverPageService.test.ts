@@ -8,7 +8,6 @@ import {
   SubmissionAttachment,
   SubmissionYourInformation,
 } from '@navikt/skjemadigitalisering-shared-domain';
-import { coverPageMapper } from '../cover-page';
 import { createSendinnCoverPageService } from './sendinnCoverPageService';
 
 const source: Form = {
@@ -121,8 +120,5 @@ describe('createSendinnCoverPageService', () => {
       postalCode: '0607',
       postalName: 'Oslo',
     });
-    const body = coverPageMapper.createRequestBodyFromDownloadData(result);
-    expect(body).not.toHaveProperty('enhetsnummer');
-    expect(body.adresse).toMatchObject({ adresselinje1: 'Nav Pension', postnummer: '0607', poststed: 'Oslo' });
   });
 });

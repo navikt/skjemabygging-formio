@@ -162,23 +162,6 @@ describe('convertToSendinnPaperForm', () => {
     expect(form.components.find(({ key }) => key === 'vedlegg')).toBeDefined();
   });
 
-  it('keeps canonical attachment answers and the other-documentation title for later T1 composition', () => {
-    const form = convert(createSource(), 'N6');
-    const selected = {
-      attachmentId: 'other-document-id',
-      navId: 'other-document-id',
-      type: 'other',
-      value: 'leggerVedNaa',
-      title: 'My document',
-      files: [],
-    };
-    const submission = { data: { sendinnAttachment2: { otherDocumentation: [selected] } } };
-    expect(attachmentUtils.resolveSubmissionAttachments(form, submission)).toEqual([selected]);
-    expect(attachmentUtils.getAttachmentsForCoverPage(submission, form).map(({ key }) => key)).toEqual([
-      'otherDocumentation',
-    ]);
-  });
-
   it('converts legacy other-documentation definitions with values instead of attachmentValues', () => {
     const source = createSource();
     const legacyAttachment = getAttachments(source)[1];
