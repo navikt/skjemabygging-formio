@@ -315,7 +315,7 @@ test.describe('Attachment', () => {
 
   test.describe('Upload-only digital no-login mode', () => {
     test('hides uploadNow selector and shows upload button immediately after ID step', async ({ page }) => {
-      await visitForm(page, '/fyllut/attachmentuploadonly/visning?sub=digitalnologin');
+      await visitForm(page, '/fyllut/attachmentuploadonly/legitimasjon?sub=digitalnologin');
 
       await expect(page.getByRole('heading', { name: 'Legitimasjon', exact: true })).toBeVisible();
       await page
