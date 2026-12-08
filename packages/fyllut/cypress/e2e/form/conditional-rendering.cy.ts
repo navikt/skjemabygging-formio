@@ -27,12 +27,14 @@ describe('Conditional rendering', () => {
       startFromIntroPage();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > renders first panel after intro and reveals only the chosen conditional panel
     it('Renders the first panel of the form', () => {
       cy.findByRole('heading', { name: TEXTS.statiske.introPage.title }).should('not.exist');
       cy.findByRole('heading', { name: 'Julemeny' }).should('exist');
     });
 
     describe('Filling out the form', () => {
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > renders first panel after intro and reveals only the chosen conditional panel
       it("adds the panel 'Pinnekjøtt' when radio option pinnekjøtt is selected", () => {
         cy.clickShowAllSteps();
         cy.findByRole('link', { name: 'Pinnekjøtt' }).should('not.exist');
@@ -45,6 +47,7 @@ describe('Conditional rendering', () => {
         cy.url().should('include', '/pinnekjott');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > renders first panel after intro and reveals only the chosen conditional panel
       it("adds the panel 'Lutefisk' when radio option lutefisk is selected", () => {
         cy.clickShowAllSteps();
         cy.findByRole('link', { name: 'Lutefisk' }).should('not.exist');
@@ -72,11 +75,13 @@ describe('Conditional rendering', () => {
         cy.clickNextStep();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > displays conditional panel answers on summary, supports editing and language switch, and updates when choice changes
       it('lists the submission for the added panel', () => {
         cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
         cy.findByText('Rotmos').should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > displays conditional panel answers on summary, supports editing and language switch, and updates when choice changes
       it("navigates back to the added panel when 'rediger' link is clicked", () => {
         cy.clickEditAnswer('Pinnekjøtt');
         cy.url().should('include', '/pinnekjott');
@@ -84,6 +89,7 @@ describe('Conditional rendering', () => {
         cy.findByRole('checkbox', { name: 'Rotmos' }).should('be.checked');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > displays conditional panel answers on summary, supports editing and language switch, and updates when choice changes
       it('displays the submission for a different added panel when form is edited', () => {
         cy.clickEditAnswer('Julemeny');
         cy.url().should('include', '/veiledning');
@@ -105,6 +111,7 @@ describe('Conditional rendering', () => {
         cy.findByText('Erterstuing').should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Conditional panels > displays conditional panel answers on summary, supports editing and language switch, and updates when choice changes
       it("navigates back to the added panel on clicking 'rediger' after changing language", () => {
         cy.findByRole('combobox', { name: /^(Choose language|Velg språk|Vel språk)$/ }).select('en');
         cy.clickEditAnswer('Lamb ribs');
@@ -123,6 +130,7 @@ describe('Conditional rendering', () => {
       cy.mocksUseRouteVariant('get-soknad:success-2');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Custom components > renders conditional fields when navigating from summary page of a saved draft
     it('renders conditional fields when navigating from summary page', () => {
       cy.visit(
         '/fyllut/conditionalrenderingmellomlagring/oppsummering?sub=digital&innsendingsId=01234567-abcd-4ebd-90d4-34448ebaaaa2',
@@ -136,6 +144,7 @@ describe('Conditional rendering', () => {
       cy.findByRole('textbox', { name: 'Hva syntes du om frokosten?' }).should('have.value', 'Helt ok');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Custom components > clears values of conditional fields when hidden and skips validation for conditionally hidden custom components
     it('removes values of conditional fields when they are hidden', () => {
       cy.visit('/fyllut/conditionalrenderingmellomlagring?sub=paper');
       cy.defaultWaits();
@@ -154,6 +163,7 @@ describe('Conditional rendering', () => {
       cy.findByRole('textbox', { name: 'Hva syntes du om frokosten?' }).should('have.value', '');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Custom components > clears values of conditional fields when hidden and skips validation for conditionally hidden custom components
     it('does not trigger validation on conditionally hidden components', () => {
       cy.visit('/fyllut/conditionalrenderingmellomlagring?sub=paper');
       cy.defaultWaits();
@@ -196,6 +206,7 @@ describe('Conditional rendering', () => {
       cy.defaultIntercepts();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Hidden PDF-only components > shows textDisplay=form components and keeps hidden textDisplay=pdf components absent
     it('shows components with textDisplay=form and hides components with textDisplay=pdf', () => {
       cy.visit('/fyllut/hiddentest?sub=paper');
       cy.defaultWaits();
@@ -224,11 +235,13 @@ describe('Conditional rendering', () => {
         cy.findByRole('textbox', { name: 'Oppgi forsikringsselskap når alder er 5 år' }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is rendered when condition is true', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('5');
         cy.findByRole('textbox', { name: 'Oppgi forsikringsselskap når alder er 5 år' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is not rendered when condition is false', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('4');
         cy.findByRole('textbox', { name: 'Oppgi forsikringsselskap når alder er 5 år' }).should('not.exist');
@@ -240,11 +253,13 @@ describe('Conditional rendering', () => {
         cy.findByRole('radiogroup', { name: 'Bruker dyret medisiner?' }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is rendered when condition is true', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('10');
         cy.findByRole('radiogroup', { name: 'Bruker dyret medisiner?' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is not rendered when condition is false', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('9');
         cy.findByRole('radiogroup', { name: 'Bruker dyret medisiner?' }).should('not.exist');
@@ -256,11 +271,13 @@ describe('Conditional rendering', () => {
         cy.findByRole('radiogroup', { name: 'Har det blitt gjennomført øyelysing?' }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is rendered when condition is true', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('0');
         cy.findByRole('radiogroup', { name: 'Har det blitt gjennomført øyelysing?' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is not rendered when condition is false', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('1');
         cy.findByRole('radiogroup', { name: 'Har det blitt gjennomført øyelysing?' }).should('not.exist');
@@ -274,6 +291,7 @@ describe('Conditional rendering', () => {
         cy.findAllByRole('radio', { name: 'Ja' }).should('have.length', 3);
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > only shows conditional text field in the datagrid row where radio was answered
       it('only shows the conditional textfield in the row where the radio was answered, not in earlier untouched rows', () => {
         cy.findAllByRole('textbox', { name: 'Tilleggsinfo' }).should('not.exist');
 
@@ -288,6 +306,7 @@ describe('Conditional rendering', () => {
         cy.get('[data-component-key="alertstripeForHoyAlder"]').should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is rendered when condition is true', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('20');
         cy.get('[data-component-key="alertstripeForHoyAlder"]')
@@ -295,6 +314,7 @@ describe('Conditional rendering', () => {
           .should('contain.text', 'Et dyr som er eldre enn 20 år kan ikke forsikres');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Container inside datagrid > evaluates simple and custom conditionals inside and outside container
       it('is not rendered when condition is false', () => {
         cy.findByRole('textbox', { name: 'Alder' }).should('exist').type('19');
         cy.get('[data-component-key="alertstripeForHoyAlder"]').should('not.exist');
@@ -310,6 +330,7 @@ describe('Conditional rendering', () => {
       cy.clickShowAllSteps();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Row in custom conditional > evaluates row scope across panel, container, data grid, and form group and matches summary
     it('display fields with row in conditional in panel', () => {
       cy.findByRole('link', { name: 'Panel 1' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 1' }).should('not.exist');
@@ -332,6 +353,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Row in custom conditional > evaluates row scope across panel, container, data grid, and form group and matches summary
     it('display fields with row in conditional in container', () => {
       cy.findByRole('link', { name: 'Panel 2 med beholder' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 2' }).should('not.exist');
@@ -356,6 +378,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Row in custom conditional > evaluates row scope across panel, container, data grid, and form group and matches summary
     it('display fields with row in conditional in data grid', () => {
       cy.findByRole('link', { name: 'Panel 3 med repeterende data' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 3' }).should('not.exist');
@@ -385,6 +408,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Row in custom conditional > evaluates row scope across panel, container, data grid, and form group and matches summary
     it('display fields with row in conditional in form group', () => {
       cy.findByRole('link', { name: 'Panel 4 med skjemagruppe' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 4' }).should('not.exist');
@@ -426,6 +450,7 @@ describe('Conditional rendering', () => {
       cy.clickShowAllSteps();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Simple conditional > shows fields dependent on untouched unchecked checkbox and evaluates simple conditionals across panel, container, data grid, and form group
     it('display fields with row in conditional in panel', () => {
       cy.findByRole('link', { name: 'Panel 1' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 1' }).should('not.exist');
@@ -447,6 +472,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Simple conditional > shows fields dependent on untouched unchecked checkbox and evaluates simple conditionals across panel, container, data grid, and form group
     it('shows fields that depend on an unchecked checkbox before it is touched', () => {
       const textFieldLabel = 'Tekstfelt vist når ikke avkrysset';
       const alertText = 'Boksen er ikke avkrysset';
@@ -463,6 +489,7 @@ describe('Conditional rendering', () => {
       cy.findByText(alertText).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Simple conditional > shows fields dependent on untouched unchecked checkbox and evaluates simple conditionals across panel, container, data grid, and form group
     it('display fields with row in conditional in container', () => {
       cy.findByRole('link', { name: 'Panel 2 med beholder' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 2' }).should('not.exist');
@@ -491,6 +518,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Simple conditional > shows fields dependent on untouched unchecked checkbox and evaluates simple conditionals across panel, container, data grid, and form group
     it('display fields with row in conditional in data grid', () => {
       cy.findByRole('link', { name: 'Panel 3 med repeterende data' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 3' }).should('not.exist');
@@ -525,6 +553,7 @@ describe('Conditional rendering', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/conditional-rendering/conditional-rendering.spec.ts | Conditional rendering > Simple conditional > shows fields dependent on untouched unchecked checkbox and evaluates simple conditionals across panel, container, data grid, and form group
     it('display fields with row in conditional in form group', () => {
       cy.findByRole('link', { name: 'Panel 4 med skjemagruppe' }).click();
       cy.findByRole('textbox', { name: 'Tekstfelt 4' }).should('not.exist');

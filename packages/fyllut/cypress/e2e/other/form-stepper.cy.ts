@@ -16,6 +16,7 @@ describe('Form stepper', () => {
   });
 
   describe('Navigation between steps', () => {
+    // Playwright: packages/fyllut/playwright/e2e/form-stepper/form-stepper.spec.ts | Form stepper > returns to the intro page when the Introduksjon step is clicked
     it('should return to the intro page when the Introduksjon step is clicked', () => {
       cy.visit('/fyllut/intropagepaper?sub=paper');
       cy.defaultWaits();
@@ -34,6 +35,7 @@ describe('Form stepper', () => {
   });
 
   describe('Conditional rendering of steps', () => {
+    // Playwright: packages/fyllut/playwright/e2e/form-stepper/form-stepper.spec.ts | Form stepper > evaluates utils condition in panel conditional
     it('should support use of utils in panel conditional', () => {
       cy.visit('/fyllut/formsteppercheckcondition/diversedata?sub=paper');
       cy.defaultWaits();
@@ -45,6 +47,7 @@ describe('Form stepper', () => {
       cy.findByRole('link', { name: 'Viktige data' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-stepper/form-stepper.spec.ts | Form stepper > evaluates dataFetcher condition in panel conditional
     it('should support use of dataFetcher in panel conditional', () => {
       cy.mocksUseRouteVariant('get-register-data-activities:success-two-activities');
 
@@ -66,6 +69,7 @@ describe('Form stepper', () => {
       cy.findByRole('link', { name: 'Mer om aktiviteter' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-stepper/form-stepper.spec.ts | Form stepper > evaluates lodash condition in panel conditional
     it('should support use of lodash in panel conditional', () => {
       cy.visit('/fyllut/formsteppercheckcondition/diversedata?sub=paper');
       cy.defaultWaits();

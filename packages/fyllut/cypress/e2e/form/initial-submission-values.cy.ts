@@ -5,6 +5,7 @@ describe('Initial submission values', () => {
     cy.defaultWaits();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/initial-submission-values/initial-submission-values.spec.ts | Initial submission values > renders authored defaults from submission state
   it('renders authored defaults from submission state', () => {
     cy.withinComponent('Default radio', () => {
       cy.findByRole('radio', { name: 'Second option' }).should('be.checked');
@@ -17,6 +18,7 @@ describe('Initial submission values', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/initial-submission-values/initial-submission-values.spec.ts | Initial submission values > includes a default from an unvisited page in the summary
   it('includes a default from an unvisited page in the summary', () => {
     cy.clickShowAllSteps();
     cy.findByRole('link', { name: 'Oppsummering' }).click();
@@ -27,6 +29,7 @@ describe('Initial submission values', () => {
     });
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/initial-submission-values/initial-submission-values.spec.ts | Initial submission values > clears a hidden default and restores it when shown again
   it('clears a hidden default and restores it when shown again', () => {
     cy.withinComponent('Conditional default', () => {
       cy.findByRole('radio', { name: 'Second option' }).should('be.checked');

@@ -20,6 +20,7 @@ describe('React components', () => {
         cy.wait('@getCurrencies');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Multi-component edit roundtrip > reflects edited and cleared answers on summary page in paper mode
       it('reflects changes on summary page when editing data', () => {
         cy.findByRole('heading', { name: 'Dine opplysninger' }).should('be.visible');
         cy.findByRole('textbox', { name: 'Fornavn' }).type('Storm');
@@ -114,6 +115,7 @@ describe('React components', () => {
         cy.wait('@getCurrencies');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Multi-component edit roundtrip > preserves component values across summary roundtrip in digital mode
       it('make sure components keep their values after going to summary page', () => {
         cy.findByRole('heading', { name: 'Dine opplysninger' }).should('be.visible');
         cy.findByRole('button', { name: 'Lagre og fortsett' }).should('be.visible');
@@ -175,6 +177,7 @@ describe('React components', () => {
         cy.findByRole('checkbox', { name: 'Avkryssingsboks' }).click();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/basic-form/basic-form.spec.ts | Basic form > Multi-component edit roundtrip > supports multiple select, date, and radio rows inside a conditional DataGrid
       it('make sure you can add multiple select boxes in a DataGrid and edit them', () => {
         const labelSelect = 'Nedtrekksmeny';
         const labelDate = 'Dato (dd.mm.åååå)';

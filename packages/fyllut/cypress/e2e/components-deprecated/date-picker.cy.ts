@@ -49,6 +49,7 @@ describe('NavDatepicker', () => {
       cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > renders in summary, allows editing from summary, and revalidates when cleared
     it('is rendered on summary page', () => {
       cy.get('dl')
         .first()
@@ -58,6 +59,7 @@ describe('NavDatepicker', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > renders in summary, allows editing from summary, and revalidates when cleared
     it('is editable after returning from summary page', () => {
       cy.clickEditAnswer('Veiledning');
       cy.findByRole('heading', { name: 'Veiledning' }).should('be.visible');
@@ -74,6 +76,7 @@ describe('NavDatepicker', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > renders in summary, allows editing from summary, and revalidates when cleared
     it('is cleared when user removes textbox content', () => {
       cy.clickShowAllSteps();
       cy.findByRole('link', { name: 'Veiledning' }).click();
@@ -90,6 +93,7 @@ describe('NavDatepicker', () => {
   });
 
   describe('Date input field', () => {
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > renders in summary, allows editing from summary, and revalidates when cleared
     it('has focus after clicking validation message link', () => {
       cy.clickNextStep();
 
@@ -120,6 +124,7 @@ describe('NavDatepicker', () => {
     describe('mayBeEqual=false', () => {
       const LABEL = 'Dato med validering mot annet datofelt (valgfritt)';
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('fails when date is before', () => {
         cy.findByRole('textbox', { name: LABEL }).type('14.05.2023');
         cy.clickNextStep();
@@ -127,6 +132,7 @@ describe('NavDatepicker', () => {
         cy.findAllByText(validateionBefore('16.05.2023')).should('have.length', 2);
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('fails when date is equal', () => {
         cy.findByRole('textbox', { name: LABEL }).type('15.05.2023');
         cy.clickNextStep();
@@ -134,6 +140,7 @@ describe('NavDatepicker', () => {
         cy.findAllByText(validateionBefore('16.05.2023')).should('have.length', 2);
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('ok when date is later', () => {
         cy.findByRole('textbox', { name: LABEL }).type('16.05.2023');
         cy.clickNextStep();
@@ -146,6 +153,7 @@ describe('NavDatepicker', () => {
     describe('mayBeEqual=true', () => {
       const LABEL = 'Dato med validering mot annet datofelt (kan være lik) (valgfritt)';
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('fails when date is before', () => {
         cy.findByRole('textbox', { name: LABEL }).type(`14.05.2023{esc}`);
         cy.clickNextStep();
@@ -153,6 +161,7 @@ describe('NavDatepicker', () => {
         cy.findAllByText(validateionBefore(MY_TEST_DATE)).should('have.length', 2);
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('fails when date is equal', () => {
         cy.findByRole('textbox', { name: LABEL }).type('15.05.2023{esc}');
         cy.clickNextStep();
@@ -161,6 +170,7 @@ describe('NavDatepicker', () => {
         cy.findAllByText(validateionBefore(MY_TEST_DATE)).should('have.length', 0);
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates against another date field with strict and inclusive equality
       it('ok when date is later', () => {
         cy.findByRole('textbox', { name: LABEL }).type('16.05.2023{esc}');
         cy.clickNextStep();
@@ -180,6 +190,7 @@ describe('NavDatepicker', () => {
     const EARLIEST_DATE = '01.08.2023';
     const LATEST_DATE = '31.08.2023';
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it("fails when date is before 'earliest date'", () => {
       cy.findByRole('textbox', { name: LABEL }).type('15.07.2023{esc}');
       cy.clickNextStep();
@@ -187,6 +198,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validateionBefore(EARLIEST_DATE)).should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it("is ok when date is equal to 'earliest date'", () => {
       cy.findByRole('textbox', { name: LABEL }).type(`${EARLIEST_DATE}{esc}`);
       cy.clickNextStep();
@@ -194,6 +206,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validateionBefore(EARLIEST_DATE)).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it("is ok when date is equal to 'latest date'", () => {
       cy.findByRole('textbox', { name: LABEL }).type(`${LATEST_DATE}{esc}`);
       cy.clickNextStep();
@@ -201,6 +214,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validationAfter(LATEST_DATE)).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it("fails when date is after 'latest date'", () => {
       cy.findByRole('textbox', { name: LABEL }).type('01.09.2023{esc}');
       cy.clickNextStep();
@@ -212,6 +226,7 @@ describe('NavDatepicker', () => {
   describe('Validation of date with earliest (-10) / latest (5) relative constraint', () => {
     const LABEL = 'Dato med validering av antall dager tilbake eller framover (valgfritt)';
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it('fails when date is before the earliest limit', () => {
       cy.findByRole('textbox', { name: LABEL }).type(dateUtils.toLocaleDate(dateUtils.addDays(EARLIEST_RELATIVE - 1)));
       cy.clickNextStep();
@@ -219,6 +234,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validateionBefore(beforeDate)).should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it('is ok when date is exactly the earliest limit', () => {
       cy.findByRole('textbox', { name: LABEL }).type(dateUtils.toLocaleDate(dateUtils.addDays(EARLIEST_RELATIVE)));
       cy.clickNextStep();
@@ -226,6 +242,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validateionBefore(beforeDate)).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it('is ok when date is exactly the latest limit', () => {
       cy.findByRole('textbox', { name: LABEL }).type(dateUtils.toLocaleDate(dateUtils.addDays(LATEST_RELATIVE)));
       cy.clickNextStep();
@@ -233,6 +250,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validationAfter(afterDate)).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates exact and relative earliest and latest date boundaries inclusively
     it('fails when date is after the earliest limit', () => {
       cy.findByRole('textbox', { name: LABEL }).type(dateUtils.toLocaleDate(dateUtils.addDays(LATEST_RELATIVE + 1)));
       cy.clickNextStep();
@@ -246,6 +264,7 @@ describe('NavDatepicker', () => {
     const LABEL_PAST = 'Dato med intervall tidligere enn dagens dato (valgfritt)';
     const LABEL_FUTURE = 'Dato med intervall senere enn dagens dato (valgfritt)';
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > opens the calendar on today, the latest past month, or the earliest future month based on the allowed range
     it('shows current month if range includes current date', () => {
       cy.findByRole('textbox', { name: LABEL_TODAY })
         .parent()
@@ -256,6 +275,7 @@ describe('NavDatepicker', () => {
       cy.findByRole('grid', { name: 'juli 2020' }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > opens the calendar on today, the latest past month, or the earliest future month based on the allowed range
     it('shows the end of the range as default month when the range is in the past', () => {
       cy.findByRole('textbox', { name: LABEL_PAST })
         .parent()
@@ -266,6 +286,7 @@ describe('NavDatepicker', () => {
       cy.findByRole('grid', { name: 'april 2012' }).shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > opens the calendar on today, the latest past month, or the earliest future month based on the allowed range
     it('shows the beginning of the range as default month when the range is in the future', () => {
       cy.findByRole('textbox', { name: LABEL_FUTURE })
         .parent()
@@ -282,6 +303,7 @@ describe('NavDatepicker', () => {
       allFieldsEneabled();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates linked from and to dates independently for each datagrid row
     it('test to and from date inside data grid with valid date', () => {
       cy.findByRole('textbox', { name: 'Tilfeldig dato' }).type('06.06.2022');
 
@@ -292,6 +314,7 @@ describe('NavDatepicker', () => {
       cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates linked from and to dates independently for each datagrid row
     it('test to and from date inside data grid with invalid to date', () => {
       cy.findByRole('textbox', { name: 'Tilfeldig dato' }).type('06.06.2022');
 
@@ -302,6 +325,7 @@ describe('NavDatepicker', () => {
       cy.findAllByText(validateionBefore('03.02.2023')).should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/date-picker/date-picker.spec.ts | DatePicker > Relative dates, linked fields, and datagrid > validates linked from and to dates independently for each datagrid row
     it('test to and from date inside data grid with invalid to dated', () => {
       cy.findByRole('textbox', { name: 'Tilfeldig dato' }).type('06.06.2022');
 

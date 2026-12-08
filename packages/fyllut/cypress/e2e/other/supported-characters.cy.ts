@@ -38,6 +38,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       { path: 'surname/validering', label: 'Etternavn ikke påkrevd', invalid: 'Name 🇳🇴', valid: 'Name' },
       { path: 'adresse/norskadresse', label: 'Vegadresse', invalid: 'Road 1️⃣', valid: 'Road 1' },
     ].forEach(({ path, label, invalid, valid }) => {
+      // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > rejects unsupported characters in ... without changing the answer (new renderer; legacy Formio renderer dropped)
       it(`rejects unsupported characters in ${path} without changing the answer`, () => {
         cy.visit(`/fyllut/${path}?sub=paper`);
         cy.defaultWaits();
@@ -45,6 +46,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > rejects emoji in an email address (new renderer; legacy Formio renderer dropped)
     it('rejects emoji in an email address', () => {
       cy.visit('/fyllut/email/validering?sub=paper');
       cy.defaultWaits();
@@ -57,6 +59,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       cy.findByRole('textbox', { name }).should('not.have.attr', 'aria-invalid');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > removes character errors when the field becomes hidden (new renderer; legacy Formio renderer dropped)
     it('removes character errors when the field becomes hidden', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit('/fyllut/nestedconditions?sub=digital');
@@ -73,6 +76,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       cy.findAllByText(errorMessage('Expense details')).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > validates sender text fields beside the cover-page rule (new renderer; legacy Formio renderer dropped)
     it('validates sender text fields beside the cover-page rule', () => {
       cy.visit('/fyllut/sender?sub=paper');
       cy.defaultWaits();
@@ -85,6 +89,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       assertCharacterErrorAndRecovery('Representantens fornavn', 'Ola 😀', 'Ola');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > blocks file selection until the attachment title is valid (new renderer; legacy Formio renderer dropped)
     it('blocks file selection until the attachment title is valid', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit('/fyllut/attachmentuploadonly/visning?sub=digital');
@@ -120,6 +125,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > hides invalid uploaded titles and allows re-uploading (new renderer; legacy Formio renderer dropped)
     it('hides invalid uploaded titles and allows re-uploading', { defaultCommandTimeout: 30000 }, () => {
       let releaseUpload: () => void;
       const heldResponse = new Cypress.Promise<void>((resolve) => {
@@ -172,6 +178,7 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
       cy.findAllByText(errorMessage(label)).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/supported-characters/supported-characters.spec.ts | Supported characters > shows the error message in the selected language (new renderer; legacy Formio renderer dropped)
     it('shows the error message in the selected language', () => {
       cy.visit('/fyllut/textfield/validering?sub=paper&lang=en');
       cy.defaultWaits();

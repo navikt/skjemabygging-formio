@@ -670,4 +670,4 @@ export default [
   },
 ];
 
-export { findTestdata };
+export { allForms, findTestdata };

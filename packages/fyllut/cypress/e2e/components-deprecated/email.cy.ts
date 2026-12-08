@@ -8,6 +8,7 @@ describe('Email', () => {
   });
 
   describe('Validation', () => {
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Form > fills out the form, preserves trimmed values when editing from summary, and downloads submitted values
     it('Allows valid mail address', () => {
       cy.findByRole('textbox', { name: 'E-post' }).should('exist').type('test@mail.no');
       cy.clickNextStep();
@@ -16,6 +17,7 @@ describe('Email', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > requires only the required email and moves focus from the error link
     it('Shows error when mail address is required', () => {
       cy.findByRole('textbox', { name: 'E-post' }).should('exist');
       cy.clickNextStep();
@@ -27,6 +29,7 @@ describe('Email', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > rejects invalid email formats and moves focus from the error link
     it('Shows error when invalid mail address', () => {
       cy.findByRole('textbox', { name: 'E-post' }).should('exist').type('test@mail');
       cy.clickNextStep();
@@ -42,6 +45,7 @@ describe('Email', () => {
   });
 
   describe('Focus', () => {
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Validation > requires only the required email and moves focus from the error link
     it('Puts focus on mail input', () => {
       cy.findByRole('textbox', { name: 'E-post' }).should('exist').type('test@mail');
       cy.clickNextStep();
@@ -62,6 +66,7 @@ describe('Email', () => {
   });
 
   describe('Submission', () => {
+    // Playwright: packages/fyllut/playwright/e2e/email/email.spec.ts | Email > Form > fills out the form, preserves trimmed values when editing from summary, and downloads submitted values
     it('Keeps value when navigating back from summary', () => {
       cy.findByRole('textbox', { name: 'E-post' }).should('exist').type(' test@mail.no   ');
       cy.clickNextStep();

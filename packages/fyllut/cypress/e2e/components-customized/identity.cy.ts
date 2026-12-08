@@ -11,25 +11,30 @@ describe('Identity', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Default label > switches between identity number and birthdate, clearing the identity number when changed to Nei
     it('should render the default radio question', () => {
       cy.findByRole('radiogroup', { name: 'Har du norsk fødselsnummer eller d-nummer?' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Default label > switches between identity number and birthdate, clearing the identity number when changed to Nei
     it('should show Ja and Nei options', () => {
       cy.findByLabelText('Ja').should('exist');
       cy.findByLabelText('Nei').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Default label > switches between identity number and birthdate, clearing the identity number when changed to Nei
     it('should show identity number field when Ja is selected', () => {
       cy.findByLabelText('Ja').check();
       cy.findByRole('textbox', { name: 'Fødselsnummer eller d-nummer' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Default label > switches between identity number and birthdate, clearing the identity number when changed to Nei
     it('should show birthdate field when Nei is selected', () => {
       cy.findByLabelText('Nei').check();
       cy.findByRole('textbox', { name: 'Fødselsdato (dd.mm.åååå)' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Default label > switches between identity number and birthdate, clearing the identity number when changed to Nei
     it('should not keep the identity number when the answer is changed to Nei', () => {
       cy.findByLabelText('Ja').check();
       cy.findByRole('textbox', { name: 'Fødselsnummer eller d-nummer' }).type('20905995783');
@@ -52,15 +57,18 @@ describe('Identity', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Custom label > renders custom question label and uses it in required error text
     it('should render the custom radio question label', () => {
       cy.findByRole('radiogroup', { name: 'Har du et gyldig identitetsdokument?' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Custom label > renders custom question label and uses it in required error text
     it('should show Ja and Nei options', () => {
       cy.findByLabelText('Ja').should('exist');
       cy.findByLabelText('Nei').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Custom label > renders custom question label and uses it in required error text
     it('should use the custom question in required-error text', () => {
       cy.clickNextStep();
       cy.findByRole('link', { name: 'Du må fylle ut: Har du et gyldig identitetsdokument?' }).should('exist');
@@ -73,6 +81,7 @@ describe('Identity', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/identity/identity.spec.ts | Identity > Translation > translates custom radio question label
     it('should translate the custom radio question label', () => {
       cy.findByRole('radiogroup', { name: 'Har du et gyldig identitetsdokument? (en)' }).should('exist');
     });

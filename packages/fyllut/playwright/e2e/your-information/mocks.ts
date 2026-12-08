@@ -1,0 +1,46 @@
+import { defineSpecMocks, draft, prefillData } from '@mocks/builders';
+import { yourInformationForm, yourInformationTranslations } from './forms/yourinformation';
+
+const form = yourInformationForm();
+
+export default defineSpecMocks({
+  forms: [{ form, translations: yourInformationTranslations() }],
+  drafts: [
+    draft(form, {
+      innsendingsId: 'd2f41ebc-ba98-4fc5-a195-29b098bf50a7',
+      submission: {
+        data: {
+          dineOpplysninger: {
+            fornavn: 'John',
+            etternavn: 'Doe',
+          },
+          fornavn1: 'John',
+          etternavn1: 'Cena',
+        },
+        selfDeclaration: true,
+      },
+    }),
+  ],
+  endpoints: {
+    'innsending.prefillData': {
+      'usa-prefill': {
+        json: prefillData({
+          sokerFornavn: 'John',
+          sokerEtternavn: 'Doe',
+          sokerIdentifikasjonsnummer: '06882549354',
+          sokerAdresser: {
+            bostedsadresse: {
+              gyldigFraOgMed: '2023-05-31',
+              adresse: 'The Landmark Building, 1 Market St',
+              postnummer: '94105',
+              bySted: 'San Francisco',
+              landkode: 'USA',
+            },
+            oppholdsadresser: [],
+            kontaktadresser: [],
+          },
+        }),
+      },
+    },
+  },
+});

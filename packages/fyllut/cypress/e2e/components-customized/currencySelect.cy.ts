@@ -10,6 +10,7 @@ describe('CurrencySelect', () => {
       cy.wait('@getCurrencies');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Display > renders interactable currency combobox, allows selection, and shows description
     it('should be visible and interactable', () => {
       const label = 'Velg valuta';
       cy.findByRole('combobox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('CurrencySelect', () => {
       cy.findByRole('combobox', { name: label }).should('be.enabled');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Display > renders interactable currency combobox, allows selection, and shows description
     it('should be able to select an option', () => {
       const label = 'Velg valuta';
       cy.findByRole('combobox', { name: label }).type('Euro{downArrow}{enter}');
@@ -25,6 +27,7 @@ describe('CurrencySelect', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Display > renders interactable currency combobox, allows selection, and shows description
     it('should have description', () => {
       const label = 'Velg valuta med beskrivelse';
       cy.withinComponent(label, () => {
@@ -40,6 +43,7 @@ describe('CurrencySelect', () => {
       cy.wait('@getCurrencies');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Validation > requires only the required currency select and clears error after selection
     it('should validate with required', () => {
       const label = 'Valuta påkrevd';
       cy.clickNextStep();
@@ -49,6 +53,7 @@ describe('CurrencySelect', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Validation > requires only the required currency select and clears error after selection
     it('should not be required', () => {
       const label = 'Valuta ikke påkrevd';
       cy.clickNextStep();
@@ -62,6 +67,7 @@ describe('CurrencySelect', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Form > fills out the form, shows currencies in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -101,6 +107,7 @@ describe('CurrencySelect', () => {
       cy.wait('@getCurrencies');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/currency-select/currency-select.spec.ts | CurrencySelect > Translation > translates label and description
     it('should have english label and description', () => {
       cy.findByRole('combobox', { name: 'Velg valuta (en)' }).should('exist');
       cy.withinComponent('Velg valuta med beskrivelse (en)', () => {

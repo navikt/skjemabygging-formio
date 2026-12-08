@@ -1,24 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
-import { createFyllutServerConfig } from '../../bin/fyllut-server-config.mjs';
-import { createPlaywrightAppConfig } from '../../bin/playwright-app-config.mjs';
-import type { TestOptions } from './playwright/fixtures/test';
+import { createPlaywrightAppConfig } from '../../playwright/app-config';
 
-const { plan, config } = await createPlaywrightAppConfig({
-  app: 'fyllut',
-  displayName: 'FyllUt',
-  configDir: import.meta.dirname,
-  createServerConfig: createFyllutServerConfig,
-});
+const config = createPlaywrightAppConfig({ app: 'fyllut', configDir: import.meta.dirname, ciWorkers: 7 });
 
-export default defineConfig<TestOptions>({
+export default defineConfig({
   ...config,
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: plan.baseURL,
-    mockAdminURL: plan.adminURL,
     testIdAttribute: 'data-cy',
     viewport: { width: 1280, height: 1000 },
-    trace: 'retain-on-failure',
+    reducedMotion: 'reduce',
+    trace: process.env.CI ? 'on-first-retry' : 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
 });
