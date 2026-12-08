@@ -10,6 +10,7 @@ describe('Cover page', () => {
     cy.mocksRestoreRouteVariants();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/cover-page/cover-page.spec.ts | Cover page > creates a cover page for an identified person
   it('should create cover page', () => {
     cy.mocksUseRouteVariant('foersteside:success-tc08a');
 
@@ -40,6 +41,7 @@ describe('Cover page', () => {
     cy.findByText(/Nedlastingen er ferdig/).shouldBeVisible();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/cover-page/cover-page.spec.ts | Cover page > creates a cover page with an organization number as bruker
   it('should create cover page with organization number as bruker', () => {
     cy.mocksUseRouteVariant('foersteside:success-organizationnumber');
 
@@ -64,6 +66,7 @@ describe('Cover page', () => {
     cy.findByText(/Nedlastingen er ferdig/).shouldBeVisible();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/cover-page/cover-page.spec.ts | Cover page > creates a cover page with name and address for an unknown person
   it('should create cover page with name and address for an unknown user', () => {
     cy.mocksUseRouteVariant('foersteside:success-tc08d');
 

@@ -12,21 +12,25 @@ describe('Translations', () => {
   });
 
   describe('Change translations based on url params', () => {
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translations based on URL params > defaults to bokmål
     it('get default bokmål', () => {
       cy.visit('/fyllut/translationcypress101/veiledning');
       languageSelect().should('have.value', 'nb');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translations based on URL params > selects bokmål with lang=nb-NO
     it('get bokmål with lang param', () => {
       cy.visit('/fyllut/translationcypress101/veiledning?lang=nb-NO');
       languageSelect().should('have.value', 'nb');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translations based on URL params > selects nynorsk with lang=nn-NO
     it('get nynorsk with lang param', () => {
       cy.visit('/fyllut/translationcypress101/veiledning?lang=nn-NO');
       languageSelect().should('have.value', 'nn');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translations based on URL params > selects english with lang=en
     it('get english with lang param', () => {
       cy.visit('/fyllut/translationcypress101/skjema?lang=en');
       languageSelect().should('have.value', 'en');
@@ -38,6 +42,7 @@ describe('Translations', () => {
       cy.visit('/fyllut/translationcypress101/skjema?sub=paper');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translation language > switches to english and back to norwegian
     it('change to english and back to norwegian', () => {
       cy.findByRole('heading', { name: 'Veiledning' }).should('exist');
       languageSelect().select('en');
@@ -46,6 +51,7 @@ describe('Translations', () => {
       cy.findByRole('heading', { name: 'Veiledning' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translation language > retains selected language on navigation
     it('retains selected language on navigation', () => {
       cy.findByRole('heading', { name: 'Veiledning' }).should('exist');
       languageSelect().select('en');
@@ -83,6 +89,7 @@ describe('Translations', () => {
       cy.findByRole('heading', { name: 'Summary' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Change translation language > stays on current panel when changing language
     it('stays on current panel when changing language', () => {
       cy.clickShowAllSteps();
 
@@ -104,6 +111,7 @@ describe('Translations', () => {
       cy.visit('/fyllut/translationcypress101/skjema?sub=paper');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > applies translateHTMLTemplate override
     it('Check that translateHTMLTemplate override work', () => {
       languageSelect().select('en');
       cy.clickNextStep();
@@ -118,6 +126,7 @@ describe('Translations', () => {
       cy.skipIfNoIncludeDistTests();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Unpublished language in URL param > removes lang when the language is not published
     it('removes lang when the language is not published', () => {
       cy.visit('/fyllut/translationunpublishedlanguage/skjema?sub=paper&lang=en');
       cy.location('pathname').should('eq', '/fyllut/translationunpublishedlanguage/skjema');
@@ -126,12 +135,14 @@ describe('Translations', () => {
       cy.findByRole('heading', { name: 'Veiledning' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Unpublished language in URL param > keeps lang when the language is published
     it('keeps lang when the language is published', () => {
       cy.visit('/fyllut/translationunpublishedlanguage/skjema?sub=paper&lang=nn-NO');
       languageSelect().should('have.value', 'nn');
       cy.location('search').should('eq', '?sub=paper&lang=nn-NO');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Unpublished language in URL param > removes repeated lang parameters
     it('removes repeated lang parameters', () => {
       cy.visit('/fyllut/translationunpublishedlanguage/skjema?sub=paper&lang=en&lang=en');
       cy.location('search').should('eq', '?sub=paper');
@@ -148,6 +159,7 @@ describe('Translations', () => {
       { formPath: 'translationsavedlanguage', savedLanguage: 'nn', expectedLanguage: 'nn', status: 'published' },
       { formPath: 'translationsavedlanguagepending', savedLanguage: 'en', expectedLanguage: 'en', status: 'pending' },
     ].forEach(({ formPath, savedLanguage, expectedLanguage, status }) => {
+      // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > Resuming the saved language > resumes ... as ... for a ... form without losing answers
       it(`resumes ${savedLanguage} as ${expectedLanguage} for a ${status} form without losing answers`, () => {
         const savedApplication = {
           innsendingsId: submissionId,
@@ -189,6 +201,7 @@ describe('Translations', () => {
       cy.visit('/fyllut/&#cypress101/skjema?sub=paper', { failOnStatusCode: false });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/translation/translation.spec.ts | Translations > shows error page when URL is invalid
     it('should show error page when URL is invalid', () => {
       cy.findByRole('heading', { name: 'Beklager, fant ikke siden' }).should('exist');
     });

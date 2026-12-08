@@ -1,4 +1,5 @@
 import { SubmissionAttachment } from '../attachment';
+import { SubmissionAddress } from '../submission/address';
 import { Component } from './component';
 import { FyllutState } from './state';
 
@@ -23,6 +24,7 @@ export type DineOpplysningerData = {
     identitetsnummer?: string;
     fodselsdato?: string;
   };
+  adresse?: SubmissionAddress;
 };
 
 export type SubmissionData = Record<string, string | number | boolean | any[] | object> & {

@@ -9,6 +9,7 @@ describe('CountrySelect', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Display > renders combobox, supports selection, shows description, and excludes Norway when ignoreNorway is set
     it('should be visible and interactable', () => {
       const label = 'Velg land';
       cy.findByRole('combobox', { name: label }).should('exist');
@@ -16,6 +17,7 @@ describe('CountrySelect', () => {
       cy.findByRole('combobox', { name: label }).should('be.enabled');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Display > renders combobox, supports selection, shows description, and excludes Norway when ignoreNorway is set
     it('should be able to select an option', () => {
       const label = 'Velg land';
       cy.findByRole('combobox', { name: label }).type('Norg{downArrow}{enter}');
@@ -24,6 +26,7 @@ describe('CountrySelect', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Display > renders combobox, supports selection, shows description, and excludes Norway when ignoreNorway is set
     it('should have description', () => {
       const label = 'Velg land med beskrivelse';
       cy.withinComponent(label, () => {
@@ -31,6 +34,7 @@ describe('CountrySelect', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Display > renders combobox, supports selection, shows description, and excludes Norway when ignoreNorway is set
     it('should exclude Norway when ignoreNorway is enabled', () => {
       const label = 'Velg land uten Norge';
       cy.findByRole('combobox', { name: label }).type('Norg');
@@ -44,6 +48,7 @@ describe('CountrySelect', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Validation > requires only the required country select and clears error after selection
     it('should validate with required', () => {
       const label = 'Land påkrevd';
       cy.clickNextStep();
@@ -53,6 +58,7 @@ describe('CountrySelect', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Validation > requires only the required country select and clears error after selection
     it('should not be required', () => {
       const label = 'Land ikke påkrevd';
       cy.clickNextStep();
@@ -66,6 +72,7 @@ describe('CountrySelect', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Form > fills out the form, shows countries in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -106,6 +113,7 @@ describe('CountrySelect', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/country-select/country-select.spec.ts | CountrySelect > Translation > translates label and description
     it('should have english label and description', () => {
       cy.findByRole('combobox', { name: 'Velg land (en)' }).should('exist');
       cy.withinComponent('Velg land med beskrivelse (en)', () => {

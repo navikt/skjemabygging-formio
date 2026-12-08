@@ -8,6 +8,7 @@ describe('year', () => {
     cy.clickStart();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Form > strips spaces, displays formatted years in summary and on back navigation, and submits numbers
   it('displays years without space or decimals', () => {
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).should('exist');
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).type('2024');
@@ -31,6 +32,7 @@ describe('year', () => {
     cy.findByRole('textbox', { name: 'MinMax årstall' }).should('have.value', '1995');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > requires only the required year and moves focus from the error link
   it('validates required', () => {
     cy.clickSaveAndContinue();
     cy.findByRole('link', { name: `Du må fylle ut: Påkrevd årstall` }).should('exist');
@@ -41,6 +43,7 @@ describe('year', () => {
     cy.findByRole('link', { name: `Du må fylle ut: MinMax årstall` }).should('exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > validates 4-digit length, rejects decimals, and enforces minYear and maxYear with focus links
   it('validates earliest/latest year', () => {
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).should('exist');
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).type('1030');
@@ -62,6 +65,7 @@ describe('year', () => {
     cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/year/year.spec.ts | Year > Validation > validates 4-digit length, rejects decimals, and enforces minYear and maxYear with focus links
   it('validates input length and decimals', () => {
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).should('exist');
     cy.findByRole('textbox', { name: 'Påkrevd årstall' }).type('123');

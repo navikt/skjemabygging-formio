@@ -1,6 +1,6 @@
-import { nationalIdentityNumber, panel } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { nationalIdentityNumber, panel } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const fnrFieldForm = () => {
   const formNumber = 'fnrfield';

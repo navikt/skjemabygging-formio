@@ -9,6 +9,7 @@ describe('Image', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/image/image.spec.ts | Image > Display > renders images with alt text and description
     it('should render the images with alt text', () => {
       cy.findByRole('img', { name: 'Test bilde' }).should('be.visible');
       cy.findByRole('img', { name: 'Halvt bilde' }).should('be.visible');
@@ -16,15 +17,18 @@ describe('Image', () => {
       cy.contains('Unsupported component type').should('not.exist');
     });
 
+    // Playwright: dropped (visual detail: inline width style percentage)
     it('should apply widthPercent to the image', () => {
       cy.findByRole('img', { name: 'Test bilde' }).should('have.attr', 'style', 'width: 100%;');
       cy.findByRole('img', { name: 'Halvt bilde' }).should('have.attr', 'style', 'width: 50%;');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/image/image.spec.ts | Image > Display > renders images with alt text and description
     it('should show description below the image', () => {
       cy.findByText('Bildetekst').should('be.visible');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/image/image.spec.ts | Image > Form > excludes images from validation and summary
     it('should not validate images and not show them in the summary', () => {
       cy.findByRole('textbox', { name: 'Tekstfelt (valgfritt)' }).type('Svar');
       cy.clickNextStep();
@@ -46,6 +50,7 @@ describe('Image', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/image/image.spec.ts | Image > Translation > translates alt text and description
     it('should show translated alt text and description', () => {
       cy.findByRole('img', { name: 'Test bilde (en)' }).should('be.visible');
       cy.findByText('Bildetekst (en)').should('be.visible');

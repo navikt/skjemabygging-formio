@@ -9,6 +9,7 @@ describe('Select', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Display > supports combobox filtering, description, default values, and non-editable read-only select
     it('should be visible and interactable', () => {
       const label = 'Velg alternativ';
       cy.findByRole('combobox', { name: label }).should('exist');
@@ -16,6 +17,7 @@ describe('Select', () => {
       cy.findByRole('combobox', { name: label }).should('be.enabled');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Display > supports combobox filtering, description, default values, and non-editable read-only select
     it('should be able to select an option', () => {
       const label = 'Velg alternativ';
       cy.findByRole('combobox', { name: label }).type('Alternativ 1{downArrow}{enter}');
@@ -24,6 +26,7 @@ describe('Select', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Display > supports combobox filtering, description, default values, and non-editable read-only select
     it('should have description', () => {
       const label = 'Velg alternativ med beskrivelse';
       cy.withinComponent(label, () => {
@@ -31,6 +34,7 @@ describe('Select', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Display > supports combobox filtering, description, default values, and non-editable read-only select
     it('keeps a read-only select focusable without allowing changes', () => {
       cy.findByRole('combobox', { name: /Låst alternativ/ })
         .should('not.be.disabled')
@@ -53,6 +57,7 @@ describe('Select', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Validation > requires only the required select and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Alternativ påkrevd';
       cy.clickNextStep();
@@ -62,6 +67,7 @@ describe('Select', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Validation > requires only the required select and moves focus from the error link
     it('should not be required', () => {
       const label = 'Alternativ ikke påkrevd';
       cy.clickNextStep();
@@ -75,6 +81,7 @@ describe('Select', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Form > fills out the form, shows selected options in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -112,6 +119,7 @@ describe('Select', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/select/select.spec.ts | Select > Translation > translates labels, descriptions, and options
     it('should have english label and description', () => {
       cy.findByRole('combobox', { name: 'Velg alternativ (en)' }).should('exist');
       cy.withinComponent('Velg alternativ med beskrivelse (en)', () => {
