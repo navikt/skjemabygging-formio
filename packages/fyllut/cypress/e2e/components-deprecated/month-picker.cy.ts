@@ -25,6 +25,7 @@ describe('Month picker', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Form > submits formatted Norwegian month names through summary and PDF download
     it('should select month and show it in summary', () => {
       cy.findByRole('textbox', { name: 'Required monthPicker' }).should('exist');
       cy.findByRole('textbox', { name: 'Required monthPicker' }).type('01.2022');
@@ -46,6 +47,7 @@ describe('Month picker', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates required month and moves focus from the error link
     it('should show error for required month picker', () => {
       cy.clickNextStep();
 
@@ -60,6 +62,7 @@ describe('Month picker', () => {
       cy.findAllByText('Du må fylle ut: Required monthPicker').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should show error for exact min/max dates', () => {
       cy.findByRole('textbox', { name: 'Required monthPicker' }).should('exist');
       cy.findByRole('textbox', { name: 'Required monthPicker' }).type('01.2022');
@@ -77,6 +80,7 @@ describe('Month picker', () => {
       cy.findAllByText('Min/max monthPicker kan ikke være senere enn 2024').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates input format, exact min/max year, and relative earliest/latest year
     it('should show error for relative min/max dates', () => {
       cy.findByRole('textbox', { name: 'Required monthPicker' }).should('exist');
       cy.findByRole('textbox', { name: 'Required monthPicker' }).type('01.2022');
@@ -94,6 +98,7 @@ describe('Month picker', () => {
       cy.findAllByText('Relative monthPicker kan ikke være senere enn 2027').should('have.length', 2);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Validation > validates required month and moves focus from the error link
     it('has focus after clicking validation message link', () => {
       cy.clickNextStep();
 
@@ -111,6 +116,7 @@ describe('Month picker', () => {
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Calendar dialog and digital drafts > opens the month picker dialog with a year select on the allowed range
     it('lets you pick year from a select, if the monthpicker has an allowed range', () => {
       cy.findByRole('textbox', { name: 'Relative monthPicker (with today as base) (valgfritt)' })
         .parent()
@@ -119,6 +125,7 @@ describe('Month picker', () => {
       cy.findByRole('combobox', { name: 'År' }).should('have.value', '2024');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Calendar dialog and digital drafts > opens the month picker dialog with a year select on the allowed range
     it('opens dialog on a year inside the allowed range', () => {
       cy.findByRole('textbox', { name: 'MonthPicker with range in the past (valgfritt)' })
         .parent()
@@ -140,6 +147,7 @@ describe('Month picker', () => {
       cy.visit('/fyllut');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Calendar dialog and digital drafts > saves YYYY-MM submission values in digital mode and hydrates saved drafts including invalid strings
     it('should have correct submission values', () => {
       cy.visit('/fyllut/monthpickertest/veiledning?sub=digital');
       cy.defaultWaits();
@@ -168,6 +176,7 @@ describe('Month picker', () => {
       cy.wait('@updateMellomlagring');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/month-picker/month-picker.spec.ts | MonthPicker > Calendar dialog and digital drafts > saves YYYY-MM submission values in digital mode and hydrates saved drafts including invalid strings
     it('should load mellomlagring', () => {
       cy.mocksUseRouteVariant('get-soknad:success-month-picker');
       cy.visit('/fyllut/monthpickertest/veiledning?sub=digital&innsendingsId=62a75280-2a85-4e56-9de2-84faa63a2193');

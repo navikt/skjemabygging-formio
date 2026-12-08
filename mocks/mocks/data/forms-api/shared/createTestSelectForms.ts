@@ -6,10 +6,10 @@ import {
   identity,
   navSelect,
   panel,
-} from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { formIntroPageWithoutSelfDeclaration } from '../../../form-builder/form/formIntroPage';
-import formProperties from '../../../form-builder/form/formProperties';
+} from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { formIntroPageWithoutSelfDeclaration } from '../../../../builders/form/form/formIntroPage';
+import formProperties from '../../../../builders/form/form/formProperties';
 
 const FORM_TITLE = 'Tester nedtrekksmeny';
 const FORM_NUMBER = 'Test-select';

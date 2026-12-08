@@ -1,6 +1,6 @@
-import { navSelect, panel } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { navSelect, panel } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const options = [
   { label: 'Alternativ 1', value: 'alt1' },

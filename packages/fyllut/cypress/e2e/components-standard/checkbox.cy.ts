@@ -9,6 +9,7 @@ describe('Checkbox', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Display > renders checkboxes with descriptions, extended descriptions, and read-only states
     it('should be visible and interactable', () => {
       const label = 'Avkryssingsboks';
       cy.findByRole('checkbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('Checkbox', () => {
       cy.findByRole('checkbox', { name: label }).should('not.be.checked');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Display > renders checkboxes with descriptions, extended descriptions, and read-only states
     it('should have description', () => {
       const additionalDescription = 'Dette er utvidet beskrivelse';
       cy.contains('Dette er en beskrivelse').should('exist');
@@ -32,6 +34,7 @@ describe('Checkbox', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Validation > requires only the required checkbox and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Avkryssingsboks påkrevd';
       cy.clickNextStep();
@@ -41,6 +44,7 @@ describe('Checkbox', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Validation > requires only the required checkbox and moves focus from the error link
     it('should not be required', () => {
       const label = 'Avkryssingsboks ikke påkrevd';
       cy.clickNextStep();
@@ -55,6 +59,7 @@ describe('Checkbox', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Form > shows only checked checkboxes in the summary and downloads the submitted booleans
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -91,6 +96,7 @@ describe('Checkbox', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/checkbox/checkbox.spec.ts | Checkbox > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.findByRole('checkbox', { name: 'Avkryssingsboks med beskrivelse (en)' })
         .closest('[data-form-component]')

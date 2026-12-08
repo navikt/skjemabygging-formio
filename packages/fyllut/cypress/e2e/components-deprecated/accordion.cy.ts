@@ -9,6 +9,7 @@ describe('Accordion', () => {
     cy.defaultWaits();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/accordion/accordion.spec.ts | Accordion > Display > opens default-open items, expands closed items on click, and renders formatted content and links
   it('should show titles and correct content inside', () => {
     // Normal text
     cy.findAllByRole('button', { name: 'Title1' }).click();
@@ -23,6 +24,7 @@ describe('Accordion', () => {
     cy.findByRole('link', { name: 'Link3' }).should('be.visible');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/accordion/accordion.spec.ts | Accordion > Display > opens default-open items, expands closed items on click, and renders formatted content and links
   it('should have accordion item open if defaultOpen is specified', () => {
     cy.findAllByRole('button', { name: 'DefaultOpen' }).should('be.visible');
     cy.findByText('This is open').should('be.visible');

@@ -1,4 +1,4 @@
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 import { createSubmissionTypeForm } from '../shared/createSubmissionTypeForm';
 
 const options = {

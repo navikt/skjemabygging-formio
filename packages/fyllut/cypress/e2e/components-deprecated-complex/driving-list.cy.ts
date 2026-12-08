@@ -30,6 +30,7 @@ describe('DrivingList', () => {
       cy.defaultIntercepts();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Paper mode > validates required date and numeric parking expenses
     it('should show errors', () => {
       cy.visit(`/fyllut/testdrivinglist?sub=paper`);
       cy.defaultWaits();
@@ -76,6 +77,7 @@ describe('DrivingList', () => {
       cy.findByRole('heading', { name: 'Oppsummering' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Paper mode > fills out driving list with parking expense and displays values in summary
     it('should fill out form and show data in summary', () => {
       cy.visit(`/fyllut/testdrivinglist?sub=paper`);
       cy.defaultWaits();
@@ -107,6 +109,7 @@ describe('DrivingList', () => {
       cy.findByText('søndag 21. mai 2023').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Paper mode > adds periods up to maximum and removes a period
     it('should add and remove periods', () => {
       cy.visit(`/fyllut/testdrivinglist?sub=paper`);
       cy.defaultWaits();
@@ -140,6 +143,7 @@ describe('DrivingList', () => {
       cy.defaultIntercepts();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > fills out driving list from backend activities and displays values in summary
     it('should fill out form and show data in summary', () => {
       cy.visit(`/fyllut/testdrivinglist?sub=digital`);
       cy.defaultWaits();
@@ -197,6 +201,7 @@ describe('DrivingList', () => {
       cy.findByText('fredag 19. januar 2024').should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > loads saved driving list dates and parking amounts from draft
     it('should fill out mellomlagret values', () => {
       cy.mocksUseRouteVariant('get-soknad:success-driving-list');
       cy.visit(`/fyllut/testdrivinglist/veiledning?sub=digital&innsendingsId=8495201b-71fd-4a95-82f8-d224d32237e5`);
@@ -217,6 +222,7 @@ describe('DrivingList', () => {
       cy.findByRole('checkbox', { name: 'mandag 15. januar 2024' }).should('be.checked');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > loads saved driving list without dates and shows no error alert
     it('should load driving list without dates', () => {
       cy.mocksUseRouteVariant('get-soknad:success-driving-list-no-dates');
       cy.visit(`/fyllut/testdrivinglist/veiledning?sub=digital&innsendingsId=a66e8932-ce2a-41c1-932b-716fc487813b`);
@@ -235,6 +241,7 @@ describe('DrivingList', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > shows info alert when all periods are in the future
     it('should show info alert without periods (all in the future)', () => {
       cy.mocksUseRouteVariant('get-activities:success-future');
       cy.visit(`/fyllut/testdrivinglist/veiledning?sub=digital`);
@@ -254,6 +261,7 @@ describe('DrivingList', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > shows required activity validation error and expenses-too-high alert
     it('should show errors', () => {
       cy.visit(`/fyllut/testdrivinglist?sub=digital`);
       cy.defaultWaits();
@@ -295,6 +303,7 @@ describe('DrivingList', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > renders no-vedtak alert and blocks continuing when backend returns no activities
     it('should render alert when there are no activities and error when trying to continue', () => {
       cy.mocksUseRouteVariant('get-activities:success-empty');
       cy.visit(`/fyllut/testdrivinglist?sub=digital`);
@@ -316,6 +325,7 @@ describe('DrivingList', () => {
         });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Digital mode > blocks submitting when navigating directly to summary with no activities
     it('should render alert when there are no activities and the user go directly to summary page url', () => {
       cy.mocksUseRouteVariant('get-activities:success-empty');
       cy.visit(`/fyllut/testdrivinglist/oppsummering?sub=digital&innsendingsId=a66e8932-ce2a-41c1-932b-716fc487813b`);
