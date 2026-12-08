@@ -22,13 +22,13 @@ describe('config', () => {
     expect(exit).toBeCalledWith(1);
   });
 
-  test('SkjemaUrl er påkrevd når FormioApi skal brukes i dev', () => {
+  test('Forms API url er påkrevd når mocks er på', () => {
     const config = {
       mocksEnabled: true,
       naisClusterName: NaisCluster.DEV,
     } as FyllutBackendConfig;
     checkConfigConsistency(config, logError, exit as any);
-    expect(logError).toBeCalledWith('Invalid configuration: Formio api service url is required when mocks enabled');
+    expect(logError).toBeCalledWith('Invalid configuration: Forms api url is required when mocks enabled');
     expect(exit).toBeCalledWith(1);
   });
 

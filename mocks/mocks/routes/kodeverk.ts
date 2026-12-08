@@ -1,5 +1,5 @@
-import areaCodes from '../data/kodeverk/area-codes.json';
-import currencies from '../data/kodeverk/currencies.json';
+import areaCodes from '../../server/endpoints/kodeverk/data/area-codes.json';
+import currencies from '../../server/endpoints/kodeverk/data/currencies.json';
 import enhetstyper from '../data/kodeverk/enhetstyper.json';
 import temakoder from '../data/kodeverk/temakoder.json';
 

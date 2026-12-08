@@ -92,11 +92,13 @@ describe('Surveys on receipt page', () => {
   });
 
   describe('New renderer', () => {
+    // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > renders Skyra survey when the form has a Skyra slug
     it('renders the survey when the form has a Skyra slug', () => {
       submitToReceipt('skyrasurvey');
       cy.get('skyra-survey').should('have.length', 1).and('have.attr', 'slug', SKYRA_SLUG);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > does not render Skyra survey when the form has no Skyra slug
     it('does not render the survey when the form has no Skyra slug', () => {
       submitToReceipt('skyrasurveynoslug');
       cy.get('skyra-survey').should('not.exist');
@@ -108,11 +110,13 @@ describe('Surveys on receipt page', () => {
       configureRuntime(true);
     });
 
+    // Playwright: dropped (legacy Formio renderer only; new renderer covered in packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > renders Skyra survey when the form has a Skyra slug)
     it('renders the survey when the form has a Skyra slug', () => {
       submitToReceipt('skyrasurvey');
       cy.get('skyra-survey').should('have.length', 1).and('have.attr', 'slug', SKYRA_SLUG);
     });
 
+    // Playwright: dropped (legacy Formio renderer only; new renderer covered in packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > does not render Skyra survey when the form has no Skyra slug)
     it('does not render the survey when the form has no Skyra slug', () => {
       submitToReceipt('skyrasurveynoslug');
       cy.get('skyra-survey').should('not.exist');
@@ -155,6 +159,7 @@ describe('Surveys on receipt page', () => {
         });
 
         ['dev-gcp', 'prod-gcp'].forEach((cluster) => {
+          // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > UX Signals on receipt page > loads the configured study in demo/live mode (new renderer; legacy Formio renderer dropped)
           it(`loads the configured study in ${cluster === 'prod-gcp' ? 'live' : 'demo'} mode`, () => {
             configureRuntime(legacy, cluster);
             configureStudy({ uxSignalsId: studyId, uxSignalsSubmissionTypes: ['DIGITAL'] });
@@ -178,6 +183,7 @@ describe('Surveys on receipt page', () => {
         ];
 
         disabledStudies.forEach(({ name, properties }) => {
+          // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > UX Signals on receipt page > does not load UX Signals for ... (new renderer; legacy Formio renderer dropped)
           it(`does not load UX Signals for ${name}`, () => {
             configureStudy(properties);
             submitToReceipt('skyrasurvey');
@@ -193,6 +199,7 @@ describe('Surveys on receipt page', () => {
           });
 
           ['dev-gcp', 'prod-gcp'].forEach((cluster) => {
+            // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > UX Signals on receipt page > Without login > loads the study after nologin submission in demo/live mode (new renderer; legacy Formio renderer dropped)
             it(`loads the study after nologin submission in ${cluster === 'prod-gcp' ? 'live' : 'demo'} mode`, () => {
               configureRuntime(legacy, cluster, false);
               configureStudy(
@@ -211,6 +218,7 @@ describe('Surveys on receipt page', () => {
             });
           });
 
+          // Playwright: packages/fyllut/playwright/e2e/receipt-surveys/receipt-surveys.spec.ts | Surveys on receipt page > UX Signals on receipt page > Without login > does not load a study enabled only for logged-in submissions (new renderer; legacy Formio renderer dropped)
           it('does not load a study enabled only for logged-in submissions', () => {
             configureStudy({ uxSignalsId: studyId, uxSignalsSubmissionTypes: ['DIGITAL'] }, NO_LOGIN_FORM_PATH);
 

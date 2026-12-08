@@ -56,6 +56,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('textbox', { name: 'Answer' }).should('have.value', 'Initial answer');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > waits for the latest edit, uses the latest panel order, and restores the saved answer on resume
   it('waits for the latest edit, uses the latest panel order and restores the saved answer on resume', () => {
     const first = deferred();
     const second = deferred();
@@ -85,6 +86,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('checkbox', { name: /^Show extra page/ }).should('be.checked');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > keeps the latest answer on the page when a follow-up save fails and allows retry
   it('keeps the latest answer on the page when a follow-up save fails and allows retry', () => {
     const first = deferred();
     const requests = interceptSaves(first, { failOn: 2 });
@@ -106,6 +108,7 @@ describe('Edits during draft saving', () => {
     cy.wrap(requests).should('have.length', 3);
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > revalidates an answer cleared during saving before navigating
   it('revalidates an answer cleared during saving before navigating', () => {
     const first = deferred();
     const requests = interceptSaves(first);
@@ -126,6 +129,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('heading', { name: 'Next page', level: 2 }).should('be.visible');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > does not navigate back from the summary when an earlier page finishes saving
   it('does not navigate back from the summary when an earlier page finishes saving', () => {
     const first = deferred();
     const requests = interceptSaves(first);
@@ -140,6 +144,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > submits once on double click and allows retry after failure
   it('submits once on double click and allows retry after failure', { defaultCommandTimeout: 30000 }, () => {
     const save = deferred();
     const requests = interceptSaves(save);
@@ -166,6 +171,7 @@ describe('Edits during draft saving', () => {
     cy.get('@submit.all').should('have.length', 2);
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > blocks draft saves while submitting and enables saving after failure
   it('blocks draft saves while submitting and enables saving after failure', { defaultCommandTimeout: 30000 }, () => {
     const submit = deferred();
     cy.intercept({ method: 'POST', url: `/fyllut/api/send-inn/digital-application/${draftId}`, times: 1 }, (request) =>
@@ -194,6 +200,7 @@ describe('Edits during draft saving', () => {
     cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/draft-save-race/draft-save-race.spec.ts | Edits during draft saving > requires the self-declaration if it is unchecked while the introduction is saving
   it('requires the self-declaration if it is unchecked while the introduction is saving', () => {
     const declarationError = 'Du må bekrefte at du vil svare så riktig som du kan.';
     const first = deferred();

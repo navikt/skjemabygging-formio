@@ -2,8 +2,8 @@
 name: start-dev-servers
 description: >-
     Start fyllut or bygger dev servers on automatically allocated free ports.
-    Use this when you need to run dev servers without port conflicts, e.g. before
-    running Cypress tests or verifying a feature in a running instance.
+    Use this when you need to run dev servers without port conflicts, e.g. to
+    verify a feature in a running instance or run a legacy Cypress spec.
 ---
 
 # Starting dev servers
@@ -13,7 +13,7 @@ description: >-
 ### Fyllut
 
 - AI/dev-server flow: `pnpm start:fyllut:mocks -- --no-runtime-config`
-- User/Cypress flow that should write runtime config: `pnpm start:fyllut:mocks`
+- User flow that writes the Cypress runtime config: `pnpm start:fyllut:mocks`
 
 Starts:
 
@@ -21,10 +21,38 @@ Starts:
 - fyllut-backend
 - fyllut frontend
 
+### Fyllut with the spec mock server
+
+`pnpm start:fyllut:mocks-new` starts the spec mock server in `mocks/server/`
+instead of `@mocks-server`. It serves only the forms, drafts and endpoint
+variants from the `mocks.ts` files in `packages/fyllut/playwright/e2e/`.
+
+- The command sets `FEATURE_NEW_RENDER_FORMS='*'`, so every form uses the new
+  renderer. The spec server does not mock the endpoints that only the old
+  renderer calls.
+- The mock server reloads when a file in a spec folder, `mocks/builders` or
+  `mocks/server` changes. Active endpoint overrides and drafts saved during the
+  run survive the reload. When the new data has an error, the server prints it
+  and keeps the last valid data.
+- The output has `FYLLUT_MOCK_ADMIN_URL` instead of `FYLLUT_MOCK_ADMIN_PORT`,
+  and the command writes no Cypress runtime config.
+- The terminal takes mock commands. Type `help` for the list:
+  `list`, `endpoints`, `state`, `requests [endpoint]`,
+  `use <endpoint> <variant>`, `set <endpoint> <status> [json]`,
+  `unset <endpoint>`, `clear` and `reset`. `reset` restores seeded forms and
+  drafts and clears overrides and recorded requests.
+- A sub-agent without a terminal sends the same requests to the admin API:
+  `curl -X PUT -H 'content-type: application/json' -d '{"variant":"<spec>/<name>"}' $FYLLUT_MOCK_ADMIN_URL/endpoints/<endpointId>`
+  or `-d '{"status":500}'` for an inline override.
+- `pnpm mocks:fyllut:new` starts only the spec mock server, on port 3300,
+  with reload and the same mock commands. Developers use it with their own
+  `pnpm start:fyllut` and `.env`. Agents use `pnpm start:fyllut:mocks-new`,
+  which picks free ports.
+
 ### Bygger
 
 - AI/dev-server flow: `pnpm start:bygger:mocks -- --no-runtime-config`
-- User/Cypress flow that should write runtime config: `pnpm start:bygger:mocks`
+- User flow that writes the Cypress runtime config: `pnpm start:bygger:mocks`
 
 Starts:
 
@@ -44,36 +72,21 @@ bash (async): pnpm start:fyllut:mocks -- --no-runtime-config
 #   FYLLUT_FRONTEND_URL=http://127.0.0.1:3045/fyllut
 #   START_PID=12345
 
-# 3. Run Cypress — use FYLLUT_FRONTEND_URL as baseUrl (strip the /fyllut suffix):
-cd packages/fyllut && XDG_CONFIG_HOME="$PWD/.cypress-home" pnpm exec cypress run \
-  --config "baseUrl=http://127.0.0.1:3045" \
-  --expose "MOCKS_ADMIN_PORT=3043" \
-  --browser electron \
-  --spec cypress/e2e/path/to/spec.cy.ts
+# 3. Open FYLLUT_FRONTEND_URL, or run a legacy Cypress spec as in the testing skill
 
 # 4. Stop all servers (no permission prompt)
 bash: kill <START_PID>
 ```
 
-For bygger, use the same pattern:
+For bygger, use the same pattern. The output has `BYGGER_BACKEND_URL`,
+`BYGGER_FRONTEND_URL` and `START_PID`.
 
-```
-bash (async): pnpm start:bygger:mocks -- --no-runtime-config
-
-# Wait for:
-#   BYGGER_BACKEND_URL=http://127.0.0.1:3042
-#   BYGGER_FRONTEND_URL=http://127.0.0.1:3043
-#   START_PID=12345
-
-cd packages/bygger && XDG_CONFIG_HOME="$PWD/.cypress-home" pnpm exec cypress run \
-  --config "baseUrl=http://127.0.0.1:3043" \
-  --browser electron \
-  --spec cypress/e2e/path/to/spec.cy.ts
-```
+Playwright starts its own servers. Do not start servers before a Playwright
+run.
 
 ## When to use this skill vs. the preview flow
 
-**Use this skill (dev-server flow) for all Cypress runs.** It starts real servers with the current source code and is the standard approach. No build step is required.
+**Use this skill (dev-server flow) for manual checks and legacy Cypress runs.** It starts real servers with the current source code. No build step is required.
 
 Do NOT reach for `pnpm preview:fyllut` / `pnpm mocks:fyllut:no-cli` as an alternative — that flow requires a manual build first, the servers are not port-conflict safe, and they are harder to manage as background processes.
 

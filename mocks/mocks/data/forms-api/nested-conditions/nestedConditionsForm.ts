@@ -1,7 +1,7 @@
-import { alert, checkbox, container, formGroup, panel, textField } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { formIntroPageWithoutSelfDeclaration } from '../../../form-builder/form/formIntroPage';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { alert, checkbox, container, formGroup, panel, textField } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { formIntroPageWithoutSelfDeclaration } from '../../../../builders/form/form/formIntroPage';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const nestedConditionsForm = () =>
   form({

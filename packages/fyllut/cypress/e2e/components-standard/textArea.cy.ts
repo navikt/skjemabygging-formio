@@ -9,6 +9,7 @@ describe('TextArea', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Display > renders textareas including fixed-height mode, description, and extended description
     it('should be visible and interactable', () => {
       const label = 'Tekstområde';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('TextArea', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Display > renders textareas including fixed-height mode, description, and extended description
     it('should have description', () => {
       const label = 'Tekstområde med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -28,6 +30,7 @@ describe('TextArea', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Display > renders textareas including fixed-height mode, description, and extended description
     it('should support fixed height (autoExpand disabled)', () => {
       const label = 'Tekstområde fast høyde';
       cy.findByLabelText(label).shouldBeVisible();
@@ -41,6 +44,7 @@ describe('TextArea', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Validation > requires only the required textarea and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Tekstområde påkrevd';
       cy.clickNextStep();
@@ -51,6 +55,7 @@ describe('TextArea', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Validation > requires only the required textarea and moves focus from the error link
     it('should not be required', () => {
       const label = 'Tekstområde ikke påkrevd';
       cy.clickNextStep();
@@ -58,6 +63,7 @@ describe('TextArea', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Validation > enforces minimum and maximum length
     it('should validate the min length', () => {
       const label = 'Tekstområde min og max';
       cy.findByLabelText(label).type('ab');
@@ -70,6 +76,7 @@ describe('TextArea', () => {
       cy.findAllByErrorMessageMinLength(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Validation > enforces minimum and maximum length
     it('should validate the max length', () => {
       const label = 'Tekstområde min og max';
       cy.findByLabelText(label).invoke('removeAttr', 'maxlength').type('abcdefghijk');
@@ -89,6 +96,7 @@ describe('TextArea', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Form > fills out the form, omits focused empty optional fields, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -128,6 +136,7 @@ describe('TextArea', () => {
       cy.testDownloadPdf();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Form > fills out the form, omits focused empty optional fields, and downloads submitted values
     it('should not store an optional field the user only focused', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -159,6 +168,7 @@ describe('TextArea', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/text-area/text-area.spec.ts | TextArea > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Tekstområde med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

@@ -6,17 +6,21 @@
   "private": true,
   "devDependencies": {
     "@mocks-server/main": "^4.1.0",
+    "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",
     "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   },
   "scripts": {
     "check-types": "tsc --noEmit",
     "mocks:fyllut": "pnpm exec ts-node mocks/server.ts",
-    "mocks:fyllut:no-cli": "pnpm exec ts-node mocks/server.ts --no-plugins.inquirerCli.enabled"
+    "mocks:fyllut:no-cli": "pnpm exec ts-node mocks/server.ts --no-plugins.inquirerCli.enabled",
+    "server": "tsx server/index.ts"
   },
   "dependencies": {
     "@types/multer": "^2.3.0",
+    "express": "^5.3.0",
     "multer": "^2.5.0",
     "uuid": "^14.0.3"
   }
