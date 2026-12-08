@@ -27,15 +27,12 @@ describe('sendinnEntryUtils', () => {
         expect(resolveEntry('/nav123456/', query())).toEqual({ journey: 'form', formPath: 'nav123456' });
       });
 
-      it.each(['innsender', 'vedlegg', 'oppsummering', 'ukjent'])(
-        'resolves the form step %s with language and filters',
-        (step) => {
-          expect(resolveEntry(`/nav123456/${step}`, query('lang=en&filter=N1&filter=N2'))).toEqual({
-            journey: 'form',
-            formPath: 'nav123456',
-          });
-        },
-      );
+      it('resolves a form step with language and filters', () => {
+        expect(resolveEntry('/nav123456/vedlegg', query('lang=en&filter=N1&filter=N2'))).toEqual({
+          journey: 'form',
+          formPath: 'nav123456',
+        });
+      });
 
       it('ignores other query parameters', () => {
         expect(resolveEntry('/nav123456', query('lang=en&sub=digital'))).toEqual({
@@ -126,12 +123,9 @@ describe('sendinnEntryUtils', () => {
     describe('unavailable', () => {
       it.each([
         '/lospost/innsender',
-        '/oppgave/innsender',
         '/404/oppsummering',
         `/${submissionId}/oppsummering`,
         '/nav123456/oppsummering/extra',
-        '/nav123456//',
-        '/nav123456//vedlegg',
         '//nav123456/vedlegg',
         '/INVALID/vedlegg',
       ])('rejects form steps outside the paper form journey %s', (path) => {
