@@ -1,6 +1,4 @@
-import globalTranslations from '../data/forms-api/global-translations.json';
-import publishedGlobalTranslations from '../data/forms-api/published-global-translations';
-import { latestSendinnGlobalTranslations } from '../data/forms-api/sendinn/latestGlobalTranslations';
+import globalTranslations from '../../server/endpoints/forms-api/data/global-translations.json';
 import { findTestdata } from './formio-api';
 
 const toFormsApiTranslations = (formPath: string) => {
@@ -35,44 +33,6 @@ export default [
             res.contentType('application/json; charset=UTF-8');
             // To update the mock data, just copy from prod https://forms-api.intern.nav.no/v1/global-translations
             res.send(globalTranslations);
-          },
-        },
-      },
-      {
-        id: 'sendinn',
-        type: 'middleware',
-        options: {
-          middleware: (_req, res) => {
-            res.status(200);
-            res.contentType('application/json; charset=UTF-8');
-            res.send(latestSendinnGlobalTranslations);
-          },
-        },
-      },
-    ],
-  },
-  {
-    id: 'get-published-global-translations',
-    url: '/forms-api/v1/published-global-translations',
-    method: 'GET',
-    variants: [
-      {
-        id: 'success',
-        type: 'middleware',
-        options: {
-          middleware: (req: any, res: any) => {
-            const languageCodes = String(req.query.languageCodes ?? '')
-              .split(',')
-              .filter(Boolean);
-            res.status(200);
-            res.contentType('application/json; charset=UTF-8');
-            res.send({
-              publishedAt: '2026-01-01T00:00:00.000+01:00',
-              publishedBy: 'Mock',
-              translations: Object.fromEntries(
-                languageCodes.map((languageCode) => [languageCode, publishedGlobalTranslations[languageCode] ?? {}]),
-              ),
-            });
           },
         },
       },

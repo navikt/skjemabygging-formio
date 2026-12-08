@@ -18,6 +18,7 @@ describe('Radio', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Display > renders radio groups, group description, extended description, and option descriptions
     it('should render simple radio correctly', () => {
       cy.findAllByRole('radiogroup', { name: 'Simple' }).within(() => {
         cy.findAllByRole('radio', { name: 'Ja' }).should('exist');
@@ -25,6 +26,7 @@ describe('Radio', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Display > renders radio groups, group description, extended description, and option descriptions
     it('should render radio with descriptions correctly', () => {
       // Description for each radio option
       cy.findByLabelText('With description').within(() => {
@@ -50,6 +52,7 @@ describe('Radio', () => {
       cy.wait('@getMellomlagring');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/radio/radio.spec.ts | Radio > Form > hydrates saved selections from a digital draft and sends updated values on save
     it('should populate values from "mellomlagring"', () => {
       cy.findAllByRole('radiogroup', { name: 'Simple' }).within(() => {
         cy.findAllByRole('radio', { name: 'Nei' }).should('be.checked');

@@ -7,10 +7,10 @@ import {
   maalgruppe,
   panel,
   yourInformation,
-} from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import formProperties from '../../../form-builder/form/formProperties';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+} from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import formProperties from '../../../../builders/form/form/formProperties';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const activitiesDeprecatedForm = () =>
   form({

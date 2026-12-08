@@ -1,6 +1,6 @@
-import { datePicker, panel } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { datePicker, panel } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const datePickerForm = () => {
   const formNumber = 'datepicker';

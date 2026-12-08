@@ -3,6 +3,7 @@ describe('Form design layout', () => {
     cy.defaultIntercepts();
   });
 
+  // Playwright: dropped (visual layout geometry check)
   it('sizes the account-number input without narrowing its label, description, help or error', () => {
     cy.viewport(1024, 800);
     cy.visit('/fyllut/bankaccount/visning?sub=paper');
@@ -57,6 +58,7 @@ describe('Form design layout', () => {
     });
   });
 
+  // Playwright: dropped (visual layout geometry check)
   it('fits two half-width row fields beside each other with one gap and no double bottom margin', () => {
     cy.viewport(1024, 800);
     cy.visit('/fyllut/pengerogkonto/penger?sub=paper');
@@ -85,6 +87,7 @@ describe('Form design layout', () => {
     });
   });
 
+  // Playwright: dropped (visual layout geometry check)
   it('keeps row fields without widthPercent at content width beside each other', () => {
     cy.viewport(1024, 800);
     cy.visit('/fyllut/row/visning?sub=paper');
@@ -113,6 +116,7 @@ describe('Form design layout', () => {
     });
   });
 
+  // Playwright: dropped (visual layout geometry check)
   it('keeps mobile gutters and stacks row fields with one vertical gap without horizontal scrolling', () => {
     cy.viewport(320, 800);
     cy.visit('/fyllut/pengerogkonto/penger?sub=paper');

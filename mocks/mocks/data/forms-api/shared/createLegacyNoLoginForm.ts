@@ -1,6 +1,6 @@
-import { attachment, htmlElement, panel, radio, yourInformation } from '../../../form-builder/components';
-import form from '../../../form-builder/form/form';
-import formProperties from '../../../form-builder/form/formProperties';
+import { attachment, htmlElement, panel, radio, yourInformation } from '../../../../builders/form/components';
+import form from '../../../../builders/form/form/form';
+import formProperties from '../../../../builders/form/form/formProperties';
 
 interface CreateLegacyNoLoginFormOptions {
   path: string;

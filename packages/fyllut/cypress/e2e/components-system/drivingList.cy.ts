@@ -18,16 +18,19 @@ describe('DrivingList', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders date picker, parking radio group, and period accordion only after both are selected
     it('should render date picker', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders date picker, parking radio group, and period accordion only after both are selected
     it('should render parking radio group', () => {
       cy.findByRole('radiogroup', { name: PARKING_LABEL }).should('exist');
       cy.findByRole('radio', { name: 'Ja' }).should('exist');
       cy.findByRole('radio', { name: 'Nei' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders date picker, parking radio group, and period accordion only after both are selected
     it('should show period accordion after selecting date and parking', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Nei' }).check();
@@ -35,6 +38,7 @@ describe('DrivingList', () => {
       cy.findByRole('button', { name: '02. juni 2025 - 08. juni 2025' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders date picker, parking radio group, and period accordion only after both are selected
     it('should show date checkboxes when period accordion is opened', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Nei' }).check();
@@ -43,6 +47,7 @@ describe('DrivingList', () => {
       cy.findByRole('checkbox', { name: 'søndag 08. juni 2025' }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Paper mode > fills out driving list with parking expense and displays values in summary
     it('should show parking expense field when parking is Ja and date is checked', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Ja' }).check();
@@ -51,6 +56,7 @@ describe('DrivingList', () => {
       cy.findByRole('textbox', { name: /Parkeringsutgifter/ }).should('exist');
     });
 
+    // Playwright: dropped (visual detail: checks bounding-box position of parking expense field)
     it('should show parking expense field directly below its checked date', () => {
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
       cy.findByRole('radio', { name: 'Ja' }).check();
@@ -67,6 +73,7 @@ describe('DrivingList', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders date picker, parking radio group, and period accordion only after both are selected
     it('should not show period accordion before both date and parking are selected', () => {
       cy.contains(ACCORDION_HEADER).should('not.exist');
       cy.findByRole('textbox', { name: DATE_PICKER_LABEL }).type('02.06.2025{esc}');
@@ -82,10 +89,12 @@ describe('DrivingList', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders description and additionalDescription and translates them to English
     it('should render description', () => {
       cy.contains('Dette er en beskrivelse').should('be.visible');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders description and additionalDescription and translates them to English
     it('should render additionalDescription', () => {
       cy.findByRole('button', { name: 'mer' }).should('exist');
       cy.contains('Dette er utvidet beskrivelse').should('not.be.visible');
@@ -100,10 +109,12 @@ describe('DrivingList', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders description and additionalDescription and translates them to English
     it('should translate description', () => {
       cy.contains('Dette er en beskrivelse (en)').should('be.visible');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/driving-list/driving-list.spec.ts | DrivingList > Display, description, and translation > renders description and additionalDescription and translates them to English
     it('should translate additionalDescription label', () => {
       cy.findByRole('button', { name: 'mer (en)' }).should('exist');
     });

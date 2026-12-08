@@ -1,5 +1,4 @@
-import { ForstesideRequestBody } from '@navikt/skjemadigitalisering-shared-backend';
-import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
+import { CoverPageRequestBody, ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import { config } from '../../config/config';
 import { mockNext, mockRequest, mockResponse } from '../../test/requestTestHelpers';
 import forsteside, { validateForstesideRequest } from './forsteside';
@@ -141,14 +140,14 @@ describe('[endpoint] forsteside', () => {
     it('If theme is set not on existing address, use default netsPostboks', async () => {
       const body = await validateForstesideRequest({
         tema: 'HJR',
-      } as ForstesideRequestBody);
+      } as CoverPageRequestBody);
 
       expect(body.netsPostboks).toBeDefined();
       expect(body.adresse).toBeUndefined();
     });
 
     it('Set default netsPostboks if not set', async () => {
-      const body = await validateForstesideRequest({} as ForstesideRequestBody);
+      const body = await validateForstesideRequest({} as CoverPageRequestBody);
 
       expect(body.netsPostboks).toBe('1400');
     });
@@ -156,7 +155,7 @@ describe('[endpoint] forsteside', () => {
     it('Do not overide netsPostboks if set', async () => {
       const body = await validateForstesideRequest({
         netsPostboks: '1300',
-      } as ForstesideRequestBody);
+      } as CoverPageRequestBody);
 
       expect(body.netsPostboks).toBe('1300');
     });
@@ -164,7 +163,7 @@ describe('[endpoint] forsteside', () => {
     it('Change nb-NO', async () => {
       const body = await validateForstesideRequest({
         spraakkode: 'nb-NO',
-      } as ForstesideRequestBody);
+      } as CoverPageRequestBody);
 
       expect(body.spraakkode).toBe('NB');
     });
@@ -172,7 +171,7 @@ describe('[endpoint] forsteside', () => {
     it('Change nb-NN', async () => {
       const body = await validateForstesideRequest({
         spraakkode: 'nn-NO',
-      } as ForstesideRequestBody);
+      } as CoverPageRequestBody);
 
       expect(body.spraakkode).toBe('NN');
     });
@@ -180,7 +179,7 @@ describe('[endpoint] forsteside', () => {
     it('Change nn to uppercase', async () => {
       const body = await validateForstesideRequest({
         spraakkode: 'nn',
-      } as ForstesideRequestBody);
+      } as CoverPageRequestBody);
 
       expect(body.spraakkode).toBe('NN');
     });
