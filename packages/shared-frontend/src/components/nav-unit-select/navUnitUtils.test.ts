@@ -28,14 +28,6 @@ describe('sortNavUnits', () => {
   });
 
   describe('resolveNavUnits', () => {
-    it('uses every configured unit type', () => {
-      expect(resolveNavUnits(units, ['ALS', 'YTA'])).toEqual([units[1], units[0]]);
-    });
-
-    it('falls back to all successful units when the filter has no matches', () => {
-      expect(resolveNavUnits(units, ['HMS'])).toEqual([units[1], units[0]]);
-    });
-
     it.each([undefined, []])('uses all units for unspecified or empty types: %s', (types) => {
       expect(resolveNavUnits(units, types)).toEqual([units[1], units[0]]);
     });

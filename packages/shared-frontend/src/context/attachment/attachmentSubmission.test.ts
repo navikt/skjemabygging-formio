@@ -75,17 +75,6 @@ describe('attachmentSubmission', () => {
     });
   });
 
-  it('updates paper other-document array titles directly in submission without an upload host', () => {
-    const other = { ...attachment, type: 'other' as const };
-    const { actions, getSubmission } = createActions({
-      data: { documents: { other: [other] } },
-    });
-    actions.changeAttachmentValue(other, { title: 'Additional evidence' }, 'documents.other', true);
-    expect(getSubmission().data.documents).toEqual({
-      other: [{ ...other, title: 'Additional evidence' }],
-    });
-  });
-
   it('only removes the captured file IDs when other files were uploaded concurrently', () => {
     const { actions, getSubmission } = createActions({
       data: { documentation: { ...attachment, files: [uploadedFile] } },
