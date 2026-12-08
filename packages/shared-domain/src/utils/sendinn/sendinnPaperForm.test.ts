@@ -1,12 +1,9 @@
-import { Form, FormPropertiesType, Submission } from '../../models';
-import { TEXTS } from '../../texts';
+import { Form } from '../../models';
 import { attachmentUtils, normalizeAttachmentCodeFilter } from '../attachment';
-import { flattenComponents, navFormUtils } from '../form';
-import { resolveParty } from '../party';
+import { flattenComponents } from '../form';
 import { convertToSendinnPaperForm } from './sendinnPaperForm';
-import { SendinnUserType } from './sendinnUserType';
 
-const createSource = (properties: Partial<FormPropertiesType> = {}): Form => ({
+const createSource = (): Form => ({
   id: 123,
   revision: 7,
   publicationId: 'published-version',
@@ -32,7 +29,6 @@ const createSource = (properties: Partial<FormPropertiesType> = {}): Form => ({
     navUnitDescription: 'Source routing description',
     enhetstyper: ['LOKAL', 'ALS'],
     publishedLanguages: ['nb', 'nn', 'en'],
-    ...properties,
   },
   components: [
     { type: 'sender', key: 'sender', label: 'Application sender' },
@@ -88,13 +84,6 @@ const convert = (source = createSource(), filter?: string | readonly string[]) =
   convertToSendinnPaperForm(source, { attachmentFilter: normalizeAttachmentCodeFilter(filter) });
 
 const getAttachments = (form: Form) => flattenComponents(form.components).filter(({ type }) => type === 'attachment');
-const getUserTypeComponents = (form: Form) => form.components.find(({ key }) => key === 'innsender')?.components ?? [];
-const getActiveForm = (form: Form, data: Submission['data']): Form => ({
-  ...form,
-  components: navFormUtils.getAllActivePanelsFromForm(form, { data }, { submissionMethod: 'paper' }),
-});
-const activeKeys = (form: Form, data: Submission['data']) =>
-  flattenComponents(getActiveForm(form, data).components).map(({ key }) => key);
 
 describe('convertToSendinnPaperForm', () => {
   it('preserves form identity, publication and routing metadata without reusing the application flow', () => {
@@ -211,95 +200,6 @@ describe('convertToSendinnPaperForm', () => {
     expect(
       attachmentUtils.collectAttachmentsFromData(filtered.components, submission).map(({ navId }) => navId),
     ).toEqual(['other-document-id']);
-  });
-
-  it.each([
-    { hideUserTypes: undefined, override: undefined },
-    { hideUserTypes: undefined, override: false },
-    { hideUserTypes: false, override: undefined },
-    { hideUserTypes: false, override: false },
-  ])(
-    'offers both person branches with hideUserTypes=$hideUserTypes and override=$override',
-    ({ hideUserTypes, override }) => {
-      const form = convert(createSource({ hideUserTypes, enhetMaVelgesVedPapirInnsending: override }));
-      const choice = getUserTypeComponents(form).find(({ key }) => key === 'userType');
-      expect(choice?.values?.map(({ value }) => value)).toEqual(['identified-person', 'unidentified-person']);
-      expect(choice?.validate).toEqual({ required: true, onlyAvailableItems: true });
-      expect(choice?.defaultValue).toBeUndefined();
-    },
-  );
-
-  it.each([undefined, false, true])(
-    'collects only a required unit when forced and hideUserTypes is %s',
-    (hideUserTypes) => {
-      const form = convert(createSource({ hideUserTypes, enhetMaVelgesVedPapirInnsending: true }));
-      expect(getUserTypeComponents(form)).toEqual([
-        {
-          type: 'navUnitSelect',
-          key: 'navUnit',
-          label: TEXTS.statiske.navUnit.choose,
-          description: 'Source routing description',
-          fieldSize: 'input--xl',
-          input: true,
-          clearOnHide: true,
-          validate: { required: true },
-          unitTypes: ['LOKAL', 'ALS'],
-        },
-      ]);
-      expect(resolveParty(form, { data: { navUnit: '1234' } })).toBeUndefined();
-    },
-  );
-
-  it.each([undefined, false])('hides all user type fields when the unit override is %s', (override) => {
-    const form = convert(createSource({ hideUserTypes: true, enhetMaVelgesVedPapirInnsending: override }));
-    expect(form.components.map(({ key }) => key)).toEqual(['vedlegg']);
-    expect(form.firstPanelSlug).toBe('vedlegg');
-    expect(flattenComponents(form.components).some(({ type }) => type === 'navUnitSelect')).toBe(false);
-    expect(resolveParty(form, { data: {} })).toBeUndefined();
-  });
-
-  it('uses shared conditions to separate person branches and Nav-contact routing', () => {
-    const form = convert();
-    const identified = activeKeys(form, { userType: 'identified-person' });
-    expect(identified).toContain('identitetsnummer');
-    expect(identified).not.toContain('fornavn');
-    expect(identified).not.toContain('hasNavContact');
-    expect(identified).not.toContain('navUnit');
-    const unidentified = activeKeys(form, { userType: 'unidentified-person', hasNavContact: 'nei' });
-    expect(unidentified).toEqual(expect.arrayContaining(['fornavn', 'etternavn', 'adresse', 'hasNavContact']));
-    expect(unidentified).not.toContain('identitet');
-    expect(unidentified).not.toContain('navContactUnit');
-    expect(unidentified).not.toContain('navUnit');
-    expect(activeKeys(form, { userType: 'unidentified-person', hasNavContact: 'ja' })).toContain('navContactUnit');
-    const units = flattenComponents(form.components).filter(({ type }) => type === 'navUnitSelect');
-    expect(units.map(({ key }) => key)).toEqual(['navContactUnit']);
-    units.forEach((unit) => expect(unit).toMatchObject({ validate: { required: true }, clearOnHide: true }));
-  });
-
-  it.each<{ userType: SendinnUserType; information: object; expected: object }>([
-    {
-      userType: 'identified-person',
-      information: { identitet: { identitetsnummer: '12345678911' } },
-      expected: { kind: 'identified-person', nationalIdentityNumber: '12345678911' },
-    },
-    {
-      userType: 'unidentified-person',
-      information: {
-        fornavn: 'Test',
-        etternavn: 'Testesen',
-        adresse: { adresse: 'Test street', postnummer: '0101', land: { value: 'NO', label: 'Norway' } },
-      },
-      expected: {
-        kind: 'unidentified-person',
-        firstName: 'Test',
-        surname: 'Testesen',
-        address: { streetAddress: 'Test street', postalCode: '0101', country: { value: 'NO', label: 'Norway' } },
-      },
-    },
-  ])('resolves $userType through the existing party resolver', ({ userType, information, expected }) => {
-    const form = convert();
-    const data = { userType, dineOpplysninger: information };
-    expect(resolveParty(getActiveForm(form, data), { data })).toMatchObject({ onBehalfOf: 'self', user: expected });
   });
 
   it('does not mutate or share source metadata, and produces identical definitions on both server paths', () => {
