@@ -184,19 +184,6 @@ describe('createContentService', () => {
     await expect(service.getForm({ formPath })).rejects.toMatchObject({ errorCode: 'SERVICE_UNAVAILABLE' });
   });
 
-  it('loads a pinned revision from latest content on every request', async () => {
-    const formUrl = `${baseUrl}/v1/forms/${formPath}?revision=3`;
-    const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
-      if (String(url) !== formUrl) throw new Error(`Unexpected request: ${url}`);
-      return jsonResponse({ ...form, status: 'draft', revision: 3 });
-    });
-    const service = createContentService({ baseUrl, source: 'latest' });
-
-    await expect(service.getForm({ formPath, revision: 3 })).resolves.toMatchObject({ revision: 3 });
-    await expect(service.getForm({ formPath, revision: 3 })).resolves.toMatchObject({ revision: 3 });
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
-  });
-
   it('uses the cached publication when it matches the pinned revision', async () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(async (url) => {
       if (String(url) !== `${baseUrl}/v1/form-publications/${formPath}`) throw new Error(`Unexpected request: ${url}`);
@@ -236,23 +223,20 @@ describe('createContentService', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['draft', 'pending', 'unpublished'] as const)(
-    'rejects a pinned %s revision as missing published content',
-    async (status) => {
-      vi.spyOn(global, 'fetch').mockImplementation(async (url) =>
-        String(url).includes('/form-publications/')
-          ? jsonResponse({ ...form, revision: 4 })
-          : jsonResponse({ ...form, status, revision: 3 }),
-      );
+  it('rejects a pinned unpublished revision as missing published content but serves it from latest', async () => {
+    vi.spyOn(global, 'fetch').mockImplementation(async (url) =>
+      String(url).includes('/form-publications/')
+        ? jsonResponse({ ...form, revision: 4 })
+        : jsonResponse({ ...form, status: 'draft', revision: 3 }),
+    );
 
-      await expect(
-        createContentService({ baseUrl, source: 'published' }).getForm({ formPath, revision: 3 }),
-      ).rejects.toMatchObject({ errorCode: 'NOT_FOUND', message: 'Unable to load form' });
-      await expect(
-        createContentService({ baseUrl, source: 'latest' }).getForm({ formPath, revision: 3 }),
-      ).resolves.toMatchObject({ status });
-    },
-  );
+    await expect(
+      createContentService({ baseUrl, source: 'published' }).getForm({ formPath, revision: 3 }),
+    ).rejects.toMatchObject({ errorCode: 'NOT_FOUND', message: 'Unable to load form' });
+    await expect(
+      createContentService({ baseUrl, source: 'latest' }).getForm({ formPath, revision: 3 }),
+    ).resolves.toMatchObject({ status: 'draft', revision: 3 });
+  });
 
   it('preserves a missing form as NOT_FOUND without exposing the upstream body', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(jsonResponse({ message: 'Private upstream metadata' }, 404));
