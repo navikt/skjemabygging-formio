@@ -15,6 +15,7 @@ describe('textfield', () => {
     cy.clickStart();
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/iban/iban.spec.ts | IBAN > Display > formats the IBAN when the field loses focus (the other formats share the same blur handler and have unit tests in packages/shared-frontend/src/formatting/formatters/index.test.ts)
   it('formats values to correct format on blur', () => {
     cy.defaultIntercepts();
     cy.visit('/fyllut/kortskjema?sub=digital');

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from '@test';
 
 const nextStep = (page: Page) => page.getByRole('button', { name: /^(Neste steg|Next step)$/ }).click();
 const previousStep = (page: Page) => page.getByRole('button', { name: /^(Forrige steg|Previous step)$/ }).click();

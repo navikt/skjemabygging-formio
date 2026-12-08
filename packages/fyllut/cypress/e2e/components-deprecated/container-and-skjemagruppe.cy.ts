@@ -19,6 +19,7 @@ describe('Container/Beholder og skjemagruppe', () => {
   });
 
   describe('Fields inside nested containers', () => {
+    // Playwright: packages/fyllut/playwright/e2e/container/container.spec.ts | Container > nested conditional containers > displays values from nested conditional containers on the summary page
     it('is displayed on summary page', () => {
       cy.visit('/fyllut/container123?sub=digital');
       cy.defaultWaits();
@@ -38,6 +39,7 @@ describe('Container/Beholder og skjemagruppe', () => {
       cy.findByText('Banan').shouldBeVisible();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/container/container.spec.ts | Container > nested conditional containers > hydrates nested container values from a saved digital draft
     it('gets populated with value from mellomlagring', () => {
       cy.mocksUseRouteVariant('get-soknad:container123-complete');
       cy.visit('/fyllut/container123/oppsummering?sub=digital&innsendingsId=defdaa90-ab34-47be-871a-4e410029dcf9');
@@ -53,6 +55,7 @@ describe('Container/Beholder og skjemagruppe', () => {
   });
 
   describe('Nested skjemagruppe and container/beholder', () => {
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > nested form groups and containers > validates required fields inside nested form groups and containers
     it('validates all textfields in nested containers and skjemagruppe', () => {
       cy.visit('/fyllut/testskjemagruppe/skjemagrupper?sub=paper');
       cy.defaultWaits();
@@ -72,6 +75,7 @@ describe('Container/Beholder og skjemagruppe', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-group/form-group.spec.ts | FormGroup > nested form groups and containers > shows values from nested form groups and containers on summary and preserves them when returning
     it('populates all textfields in nested containers and skjemagruppe after navigating from summary', () => {
       cy.visit('/fyllut/testskjemagruppe/skjemagrupper?sub=paper');
       cy.defaultWaits();

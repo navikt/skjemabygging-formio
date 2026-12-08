@@ -9,6 +9,7 @@ describe('OrganizationNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Display > shows description and extended description
     it('should be visible and interactable', () => {
       const label = 'Organisasjonsnummer';
       cy.findByRole('textbox', { name: label }).should('exist');
@@ -17,6 +18,7 @@ describe('OrganizationNumber', () => {
       cy.findByLabelText(label).should('not.have.attr', 'readonly');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Display > shows description and extended description
     it('should have description', () => {
       const label = 'Organisasjonsnummer med beskrivelse';
       const additionalDescription = 'Dette er utvidet beskrivelse';
@@ -35,6 +37,7 @@ describe('OrganizationNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Validation > requires only the required organization number and moves focus from the error link
     it('should validate with required', () => {
       const label = 'Organisasjonsnummer påkrevd';
       cy.clickNextStep();
@@ -45,6 +48,7 @@ describe('OrganizationNumber', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Validation > requires only the required organization number and moves focus from the error link
     it('should not be required', () => {
       const label = 'Organisasjonsnummer ikke påkrevd';
       cy.clickNextStep();
@@ -52,6 +56,7 @@ describe('OrganizationNumber', () => {
       cy.findAllByErrorMessageRequired(label).should('have.length', 0);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Validation > rejects an invalid organization number and moves focus from the error link
     it('should validate organization number format', () => {
       const label = 'Organisasjonsnummer ugyldig format';
       const errorMessage = 'Dette er ikke et gyldig organisasjonsnummer. Sjekk at du har tastet riktig.';
@@ -72,6 +77,7 @@ describe('OrganizationNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Form > fills out the form, formats numbers in the summary, and downloads submitted values
     it('should test filling out a full form', () => {
       cy.clickIntroPageConfirmation();
       cy.clickNextStep();
@@ -115,6 +121,7 @@ describe('OrganizationNumber', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/organization-number/organization-number.spec.ts | OrganizationNumber > Translation > translates label, description, and extended description
     it('should have english label and descriptions', () => {
       cy.withinComponent('Organisasjonsnummer med beskrivelse (en)', () => {
         cy.contains('Dette er en beskrivelse (en)').should('exist');

@@ -1,7 +1,7 @@
-import { checkbox, dataGrid, formGroup, panel, textField } from '../../../form-builder/components';
-import container from '../../../form-builder/components/group/container';
-import form from '../../../form-builder/form/form';
-import { getMockTranslationsFromForm } from '../../../form-builder/shared/utils';
+import { checkbox, dataGrid, formGroup, panel, textField } from '../../../../builders/form/components';
+import container from '../../../../builders/form/components/group/container';
+import form from '../../../../builders/form/form/form';
+import { getMockTranslationsFromForm } from '../../../../builders/form/shared/utils';
 
 const conditionalRowForm = () => {
   const formNumber = 'conditionalrow';

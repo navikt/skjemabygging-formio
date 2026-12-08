@@ -80,6 +80,7 @@ describe('Form navigation', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper > completes normal paper flow with attachment link, instructions headings, and PDF download
     it('Normal flow', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationpaper?sub=paper');
@@ -115,6 +116,7 @@ describe('Form navigation', () => {
       cy.wait('@downloadPdf');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper > handles invalid data on summary page and recovers via Fortsett utfylling
     it('Invalid data on summary page', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationpaper?sub=paper');
@@ -151,6 +153,7 @@ describe('Form navigation', () => {
       cy.wait('@downloadPdf');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper > steps backwards through all paper panels to intro
     it('Back buttons', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationpaper?sub=paper');
@@ -191,6 +194,7 @@ describe('Form navigation', () => {
       cy.findByRole('button', { name: 'Forrige steg' }).should('not.exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper > handles cancel, continue, and finish modals and clears paper state after Avslutt
     it('Cancel and delete buttons', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationpaper?sub=paper');
@@ -253,6 +257,7 @@ describe('Form navigation', () => {
         cy.wait('@createMellomlagring');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > completes normal digital flow with attachments
       it('Normal flow', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationdigital?sub=digital');
@@ -281,6 +286,7 @@ describe('Form navigation', () => {
         cy.findByRole('heading', { name: 'Kvittering' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > handles invalid data on digital summary page and recovers via Fortsett utfylling
       it('Invalid data on summary page', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationdigital?sub=digital');
@@ -317,6 +323,7 @@ describe('Form navigation', () => {
         cy.findByRole('heading', { name: 'Kvittering' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > steps backwards through digital panels to intro
       it('Back buttons', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationdigital?sub=digital');
@@ -352,6 +359,7 @@ describe('Form navigation', () => {
         cy.findByRole('button', { name: 'Forrige steg' }).should('not.exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > deletes digital draft on cancel confirmation and redirects to nav.no
       it('Cancel and delete buttons', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationdigital?sub=digital');
@@ -401,6 +409,7 @@ describe('Form navigation', () => {
         cy.wait('@createMellomlagring');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > completes digital flow without attachment panel
       it('Normal flow', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationdigitalnoattachments?sub=digital');
@@ -437,6 +446,7 @@ describe('Form navigation', () => {
         cy.wait('@getMellomlagring');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > saves existing draft and redirects to nav.no on Lagre utkast og fortsett senere
       it('Save buttons', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should(
@@ -488,6 +498,7 @@ describe('Form navigation', () => {
         cy.wait('@createMellomlagring');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > completes digital attachment upload flow and prints receipt
       it('Renders attachments page', () => {
         cy.clickShowAllSteps();
         cy.findByRole('link', { name: 'Vedlegg' }).click();
@@ -497,6 +508,7 @@ describe('Form navigation', () => {
         cy.findByRole('button', { name: 'Forrige steg' }).should('exist');
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital > completes digital attachment upload flow and prints receipt
       it('Normal flow', () => {
         cy.clickIntroPageConfirmation();
         cy.clickSaveAndContinue();
@@ -558,6 +570,7 @@ describe('Form navigation', () => {
       cy.findByRole('button', { name: 'Neste steg' }).click();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital, no login > completes normal no-login flow and reuses the single captcha token
     it('Normal flow', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationdigitalnologin?sub=digitalnologin');
@@ -580,6 +593,7 @@ describe('Form navigation', () => {
       cy.get('@createNoLoginToken.all').should('have.length', 1);
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital, no login > handles invalid data on no-login summary page and recovers via Fortsett utfylling
     it('Invalid data on summary page', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationdigitalnologin?sub=digitalnologin');
@@ -612,6 +626,7 @@ describe('Form navigation', () => {
       cy.wait('@nologinSubmit');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Digital, no login > steps backwards through no-login panels back to Legitimasjon
     it('Back buttons', () => {
       cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
       cy.url().should('include', '/fyllut/formnavigationdigitalnologin?sub=digitalnologin');
@@ -658,6 +673,7 @@ describe('Form navigation', () => {
         cy.defaultWaits();
       });
 
+      // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > completes legacy empty submissionTypes flow and downloads application without enhetNummer
       it('Normal legacy flow', () => {
         cy.findByRole('heading', { level: 2, name: 'Introduksjon' }).should('exist');
         cy.url().should('include', '/fyllut/formnavigationnone');
@@ -709,6 +725,7 @@ describe('Form navigation', () => {
           cy.defaultWaits();
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > supports PAPER_NO_COVER_PAGE with and without sub query param when it is the only submission type
         it('handles query param sub=papernocoverpage', () => {
           cy.visit(`/fyllut/${paperNoCoverPageFormPath}?sub=papernocoverpage`);
           cy.defaultWaits();
@@ -717,6 +734,7 @@ describe('Form navigation', () => {
           assertNoCoverPageSubmissionFlow(paperNoCoverPageFormPath);
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > supports PAPER_NO_COVER_PAGE with and without sub query param when it is the only submission type
         it('does not require query param sub=papernocoverpage when it is the only available', () => {
           cy.url().should('not.include', '?');
           assertNoCoverPageSubmissionFlow(paperNoCoverPageFormPath);
@@ -726,6 +744,7 @@ describe('Form navigation', () => {
       describe('Type: Paper and Paper No Cover Page', () => {
         const paperAndPaperNoCoverPageFormPath = 'papernocoverpagepaper';
 
+        // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > supports PAPER and PAPER_NO_COVER_PAGE on the same form
         it('redirects default to sub=paper when sub is missing (INCLUDE_DIST_TESTS)', () => {
           // cy.skipIfNoIncludeDistTests(); // because the redirect happens in backend
 
@@ -736,6 +755,7 @@ describe('Form navigation', () => {
           assertPaperSubmissionFlow(paperAndPaperNoCoverPageFormPath);
         });
 
+        // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > supports PAPER and PAPER_NO_COVER_PAGE on the same form
         it('sub=papernocoverpage is required when form has multiple submission types', () => {
           cy.visit(`/fyllut/${paperAndPaperNoCoverPageFormPath}?sub=papernocoverpage`);
           cy.defaultWaits();
@@ -748,6 +768,7 @@ describe('Form navigation', () => {
       describe('Type: Digital and Paper No Cover Page', () => {
         const digitalAndPaperNoCoverPageFormPath = 'papernocoverpagedigital';
 
+        // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Type: Paper, no cover page > supports sub=papernocoverpage on a DIGITAL + PAPER_NO_COVER_PAGE form
         it('uses sub=papernocoverpage for the no-cover-page flow', () => {
           cy.visit(`/fyllut/${digitalAndPaperNoCoverPageFormPath}?sub=papernocoverpage`);
           cy.defaultWaits();
@@ -765,6 +786,7 @@ describe('Form navigation', () => {
       cy.defaultWaits();
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/form-navigation/form-navigation.spec.ts | Form navigation > Browser navigation > navigates between panels with browser back and forward buttons
     it('Navigation with browser back and forward buttons', () => {
       cy.findByRole('heading', { name: 'Skjema for Cypress-testing' }).should('exist');
       cy.findByRole('heading', { level: 2, name: 'Veiledning' }).should('exist');

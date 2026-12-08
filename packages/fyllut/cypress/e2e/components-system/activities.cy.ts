@@ -24,6 +24,7 @@ describe('Activities', () => {
       cy.wait('@getActivities');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > allows selecting a fetched or default activity and renders descriptions
     it('should allow selecting an activity', () => {
       cy.findByRole('radiogroup', { name: ACTIVITIES_LABEL }).within(() => {
         cy.findByRole('radio', { name: ACTIVITY_TEXT }).check();
@@ -31,6 +32,7 @@ describe('Activities', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > allows selecting a fetched or default activity and renders descriptions
     it('should allow selecting the default activity', () => {
       cy.findByRole('radiogroup', { name: ACTIVITIES_LABEL }).within(() => {
         cy.findByRole('radio', { name: DEFAULT_ACTIVITY }).check();
@@ -38,12 +40,14 @@ describe('Activities', () => {
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > allows selecting a fetched or default activity and renders descriptions
     it('should render description', () => {
       cy.withinComponent('Aktivitet med beskrivelse', () => {
         cy.contains('Dette er en beskrivelse').should('be.visible');
       });
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > allows selecting a fetched or default activity and renders descriptions
     it('should render additionalDescription', () => {
       cy.withinComponent('Aktivitet med beskrivelse', () => {
         cy.findByRole('button', { name: 'mer' }).should('exist');
@@ -76,10 +80,12 @@ describe('Activities', () => {
       cy.wait('@getActivities');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > translates label and description to English
     it('should translate label', () => {
       cy.findByRole('radiogroup', { name: ACTIVITIES_LABEL_EN }).should('exist');
     });
 
+    // Playwright: packages/fyllut/playwright/e2e/activities/activities.spec.ts | Activities > Display and translation > translates label and description to English
     it('should translate description', () => {
       cy.withinComponent(`Aktivitet med beskrivelse (en)`, () => {
         cy.contains('Dette er en beskrivelse (en)').should('be.visible');

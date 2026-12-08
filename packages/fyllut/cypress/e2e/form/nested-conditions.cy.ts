@@ -15,6 +15,7 @@ describe('Nested condition scope', () => {
     cy.findByRole('heading', { name: 'Expenses', level: 2 }).should('be.visible');
   });
 
+  // Playwright: packages/fyllut/playwright/e2e/nested-conditions/nested-conditions.spec.ts | Nested condition scope > uses the nested row for visibility, validation, summary, and saved answers
   it('uses the nested row for visibility, validation, summary and saved answers', () => {
     cy.findByRole('checkbox', { name: /^Root toggle/ }).check();
     cy.findByRole('textbox', { name: 'Expense details' }).should('not.exist');
