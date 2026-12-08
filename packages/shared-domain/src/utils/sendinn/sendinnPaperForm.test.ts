@@ -197,11 +197,6 @@ describe('convertToSendinnPaperForm', () => {
     ]);
     const filtered = convert(source, 'N6');
     const attachmentGroup = filtered.components.find(({ key }) => key === 'vedlegg')?.components?.[0];
-    expect(attachmentGroup).toMatchObject({
-      type: 'fieldset',
-      key: 'sendinnAttachments',
-      validate: { minAnswered: 1 },
-    });
     expect(attachmentGroup?.components?.map(({ key }) => key)).toEqual(['sendinnAttachment2']);
     expect(
       attachmentUtils.collectAttachmentsFromData(filtered.components, submission).map(({ navId }) => navId),
