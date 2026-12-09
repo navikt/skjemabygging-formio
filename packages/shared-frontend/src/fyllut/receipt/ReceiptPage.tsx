@@ -6,15 +6,16 @@ import {
   submissionTypesUtils,
   TEXTS,
 } from '@navikt/skjemadigitalisering-shared-domain';
-import { useEffect, useMemo } from 'react';
 import { useNavigationType } from 'react-router';
 import SkyraSurvey from '../../components/skyra-survey/SkyraSurvey';
 import { useFormDefinitionSubmissionMethod } from '../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../context/language/LanguageContext';
+import { downloadBlob } from '../../utils/blob';
 import { sanitizeHtml } from '../../utils/sanitizeHtml';
 import { useFormActions } from '../context/form-actions/FormActionsContext';
 import { useIntegration } from '../context/integration/IntegrationContext';
 import FormHeader from '../layout/FormHeader';
+import { createApplicationPdfFileName } from '../submission/createApplicationPdfFileName';
 import ReceiptActions from './ReceiptActions';
 import ReceiptAlert from './ReceiptAlert';
 import styles from './ReceiptPage.module.css';
@@ -22,7 +23,7 @@ import ReceiptPendingDocuments from './ReceiptPendingDocuments';
 import ReceiptReceivedDocuments from './ReceiptReceivedDocuments';
 
 interface Props {
-  form: Pick<Form, 'title' | 'skjemanummer' | 'properties'>;
+  form: Pick<Form, 'path' | 'title' | 'skjemanummer' | 'properties'>;
   receipt?: ReceiptSummary;
   pdf?: Blob;
 }
@@ -34,22 +35,6 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
   const { status } = useFormActions();
   const navigationType = useNavigationType();
 
-  const soknadPdfUrl = useMemo(() => {
-    if (!pdf) {
-      return undefined;
-    }
-
-    return URL.createObjectURL(pdf);
-  }, [pdf]);
-
-  useEffect(() => {
-    return () => {
-      if (soknadPdfUrl) {
-        URL.revokeObjectURL(soknadPdfUrl);
-      }
-    };
-  }, [soknadPdfUrl]);
-
   const logDownloadPdf = () => {
     logEvent?.({
       name: 'last ned',
@@ -57,7 +42,7 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
         type: 'soknad',
         tema: form.properties.tema,
         tittel: translate(form.title),
-        skjemaId: form.skjemanummer,
+        skjemaId: form.properties.skjemanummer,
         submissionMethod,
         language: currentLanguage,
       },
@@ -72,6 +57,13 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
       </>
     );
   }
+
+  const handleDownloadPdf = pdf
+    ? () => {
+        downloadBlob(pdf, createApplicationPdfFileName(form.path, receipt.receivedDate));
+        logDownloadPdf();
+      }
+    : undefined;
 
   const allRequiredDocumentsSubmitted =
     receipt.attachmentsToSendLater.length === 0 && receipt.attachmentsToBeSentByOthers.length === 0;
@@ -92,7 +84,7 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
           </ReceiptAlert>
         )}
 
-        <ReceiptReceivedDocuments receipt={receipt} pdfUrl={soknadPdfUrl} onDownload={logDownloadPdf} />
+        <ReceiptReceivedDocuments receipt={receipt} onDownload={handleDownloadPdf} />
         <ReceiptPendingDocuments
           heading={translate(TEXTS.statiske.receipt.mustSendLaterHeading)}
           attachments={receipt.attachmentsToSendLater}
@@ -105,13 +97,9 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
         {!allRequiredDocumentsSubmitted && (
           <ReceiptAlert
             variant="warning"
-            heading={
-              <b>
-                {translate(TEXTS.statiske.receipt.deadlineWarningHeading, {
-                  deadline: dateUtils.toLocaleDate(receipt.sendLaterDeadline),
-                })}
-              </b>
-            }
+            heading={translate(TEXTS.statiske.receipt.deadlineWarningHeading, {
+              deadline: dateUtils.toLocaleDate(receipt.sendLaterDeadline),
+            })}
           >
             <div
               dangerouslySetInnerHTML={{
