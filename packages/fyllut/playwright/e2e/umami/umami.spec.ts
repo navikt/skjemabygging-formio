@@ -130,10 +130,9 @@ test.describe('Umami', () => {
       await expect(page.getByRole('button', { name: 'Vis alle steg' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Skjul alle steg' })).toHaveCount(0);
 
-      const downloadLink = page.getByRole('link', { name: 'Last ned kopi' });
-      await expect(downloadLink).toHaveAttribute('href', /^blob:/);
-      const [popup] = await Promise.all([page.waitForEvent('popup'), downloadLink.click()]);
-      await popup.close();
+      const downloadButton = page.getByRole('button', { name: 'Last ned kopi' });
+      await expect(downloadButton).toBeVisible();
+      await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
       await expect.poll(() => events.length).toBe(6);
     };
 

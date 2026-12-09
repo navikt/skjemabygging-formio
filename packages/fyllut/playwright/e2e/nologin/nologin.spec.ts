@@ -142,7 +142,11 @@ test.describe('Digital submission without user login', () => {
       await expectPageHeader(page, 'Kvittering');
       await expect(page.getByRole('button', { name: 'Utskriftsvennlig versjon' })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Gå til Min side' })).toHaveCount(0);
-      await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
+      const downloadButton = page.getByRole('button', { name: 'Last ned kopi' });
+      await expect(downloadButton).toBeVisible();
+      const [download] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
+      expect(download.suggestedFilename()).toBe('nologinsubmission-10102023.pdf');
+      expect(await download.failure()).toBeNull();
       await expect(page.getByRole('button', { name: 'Vis alle steg' })).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Skjul alle steg' })).toHaveCount(0);
 
@@ -174,7 +178,7 @@ test.describe('Digital submission without user login', () => {
       expect((await submitNoLogin(page)).status()).toBe(200);
 
       await expect(page.getByRole('heading', { level: 2, name: 'Kvittering' })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Last ned kopi' })).toBeVisible();
       await expect(page.getByText('Vi har mottatt følgende dokumenter')).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Uinnlogget søknad' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Norsk pass' })).toBeVisible();
@@ -579,7 +583,7 @@ test.describe('Digital submission without user login', () => {
       await expectMockRequest('familiePdf.createPdf', expectedPdfWithSignatureAndAttachments);
       await expectMockRequest('innsending.submitNologin', expectedSubmissionWithSignatureAndAttachments);
       await expect(page).toHaveURL(/\/kvittering/);
-      await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Last ned kopi' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Uinnlogget søknad' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Norsk pass' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Bekreftelse på utdanning' })).toBeVisible();
@@ -625,7 +629,7 @@ test.describe('Digital submission without user login', () => {
       expect((await submitNoLogin(page)).status()).toBe(200);
       await expectMockRequest('innsending.submitNologin', expectedSubmissionWithoutHiddenAttachment);
       await expect(page).toHaveURL(/\/kvittering/);
-      await expect(page.getByRole('link', { name: 'Last ned kopi' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Last ned kopi' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Uinnlogget søknad' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Norsk pass' })).toBeVisible();
       await expect(page.getByRole('listitem').filter({ hasText: 'Bekreftelse på utdanning' })).toHaveCount(0);
