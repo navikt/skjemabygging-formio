@@ -1,0 +1,4 @@
+/* The container has its own bottom margin, so its last child adds none. */
+.container > [data-form-component]:last-child > * {
+  margin-block-end: 0;
+}
