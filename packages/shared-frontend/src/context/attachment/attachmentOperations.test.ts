@@ -104,7 +104,7 @@ describe('attachment operations', () => {
     service.deleteFile.mockRejectedValue(new Error('Unavailable'));
     await actions.handleDeleteFile('doc', 'file-1', { name: 'document.pdf', size: 123 }, 'documentation');
     expect(store.getValue()).toBe(initial);
-    expect(setExternalError).toHaveBeenLastCalledWith('documentation.doc.files', expect.any(String), undefined);
+    expect(setExternalError).toHaveBeenLastCalledWith('documentation.doc.files', expect.any(String), undefined, 'page');
   });
 
   it('discards late uploads after clear and restore instead of resurrecting them', async () => {
