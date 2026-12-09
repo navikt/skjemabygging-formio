@@ -256,8 +256,7 @@ test.describe('Attachment', () => {
         (response) => response.request().method() === 'POST' && response.url().includes('/fyllut/api/send-inn/soknad'),
       );
       await visitForm(page, '/fyllut/attachmentuploadonly/visning?sub=digital');
-      const draftResponse = await createDraft;
-      expect((await draftResponse.json()).shouldUploadAttachmentsInFyllut).toBe(true);
+      expect((await createDraft).status()).toBe(200);
       await saveAndContinue(page);
       await expect(page.getByRole('heading', { name: 'Vedlegg', exact: true })).toBeVisible();
     });
@@ -316,7 +315,7 @@ test.describe('Attachment', () => {
 
   test.describe('Upload-only digital no-login mode', () => {
     test('hides uploadNow selector and shows upload button immediately after ID step', async ({ page }) => {
-      await visitForm(page, '/fyllut/attachmentuploadonly/visning?sub=digitalnologin');
+      await visitForm(page, '/fyllut/attachmentuploadonly/legitimasjon?sub=digitalnologin');
 
       await expect(page.getByRole('heading', { name: 'Legitimasjon', exact: true })).toBeVisible();
       await page

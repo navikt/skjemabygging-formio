@@ -26,7 +26,7 @@ const FormError = ({ error }: Props) => {
           {translate(error.messageEnd)}
         </>
       ) : (
-        <>{translate(error.message, error.messageParams)}</>
+        <>{translate(error.message)}</>
       )}
     </Alert>
   );

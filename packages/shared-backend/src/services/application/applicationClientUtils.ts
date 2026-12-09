@@ -2,7 +2,6 @@ import { HttpResponseError, ResponseError, TEXTS, UploadedFile } from '@navikt/s
 import type { ApplicationType, UploadAttachmentResponse } from './applicationTypes';
 
 const draftPath = '/fyllUt/v1/soknad';
-const submittedDraftPath = '/fyllUt/v1/utfyltSoknad';
 
 const createHeaders = ({
   correlationId,
@@ -20,9 +19,6 @@ const createHeaders = ({
 
 const getDraftUrl = (baseUrl: string, innsendingsId?: string) =>
   innsendingsId ? `${baseUrl}${draftPath}/${innsendingsId}` : `${baseUrl}${draftPath}`;
-
-const getSubmittedDraftUrl = (baseUrl: string, innsendingsId: string) =>
-  `${baseUrl}${submittedDraftPath}/${innsendingsId}`;
 
 const getApplicationUrl = (baseUrl: string, type: ApplicationType, innsendingsId: string) =>
   `${baseUrl}/v1/application-${type}/${innsendingsId}`;
@@ -146,6 +142,5 @@ export {
   getApplicationUrl,
   getAttachmentsUrl,
   getDraftUrl,
-  getSubmittedDraftUrl,
   normalizeApplicationError,
 };

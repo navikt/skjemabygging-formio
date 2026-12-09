@@ -169,7 +169,6 @@ describe('Translations', () => {
               data: { data: { explanation: 'Saved answer' } },
             },
           },
-          shouldUploadAttachmentsInFyllut: true,
           endretDato: '2026-10-01T10:00:00Z',
           skalSlettesDato: '2026-11-01T10:00:00Z',
         };

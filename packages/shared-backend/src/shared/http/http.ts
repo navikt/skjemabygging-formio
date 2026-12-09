@@ -18,7 +18,6 @@ interface HttpOptions {
   accessToken?: string;
   formRevisionId?: number;
   headers?: Record<string, string>;
-  redirect?: RequestRedirect;
   responseType?: 'metadata' | 'stream';
   signal?: AbortSignal;
   suppressTransportLogs?: boolean;
@@ -50,7 +49,6 @@ async function get<T>(url: string, options?: HttpOptions): Promise<T | HttpMetad
     {
       method: 'GET',
       headers: createHeaders(defaultOptions(options)),
-      redirect: options?.redirect,
       signal: options?.signal,
     },
     true,
@@ -71,7 +69,6 @@ async function post<T>(url: string, body?: object, options?: HttpOptions): Promi
     method: 'POST',
     headers: createHeaders(defaultOptions(options)),
     body: createBody(body, defaultOptions(options)),
-    redirect: options?.redirect,
     signal: options?.signal,
   });
 
@@ -93,7 +90,6 @@ async function put<T>(url: string, body?: object, options?: PutHttpOptions): Pro
       method: 'PUT',
       headers: createHeaders(resolvedOptions),
       body: createBody(body, resolvedOptions),
-      redirect: options?.redirect,
       signal: options?.signal,
     },
     options?.retryOnSocketError === true,
@@ -114,7 +110,6 @@ async function httpDelete<T>(url: string, body?: object, options?: HttpOptions):
     method: 'DELETE',
     headers: createHeaders(defaultOptions(options)),
     body: createBody(body, defaultOptions(options)),
-    redirect: options?.redirect,
     signal: options?.signal,
   });
 
@@ -139,7 +134,6 @@ async function postMultipart<T>(
     method: 'POST',
     headers: createHeaders(optionsWithoutContentType),
     body,
-    redirect: options?.redirect,
     signal: options?.signal,
   });
 
@@ -183,9 +177,6 @@ const defaultOptions = (options?: HttpOptions): HttpOptions => ({
 const getHeaders = (response: Response) =>
   Object.fromEntries(Array.from(response.headers.entries()).map(([key, value]) => [key.toLowerCase(), value]));
 
-const isManualRedirectResponse = (response: Response, options?: HttpOptions) =>
-  options?.redirect === 'manual' && response.status >= 300 && response.status < 400;
-
 const handleBody = async (response: Response, signal?: AbortSignal) => {
   try {
     // TODO fjern når riktig header på merge kallet
@@ -222,12 +213,12 @@ const handleResponse = async <T>(
     };
   }
 
-  if (response.ok || isManualRedirectResponse(response, options)) {
-    if (options?.responseType === 'metadata' || isManualRedirectResponse(response, options)) {
+  if (response.ok) {
+    if (options?.responseType === 'metadata') {
       return {
         status: response.status,
         headers: getHeaders(response),
-        body: response.ok ? await handleBody(response, options?.signal) : undefined,
+        body: await handleBody(response, options?.signal),
       };
     }
 
