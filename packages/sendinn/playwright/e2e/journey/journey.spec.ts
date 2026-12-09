@@ -172,11 +172,18 @@ test.describe('Generated paper journey', () => {
     await expect(title).toHaveValue('Additional evidence');
   });
 
-  test('filters across configured unit types and summarizes the selected unit name', async ({ page, mockEndpoint }) => {
+  test('shows loading, filters across configured unit types and summarizes the selected unit name', async ({
+    page,
+    mockEndpoint,
+  }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
+    await mockEndpoint('norg2.navUnits', { delayMs: 1000 });
     await page.goto('/sendinn/journey');
     await expect(page.getByRole('radio')).toHaveCount(0);
+    const loadingStatus = page.getByRole('status').filter({ hasText: 'Laster enheter' });
+    await expect(loadingStatus).toBeVisible();
     await expect(unitSelect(page).getByRole('option')).toHaveText(['Velg enhet', 'Nav Alpha', 'Nav Beta']);
+    await expect(loadingStatus).toBeHidden();
     await nextStep(page);
     await expect(errorSummary(page).getByRole('heading')).toBeFocused();
     await errorSummary(page).getByRole('link').click();
