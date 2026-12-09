@@ -1,3 +1,0 @@
-.feedback:not(:empty) {
-  padding-block-start: var(--ax-space-16);
-}

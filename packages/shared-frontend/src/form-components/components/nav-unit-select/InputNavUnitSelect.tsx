@@ -24,9 +24,11 @@ const InputNavUnitSelect = ({ component, submissionPath }: InputComponentProps<N
         readOnly={component.readOnly}
         readMore={resolveReadMore(component)}
         fieldSize={resolveFieldSize(component)}
-        marginBottom="space-0"
+        marginBottom={error ? 'space-16' : 'space-0'}
+        selectType="combobox"
+        loading={loading && !error}
       />
-      <NavUnitLookupFeedback retry={retry} loading={loading} error={Boolean(error)} />
+      {error && <NavUnitLookupFeedback retry={retry} loading={loading} />}
     </FormElementBox>
   );
 };

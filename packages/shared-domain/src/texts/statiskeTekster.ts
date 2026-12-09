@@ -367,7 +367,6 @@ export const statiske = {
     selectDefault: 'Velg enhet',
     fetchError: 'En feil har oppstått. Vi kunne ikke laste enheter. Beklager ulempen, prøv igjen senere.',
     retry: 'Prøv igjen',
-    loading: 'Laster enheter',
   },
   pdf: {
     placeAndDate: 'Sted og dato',

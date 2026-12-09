@@ -1,6 +1,6 @@
 import { expect, type Page, skipUnlessBuilt, test } from '@test';
 import { expectPdf } from '../../helpers/download';
-import { nextStep } from '../../helpers/form';
+import { chooseUnit, nextStep, unitOptions } from '../../helpers/form';
 import { expectedDescriptionCoverPage, expectedUnitCoverPage } from './expected';
 
 const settings = (hideUserTypes: boolean, navUnitRequired?: boolean) =>
@@ -48,14 +48,16 @@ test.describe('User type settings', () => {
       await page.goto('/sendinn/usertypesettings?lang=en&filter=N1');
       await expect(page.getByRole('radio')).toHaveCount(0);
       await expect(page.getByRole('textbox')).toHaveCount(0);
-      await expect(page.getByRole('combobox').getByRole('option')).toHaveText(['Select unit', 'Nav Alpha', 'Nav Beta']);
+      await page.getByRole('combobox').click();
+      await expect(unitOptions(page)).toHaveText(['Nav Alpha', 'Nav Beta']);
+      await page.getByRole('combobox').press('Escape');
       await nextStep(page);
       const errors = page.getByTestId('error-summary');
       await expect(errors.getByRole('heading')).toBeFocused();
       await errors.getByRole('link').focus();
       await page.keyboard.press('Enter');
       await expect(page.getByRole('combobox')).toBeFocused();
-      await page.getByRole('combobox').selectOption('0101');
+      await chooseUnit(page.getByRole('combobox'), 'Nav Alpha');
       await nextStep(page);
       await expect(page.getByRole('checkbox')).not.toBeChecked();
       await page.getByRole('checkbox').check();

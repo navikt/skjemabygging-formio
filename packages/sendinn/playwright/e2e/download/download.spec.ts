@@ -1,6 +1,13 @@
 import { expect, type Page, skipUnlessBuilt, test } from '@test';
 import { expectPdf } from '../../helpers/download';
-import { attachmentGroup, nextStep, previousStep, unitSelect } from '../../helpers/form';
+import {
+  attachmentGroup,
+  chooseUnit,
+  expectSelectedUnit,
+  nextStep,
+  previousStep,
+  unitSelect,
+} from '../../helpers/form';
 import { selectDecoratorLanguage } from '../../helpers/language';
 import { expectedDescriptionCoverPage, expectedUnitCoverPage } from './expected';
 
@@ -16,7 +23,7 @@ const downloadButton = (page: Page) =>
 const reachPaperSubmission = async (page: Page, mockEndpoint: MockEndpoint) => {
   await mockEndpoint('formsApi.form', 'forced-unit');
   await page.goto('/sendinn/download?filter=N1');
-  await unitSelect(page).selectOption('0101');
+  await chooseUnit(unitSelect(page), 'Nav Alpha');
   await nextStep(page);
   await page.getByRole('checkbox').check();
   await nextStep(page);
@@ -64,7 +71,7 @@ test.describe('Paper cover-page download', () => {
   }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
     await page.goto('/sendinn/download?lang=en&filter=%20N1,%20&filter=N1&sub=digital');
-    await page.getByRole('combobox').selectOption('0101');
+    await chooseUnit(page.getByRole('combobox'), 'Nav Alpha');
     await nextStep(page);
     await page.getByRole('checkbox').check();
     await nextStep(page);
@@ -160,8 +167,8 @@ test.describe('Paper cover-page download', () => {
     await previousStep(page);
     await expect(page.getByRole('checkbox')).toBeChecked();
     await previousStep(page);
-    await expect(unitSelect(page)).toHaveValue('0101');
-    await unitSelect(page).selectOption('0202');
+    await expectSelectedUnit(unitSelect(page), 'Nav Alpha');
+    await chooseUnit(unitSelect(page), 'Nav Beta');
     await nextStep(page);
     await nextStep(page);
     await goToPaperSubmission(page);
@@ -252,7 +259,7 @@ test.describe('Paper cover-page download', () => {
     await expect(downloadButton(page)).toHaveCount(0);
     await page.getByTestId('error-summary').getByRole('link').first().click();
     await expect(unitSelect(page)).toBeFocused();
-    await expect(unitSelect(page)).toHaveValue('');
+    await expectSelectedUnit(unitSelect(page));
   });
 
   test('disables download while pending and restores lost button focus', async ({ page, mockEndpoint }) => {

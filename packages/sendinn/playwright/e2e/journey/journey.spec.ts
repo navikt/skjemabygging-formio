@@ -1,7 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@test';
 import { documentRoot, fileInputs } from '../../helpers/document';
-import { attachmentGroup, nextStep, previousStep, unitSelect } from '../../helpers/form';
+import {
+  attachmentGroup,
+  chooseUnit,
+  expectSelectedUnit,
+  nextStep,
+  previousStep,
+  unitOptions,
+  unitSelect,
+} from '../../helpers/form';
 import { selectDecoratorLanguage } from '../../helpers/language';
 
 const errorSummary = (page: Page) => page.getByTestId('error-summary');
@@ -172,23 +180,18 @@ test.describe('Generated paper journey', () => {
     await expect(title).toHaveValue('Additional evidence');
   });
 
-  test('shows loading, filters across configured unit types and summarizes the selected unit name', async ({
-    page,
-    mockEndpoint,
-  }) => {
+  test('filters across configured unit types and summarizes the selected unit name', async ({ page, mockEndpoint }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
-    await mockEndpoint('norg2.navUnits', { delayMs: 1000 });
     await page.goto('/sendinn/journey');
     await expect(page.getByRole('radio')).toHaveCount(0);
-    const loadingStatus = page.getByRole('status').filter({ hasText: 'Laster enheter' });
-    await expect(loadingStatus).toBeVisible();
-    await expect(unitSelect(page).getByRole('option')).toHaveText(['Velg enhet', 'Nav Alpha', 'Nav Beta']);
-    await expect(loadingStatus).toBeHidden();
+    await unitSelect(page).click();
+    await expect(unitOptions(page)).toHaveText(['Nav Alpha', 'Nav Beta']);
+    await unitSelect(page).press('Escape');
     await nextStep(page);
     await expect(errorSummary(page).getByRole('heading')).toBeFocused();
     await errorSummary(page).getByRole('link').click();
     await expect(unitSelect(page)).toBeFocused();
-    await unitSelect(page).selectOption('0202');
+    await chooseUnit(unitSelect(page), 'Nav Beta');
     await expect(unitSelect(page)).toBeFocused();
     await nextStep(page);
     await page
@@ -203,7 +206,7 @@ test.describe('Generated paper journey', () => {
     await previousStep(page);
     await previousStep(page);
     await previousStep(page);
-    await expect(unitSelect(page)).toHaveValue('0202');
+    await expectSelectedUnit(unitSelect(page), 'Nav Beta');
   });
 
   test('requires a unit on an unvisited page when validating from the summary', async ({ page, mockEndpoint }) => {
@@ -226,13 +229,16 @@ test.describe('Generated paper journey', () => {
     await page.goto('/sendinn/journey');
     await expect(page.getByRole('radio')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Prøv igjen', exact: true })).toBeVisible();
-    await expect(unitSelect(page).getByRole('option')).toHaveCount(1);
+    await unitSelect(page).click();
+    await expect(unitOptions(page)).toHaveCount(0);
+    await unitSelect(page).press('Escape');
     await nextStep(page);
     await expect(errorSummary(page).getByRole('heading')).toBeFocused();
     await mockEndpoint('norg2.navUnits', 'no-matching-types');
     await page.getByRole('button', { name: 'Prøv igjen', exact: true }).click();
-    await expect(unitSelect(page).getByRole('option')).toHaveText(['Velg enhet', 'Nav Gamma']);
-    await unitSelect(page).selectOption('0303');
+    await unitSelect(page).click();
+    await expect(unitOptions(page)).toHaveText(['Nav Gamma']);
+    await chooseUnit(unitSelect(page), 'Nav Gamma');
     await nextStep(page);
     await page
       .getByRole('group', { name: /Evidence document/ })
@@ -254,10 +260,10 @@ test.describe('Generated paper journey', () => {
       name: 'Select the NAV unit that will process your case',
       exact: true,
     });
-    await englishUnit.selectOption('0101');
+    await chooseUnit(englishUnit, 'Nav Alpha');
     await selectDecoratorLanguage(page, 'nb');
     await expect(documentRoot(page)).toHaveAttribute('lang', 'nb');
-    await expect(unitSelect(page)).toHaveValue('0101');
+    await expectSelectedUnit(unitSelect(page), 'Nav Alpha');
   });
 
   test('retains answers and the canonical filter when changing language during navigation', async ({
@@ -266,13 +272,13 @@ test.describe('Generated paper journey', () => {
   }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
     await page.goto('/sendinn/journey?filter=N1');
-    await unitSelect(page).selectOption('0101');
+    await chooseUnit(unitSelect(page), 'Nav Alpha');
     await selectDecoratorLanguage(page, 'en');
     const englishUnit = page.getByRole('combobox', {
       name: 'Select the NAV unit that will process your case',
       exact: true,
     });
-    await expect(englishUnit).toHaveValue('0101');
+    await expectSelectedUnit(englishUnit, 'Nav Alpha');
     await expect(documentRoot(page)).toHaveAttribute('lang', 'en');
     await nextStep(page);
     await expect(page.getByRole('group', { name: /Evidence document \(en\)/ })).toBeVisible();
@@ -328,12 +334,12 @@ test.describe('Generated paper journey', () => {
     await expect(page.getByRole('textbox', { name: 'Fornavn', exact: true })).toHaveValue('Alex');
     await mockEndpoint('norg2.navUnits', 'default');
     await page.getByRole('button', { name: 'Prøv igjen', exact: true }).click();
-    await unitSelect(page).selectOption('0101');
+    await chooseUnit(unitSelect(page), 'Nav Alpha');
     await contact.getByRole('radio', { name: 'Nei', exact: true }).check();
     await expect(unitSelect(page)).toBeHidden();
     await contact.getByRole('radio', { name: 'Ja', exact: true }).check();
-    await expect(unitSelect(page)).toHaveValue('');
-    await unitSelect(page).selectOption('0101');
+    await expectSelectedUnit(unitSelect(page));
+    await chooseUnit(unitSelect(page), 'Nav Alpha');
     await nextStep(page);
     await page.getByRole('checkbox').check();
     await nextStep(page);
@@ -360,7 +366,7 @@ test.describe('Generated paper journey', () => {
     });
     await mockEndpoint('formsApi.form', 'forced-unit');
     await page.goto('/sendinn/journey');
-    await unitSelect(page).selectOption('0202');
+    await chooseUnit(unitSelect(page), 'Nav Beta');
     await nextStep(page);
     await page
       .getByRole('group', { name: /Evidence document/ })
@@ -371,7 +377,7 @@ test.describe('Generated paper journey', () => {
     await expect(page.getByRole('button', { name: 'Prøv igjen', exact: true })).toHaveCount(0);
     await previousStep(page);
     await previousStep(page);
-    await expect(unitSelect(page)).toHaveValue('0202');
+    await expectSelectedUnit(unitSelect(page), 'Nav Beta');
     expect(loads).toBe(1);
   });
 
@@ -392,7 +398,7 @@ test.describe('Generated paper journey', () => {
   }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
     await page.goto('/sendinn/journey?lang=en');
-    await page.getByRole('combobox').selectOption('0101');
+    await chooseUnit(page.getByRole('combobox'), 'Nav Alpha');
     await nextStep(page);
     await expect(page.getByText('Choose at least one attachment', { exact: true })).toHaveCount(0);
     await nextStep(page);

@@ -1,6 +1,7 @@
 import { Enhet, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { ReactNode } from 'react';
 import Select from '../select/Select';
+import { SelectType } from '../select/selectUtils';
 import { BaseFieldProps } from '../types';
 
 interface Props extends BaseFieldProps {
@@ -8,6 +9,8 @@ interface Props extends BaseFieldProps {
   value?: string;
   onChange?: (value: string) => void;
   error?: ReactNode;
+  selectType?: SelectType;
+  loading?: boolean;
 }
 
 const NavUnitSelect = ({
@@ -23,6 +26,8 @@ const NavUnitSelect = ({
   error,
   fieldSize,
   marginBottom,
+  selectType,
+  loading,
 }: Props) => (
   <Select
     statePath={statePath}
@@ -38,6 +43,8 @@ const NavUnitSelect = ({
     error={error}
     fieldSize={fieldSize}
     marginBottom={marginBottom}
+    selectType={selectType}
+    loading={loading}
   />
 );
 

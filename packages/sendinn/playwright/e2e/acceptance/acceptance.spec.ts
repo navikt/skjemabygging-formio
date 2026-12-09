@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, skipUnlessBuilt, test } from '@test';
 import { documentRoot } from '../../helpers/document';
 import { expectPdf } from '../../helpers/download';
-import { attachmentGroup, nextStep, previousStep, unitSelect } from '../../helpers/form';
+import { attachmentGroup, chooseUnit, nextStep, previousStep, unitSelect } from '../../helpers/form';
 import {
   expectedIdentifiedCoverPage,
   expectedNynorskCoverPage,
@@ -130,7 +130,7 @@ test.describe('Paper acceptance through the real backend', () => {
     await scanPage(page);
     await mockEndpoint('norg2.navUnits', 'default');
     await page.getByRole('button', { name: 'Prøv igjen', exact: true }).click();
-    await unitSelect(page).selectOption('0202');
+    await chooseUnit(unitSelect(page), 'Nav Beta');
     await expect(page.getByRole('textbox', { name: 'Fornavn', exact: true })).toHaveValue('Alex');
     await nextStep(page);
     await page.getByRole('checkbox').check();
