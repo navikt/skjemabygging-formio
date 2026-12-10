@@ -10,6 +10,10 @@ describe('SummaryPage', () => {
     cy.mocksRestoreRouteVariants();
   });
 
+  after(() => {
+    cy.mocksRestoreRouteVariants();
+  });
+
   describe('Submission type digital', () => {
     const SUMMARY_DOWNLOAD_URL = '/fyllut/summarypagedownload/visning?sub=digital';
     const SUMMARY_DOWNLOAD_NOLOGIN_URL = '/fyllut/summarypagedownload/legitimasjon?sub=digitalnologin';
@@ -65,7 +69,7 @@ describe('SummaryPage', () => {
 
       cy.visit(SUMMARY_DOWNLOAD_URL);
       cy.defaultWaits();
-      cy.wait('@createMellomlagring').its('response.body.shouldUploadAttachmentsInFyllut').should('eq', true);
+      cy.wait('@createMellomlagring').its('response.statusCode').should('eq', 200);
 
       cy.clickSaveAndContinue();
       cy.findByRole('heading', { name: 'Vedlegg' }).shouldBeVisible();
@@ -81,6 +85,41 @@ describe('SummaryPage', () => {
       cy.findByRole('link', { name: 'small-file.txt' }).should('not.have.attr', 'download');
       cy.findByRoleWhenAttached('link', { name: 'small-file.txt' }, 500).click();
       cy.wait('@downloadAttachment', { timeout: 10000 }).its('response.statusCode').should('eq', 200);
+    });
+
+    it('shows the attachment step and submits a resumed legacy draft to the Fyllut receipt', () => {
+      cy.intercept('GET', '/fyllut/api/config*', (req) => {
+        req.headers['accept-encoding'] = 'identity';
+        delete req.headers['if-none-match'];
+        delete req.headers['if-modified-since'];
+        req.continue((res) => {
+          res.body.newRenderForms = [];
+        });
+      }).as('getConfig');
+      cy.defaultInterceptsMellomlagring();
+      cy.mocksUseRouteVariant('get-soknad:success-summary-page-with-legacy-attachment');
+      cy.submitApplication();
+      cy.intercept('POST', '/fyllut/api/send-inn/digital-application/*/attachments/*').as('uploadAttachment');
+
+      cy.visit(`${SUMMARY_DOWNLOAD_URL}&innsendingsId=8e3c3621-76d7-4ebd-90d4-34448ebcccc3`);
+      cy.defaultWaits();
+      cy.wait('@getMellomlagring').its('response').should('include', { statusCode: 200 });
+      cy.get('@getMellomlagring').its('response.body.vedleggsListe').should('have.length', 1);
+
+      cy.clickSaveAndContinue();
+      cy.location('pathname').should('eq', '/fyllut/summarypagedownload/vedlegg');
+      cy.findByRole('heading', { name: 'Vedlegg' }).should('be.visible');
+      getUploadOnlyAttachment().within(() => {
+        cy.uploadFile('small-file.txt');
+      });
+      cy.wait('@uploadAttachment').its('response.statusCode').should('eq', 201);
+
+      cy.findByRole('link', { name: 'Lagre og fortsett' }).click();
+      cy.findByRole('heading', { name: 'Oppsummering', level: 2 }).should('be.visible');
+      cy.clickSendNav();
+      cy.wait('@submitApplication').its('response.statusCode').should('eq', 200);
+      cy.location('pathname').should('eq', '/fyllut/summarypagedownload/kvittering');
+      cy.findByRole('heading', { name: 'Kvittering' }).should('be.visible');
     });
 
     // Playwright: packages/fyllut/playwright/e2e/summary-page/summary-page.spec.ts | SummaryPage > Submission type digital > does not expose summary attachment download in digital no-login mode

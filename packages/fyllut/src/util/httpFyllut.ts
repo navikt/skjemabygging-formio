@@ -1,4 +1,4 @@
-import { FetchHeader, FetchOptions, http, url } from '@navikt/skjemadigitalisering-shared-components';
+import { FetchHeader, http, url } from '@navikt/skjemadigitalisering-shared-components';
 
 const getDefaultHeaders = () => {
   let submissionMethod = url.getUrlParam(window.location.search, 'sub');
@@ -15,16 +15,9 @@ const getDefaultHeaders = () => {
   return {};
 };
 
-const get = async <T>(url: string, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const get = async <T>(url: string, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.get(
-      url,
-      {
-        ...getDefaultHeaders(),
-        ...headers,
-      },
-      opts,
-    );
+    return await http.get(url, { ...getDefaultHeaders(), ...headers });
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       redirectUnauthenticated();
@@ -34,17 +27,9 @@ const get = async <T>(url: string, headers?: FetchHeader, opts?: FetchOptions): 
   }
 };
 
-const put = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const put = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.put(
-      url,
-      body,
-      {
-        ...getDefaultHeaders(),
-        ...headers,
-      },
-      opts,
-    );
+    return await http.put(url, body, { ...getDefaultHeaders(), ...headers });
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       redirectUnauthenticated();
@@ -54,17 +39,9 @@ const put = async <T>(url: string, body: object, headers?: FetchHeader, opts?: F
   }
 };
 
-const post = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const post = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.post(
-      url,
-      body,
-      {
-        ...getDefaultHeaders(),
-        ...headers,
-      },
-      opts,
-    );
+    return await http.post(url, body, { ...getDefaultHeaders(), ...headers });
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       redirectUnauthenticated();
