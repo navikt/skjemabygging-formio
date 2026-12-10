@@ -31,7 +31,7 @@ export function SummaryPageNextButton({
   isValid,
   setSubmitError,
 }: Props) {
-  const { app, submissionMethod, attachmentPageEnabled } = useAppConfig();
+  const { app, submissionMethod } = useAppConfig();
   const navigate = useNavigate();
   const { search } = useLocation();
   const { translate } = useLanguages();
@@ -42,7 +42,6 @@ export function SummaryPageNextButton({
   const digitalWithoutAttachments =
     (submissionMethod === 'digital' || submissionTypesUtils.isDigitalSubmissionOnly(submissionTypes)) &&
     !hasRelevantAttachments(form, submission ?? { data: {} });
-  const digitalWithUploadsInFyllut = submissionMethod === 'digital' && attachmentPageEnabled;
   const toResponseError = (error: unknown) =>
     error instanceof ResponseError
       ? error
@@ -94,10 +93,7 @@ export function SummaryPageNextButton({
   return (
     <NextButton
       label={{
-        digital:
-          digitalWithoutAttachments || digitalWithUploadsInFyllut
-            ? translate(TEXTS.grensesnitt.navigation.sendToNav)
-            : translate(TEXTS.grensesnitt.navigation.saveAndContinue),
+        digital: translate(TEXTS.grensesnitt.navigation.sendToNav),
         digitalnologin: translate(TEXTS.grensesnitt.navigation.sendToNav),
         default: translate(TEXTS.grensesnitt.navigation.instructions),
       }}
