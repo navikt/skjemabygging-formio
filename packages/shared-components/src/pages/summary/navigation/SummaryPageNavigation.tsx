@@ -18,7 +18,6 @@ import NavigationButtonRow from '../../../components/navigation/NavigationButton
 import { PreviousButton } from '../../../components/navigation/PreviousButton';
 import { SaveButton } from '../../../components/navigation/SaveButton';
 import { SummaryPageNextButton } from '../../../components/navigation/SummaryPageNextButton';
-import { useAppConfig } from '../../../context/config/configContext';
 import { useForm } from '../../../context/form/FormContext';
 import { useLanguages } from '../../../context/languages';
 import { useSendInn } from '../../../context/sendInn/sendInnContext';
@@ -32,7 +31,6 @@ export interface Props {
 
 const SummaryPageNavigation = ({ form, submission, panelValidationList, isValid }: Props) => {
   const { mellomlagringError } = useSendInn();
-  const { attachmentPageEnabled } = useAppConfig();
   const [error, setError] = useState<ResponseError>();
   const [validationError, setValidationError] = useState<string | undefined>();
   const { search } = useLocation();
@@ -43,7 +41,7 @@ const SummaryPageNavigation = ({ form, submission, panelValidationList, isValid 
   const hasValidationErrors = panelValidationList?.some((panelValidation) => panelValidation.hasValidationErrors);
 
   const getPreviousPathname = () => {
-    if (attachmentPageEnabled && navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form))) {
+    if (navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form))) {
       return '../vedlegg';
     }
 

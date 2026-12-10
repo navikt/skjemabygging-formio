@@ -8,7 +8,7 @@ import { useLanguages } from '../../../context/languages';
 
 const FormProgress = () => {
   const { form, submission, formProgressOpen, setFormProgressOpen } = useForm();
-  const { baseUrl, attachmentPageEnabled } = useAppConfig();
+  const { baseUrl } = useAppConfig();
   const [screenSmall, setScreenSmall] = useState<boolean>(false);
   const params = useParams();
   const panelSlug = params.panelSlug ?? params['*'];
@@ -31,7 +31,7 @@ const FormProgress = () => {
       ...formioSteps,
     ];
 
-    if (navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form)) && attachmentPageEnabled) {
+    if (navFormUtils.hasAttachment(formioFormsApiUtils.mapNavFormToForm(form))) {
       steps.push({
         key: 'vedlegg',
         label: TEXTS.statiske.attachment.title,
@@ -44,7 +44,7 @@ const FormProgress = () => {
     });
 
     return steps;
-  }, [attachmentPageEnabled, form, submission]);
+  }, [form, submission]);
 
   const getActiveStepper = () => {
     return formSteps.findIndex((step) => step.key === panelSlug);
