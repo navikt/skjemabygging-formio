@@ -1,7 +1,6 @@
 import { NavFormType } from '@navikt/skjemadigitalisering-shared-domain';
 import { Route, Routes } from 'react-router';
 import AttachmentUploadProvider from '../components/attachment/AttachmentUploadContext';
-import { useAppConfig } from '../context/config/configContext';
 import { FormProvider } from '../context/form/FormContext';
 import { SendInnProvider } from '../context/sendInn/sendInnContext';
 import ActiveTasksPage from './active-tasks/ActiveTasksPage';
@@ -21,8 +20,6 @@ interface Props {
 }
 
 const FyllUtRouter = ({ form }: Props) => {
-  const { attachmentPageEnabled } = useAppConfig();
-
   return (
     <FormProvider form={form}>
       <SendInnProvider>
@@ -35,7 +32,7 @@ const FyllUtRouter = ({ form }: Props) => {
             }
           >
             <Route path="oppsummering" element={<SummaryPage />} />
-            {attachmentPageEnabled && <Route path="vedlegg" element={<AttachmentsUploadPage />} />}
+            <Route path="vedlegg" element={<AttachmentsUploadPage />} />
             <Route path=":panelSlug" element={<FillInFormPage />} />
             <Route path="" element={<IntroPage />} />
             <Route path="legitimasjon" element={<UploadPersonalIdPage />} />
