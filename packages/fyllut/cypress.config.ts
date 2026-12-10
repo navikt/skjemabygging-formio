@@ -45,7 +45,6 @@ export default defineConfig({
       FORMIO_PROJECT_URL: `${mockBaseUrl}/formio-api`,
       MOCKS_ADMIN_PORT: mockAdminPort,
       SEND_INN_HOST: `${mockBaseUrl}/send-inn`,
-      SEND_INN_FRONTEND: `${mockBaseUrl}/send-inn-frontend`,
       TOKEN_X_WELL_KNOWN_URL: `${mockBaseUrl}/tokenx/.well-known`,
       BASE_URL: baseUrl,
       FAMILIE_PDF_GENERATOR_URL: mockBaseUrl,
