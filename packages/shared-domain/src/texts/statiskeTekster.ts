@@ -123,17 +123,6 @@ export const statiske = {
       messageStart: 'Vi kunne ikke slette søknaden fordi den allerede er slettet eller sendt inn. Gå til ',
       messageEnd: ' for å se dine påbegynte og innsendte søknader.',
     },
-    submit: {
-      title: 'Beklager, vi har midlertidige tekniske problemer.',
-      draftSaved: 'Skjemaet ble sist lagret {{date}}. Du finner utkastet på Min Side. Vennligst prøv igjen senere.',
-      draftNotSaved:
-        'Vennligst prøv igjen senere. Vær oppmerksom på at du kan miste endringene dine hvis du forlater nettstedet.',
-    },
-    submitNotFound: {
-      title: 'Beklager, det har skjedd en feil',
-      messageStart: 'Vi kunne ikke sende inn søknaden fordi den allerede er sendt inn eller slettet. Gå til ',
-      messageEnd: ' for å se dine påbegynte og innsendte søknader.',
-    },
   },
   summaryPage: {
     title: 'Oppsummering',
