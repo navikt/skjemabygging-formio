@@ -15,7 +15,6 @@ import {
   getApplicationUrl,
   getAttachmentsUrl,
   getDraftUrl,
-  getSubmittedDraftUrl,
   normalizeApplicationError,
 } from './applicationClientUtils';
 import type {
@@ -41,10 +40,6 @@ interface DraftMutationProps extends ApplicationBaseProps {
 
 interface CreateApplicationProps extends DraftMutationProps {
   force?: boolean;
-  envQualifier?: string;
-}
-
-interface SubmitCompletedApplicationProps extends DraftMutationProps {
   envQualifier?: string;
 }
 
@@ -133,32 +128,6 @@ const updateApplication = async <T>(props: DraftMutationProps): Promise<T> => {
   } catch (error) {
     throw sanitizeDraftError(error);
   }
-};
-
-/**
- * @deprecated Use submitApplication instead. This function is kept for backward compatibility with older versions of the API.
- */
-const submitCompletedApplication = async (props: SubmitCompletedApplicationProps) => {
-  const { baseUrl, accessToken, body, innsendingsId, envQualifier, correlationId } = props;
-  logger.info(`${innsendingsId}: Submitting completed draft`);
-
-  let response;
-  try {
-    response = await http.put(getSubmittedDraftUrl(baseUrl, innsendingsId), body, {
-      suppressTransportLogs: true,
-      accessToken,
-      redirect: 'manual',
-      responseType: 'metadata',
-      headers: createHeaders({ correlationId, envQualifier, innsendingsId }),
-    });
-  } catch (error) {
-    throw sanitizeDraftError(error);
-  }
-
-  return {
-    status: response.status,
-    location: response.headers.location,
-  };
 };
 
 const uploadAttachment = async (props: UploadAttachmentProps): Promise<UploadedFile> => {
@@ -392,7 +361,6 @@ const applicationClient = {
   deleteAttachment,
   downloadAttachment,
   getApplication,
-  submitCompletedApplication,
   submitApplication,
   updateApplication,
   uploadAttachment,

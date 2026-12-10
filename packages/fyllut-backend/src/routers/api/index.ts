@@ -18,7 +18,6 @@ import log from './log';
 import recipients from './recipients';
 import registerDataRouter from './register-data/register-data';
 import sendInnSoknad from './send-inn-soknad';
-import sendInnUtfyltSoknad from './send-inn-utfylt-soknad';
 import activities from './send-inn/activities/send-inn-activities';
 import digitalApplicationRouter from './send-inn/application/digital/router';
 import nologinApplicationRouter from './send-inn/application/nologin/router';
@@ -28,14 +27,8 @@ import translations from './translations';
 
 const apiRouter = express.Router();
 
-const {
-  azureM2MSkjemabyggingProxy,
-  azureM2MSendInn,
-  kodeverkToken,
-  tokenxSendInn,
-  azurePdfGeneratorToken,
-  nologinTokenHandler,
-} = initApiConfig();
+const { azureM2MSkjemabyggingProxy, azureM2MSendInn, kodeverkToken, tokenxSendInn, nologinTokenHandler } =
+  initApiConfig();
 
 apiRouter.all('*path', rateLimiter(60000, 1000), idportenAuthHandler, envQualifier);
 apiRouter.use('/captcha', captchaRouter);
@@ -52,7 +45,6 @@ apiRouter.get('/send-inn/soknad/:innsendingsId', tokenxSendInn, sendInnSoknad.ge
 apiRouter.delete('/send-inn/soknad/:innsendingsId', tokenxSendInn, sendInnSoknad.delete);
 apiRouter.post('/send-inn/soknad', tokenxSendInn, sendInnSoknad.post);
 apiRouter.put('/send-inn/soknad', tokenxSendInn, sendInnSoknad.put);
-apiRouter.put('/send-inn/utfyltsoknad', azurePdfGeneratorToken, tokenxSendInn, sendInnUtfyltSoknad.put);
 apiRouter.get('/common-codes/archive-subjects', kodeverkToken, tryCatch(commonCodes.getArchiveSubjects));
 apiRouter.get('/common-codes/currencies', kodeverkToken, tryCatch(commonCodes.getCurrencies));
 apiRouter.get('/common-codes/enhetstyper', kodeverkToken, tryCatch(commonCodes.getNavUnitTypes));
