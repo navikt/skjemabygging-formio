@@ -1,8 +1,8 @@
-import { FetchHeader, FetchOptions, http, NavFormioJs } from '@navikt/skjemadigitalisering-shared-components';
+import { FetchHeader, http, NavFormioJs } from '@navikt/skjemadigitalisering-shared-components';
 
-const get = async <T>(url: string, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const get = async <T>(url: string, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.get(url, headers, opts);
+    return await http.get(url, headers);
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       handleUnauthenticated();
@@ -11,9 +11,9 @@ const get = async <T>(url: string, headers?: FetchHeader, opts?: FetchOptions): 
   }
 };
 
-const put = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const put = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.put(url, body, headers, opts);
+    return await http.put(url, body, headers);
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       handleUnauthenticated();
@@ -22,9 +22,9 @@ const put = async <T>(url: string, body: object, headers?: FetchHeader, opts?: F
   }
 };
 
-const post = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const post = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   try {
-    return await http.post(url, body, headers, opts);
+    return await http.post(url, body, headers);
   } catch (e) {
     if (http.isAuthenticationError(e)) {
       handleUnauthenticated();

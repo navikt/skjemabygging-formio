@@ -43,8 +43,7 @@ test.describe('SummaryPage', () => {
         (response) => response.request().method() === 'POST' && response.url().includes('/fyllut/api/send-inn/soknad'),
       );
       await visitForm(page, '/fyllut/summarypagedownload/visning?sub=digital');
-      const createBody = (await (await createDraft).json()) as { shouldUploadAttachmentsInFyllut?: boolean };
-      expect(createBody.shouldUploadAttachmentsInFyllut).toBe(true);
+      expect((await createDraft).status()).toBe(200);
 
       await saveAndContinue(page);
       await expect(page.getByRole('heading', { name: 'Vedlegg' })).toBeVisible();

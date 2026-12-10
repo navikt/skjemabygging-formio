@@ -49,7 +49,6 @@ import { applyPrefillDataToForm, getFormPrefillKeys, initializeDigitalDraft, Ren
 import {
   formatDraftLogMessage,
   getDraftFailureMetadata,
-  getSubmissionFailureLog,
   shouldLogDraftFailure,
 } from './fyllut/draft/draftFailureUtils';
 import { resolveDefaultSubmissionMethod } from './fyllut/submission-method/submissionMethodResolution';
@@ -57,7 +56,7 @@ import { SendinnApp } from './sendinn';
 
 const sharedFrontendPackageName = '@navikt/skjemadigitalisering-shared-frontend';
 
-export type { AppConfigContextValue, ErrorContentProps, FetchHeader, FetchOptions, LoggerConfig } from './app';
+export type { AppConfigContextValue, ErrorContentProps, FetchHeader, LoggerConfig } from './app';
 export type { CountrySelectProps } from './components/country-select/CountrySelect';
 export type { CurrencySelectProps } from './components/currency-select/CurrencySelect';
 export type { NavUnitSelectProps } from './components/nav-unit-select/NavUnitSelect';
@@ -126,7 +125,6 @@ export {
   getCurrentLanguage,
   getDraftFailureMetadata,
   getFormPrefillKeys,
-  getSubmissionFailureLog,
   http,
   initializeDigitalDraft,
   LanguageProvider,
