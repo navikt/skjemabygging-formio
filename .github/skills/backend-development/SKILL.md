@@ -67,6 +67,9 @@ Place an integration under `packages/shared-backend/src/services/<area>`.
 - Keep authentication, request parsing, input validation, status codes,
   headers, and response mapping in routes or middleware.
 - Validate untrusted input on the server; frontend validation is not sufficient.
+- Validate route params with `router.param` and the shared `paramValidation`
+  handlers. Read query and body values with `requestUtil`. Do not repeat type
+  or format checks in handlers.
 - Put orchestration and business behavior in services, not Express handlers.
 - Preserve existing API contracts unless compatibility and migration are part
   of the change. Keep endpoint-specific contracts in the specification, API

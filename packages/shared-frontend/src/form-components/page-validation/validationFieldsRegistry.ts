@@ -34,6 +34,7 @@ import { attachmentUploadValidationFields } from '../components/attachment/attac
 import { getDataFetcherData } from '../components/data-fetcher/dataFetcherUtils';
 import { toDataFetcherValidationFields } from '../components/data-fetcher/dataFetcherValidation';
 import { toDrivingListValidationFields } from '../components/driving-list/drivingListValidation';
+import { formGroupValidationFields } from '../components/form-group/formGroupValidation';
 import {
   getDatePickerFromDate,
   getDatePickerToDate,
@@ -89,8 +90,8 @@ const validationFieldsRegistry: ValidationFieldsRegistry = {
   maalgruppe: noValidationFields,
 
   container: childValidationFields,
-  fieldset: childValidationFields,
-  navSkjemagruppe: childValidationFields,
+  fieldset: formGroupValidationFields,
+  navSkjemagruppe: formGroupValidationFields,
   row: childValidationFields,
 
   textfield: (context) =>
@@ -154,6 +155,16 @@ const validationFieldsRegistry: ValidationFieldsRegistry = {
 
   select: choiceValidationFields,
   navSelect: choiceValidationFields,
+  navUnitSelect: (context) =>
+    toValidationFields(
+      context.submissionPath,
+      context.value,
+      toFieldValidation({
+        statePath: context.submissionPath,
+        label: context.component.label,
+        required: isRequired(context.component),
+      }),
+    ),
   radiopanel: choiceValidationFields,
 
   navDatepicker: (context) =>

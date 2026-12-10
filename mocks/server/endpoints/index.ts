@@ -5,6 +5,7 @@ import { formsApiEndpoints } from './forms-api/formsApiEndpoints';
 import { innsendingApiEndpoints } from './innsending-api/innsendingApiEndpoints';
 import { kodeverkEndpoints } from './kodeverk/kodeverkEndpoints';
 import { loggingEndpoints } from './logging/loggingEndpoints';
+import { norg2Endpoints } from './norg2/norg2Endpoints';
 import { pdfEndpoints } from './pdf/pdfEndpoints';
 import { registerDataEndpoints } from './register-data/registerDataEndpoints';
 
@@ -14,6 +15,7 @@ const endpointMap = {
   ...innsendingApiEndpoints,
   ...registerDataEndpoints,
   ...kodeverkEndpoints,
+  ...norg2Endpoints,
   ...authEndpoints,
   ...pdfEndpoints,
   ...loggingEndpoints,

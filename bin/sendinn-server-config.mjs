@@ -10,13 +10,18 @@ const createSendinnServerConfig = (options) =>
     mockServer: 'spec',
     createBackendEnv: (mockURL) => ({
       NO_DECORATOR: 'true',
+      MOCKS_ENABLED: 'true',
       FORMS_API_URL: `${mockURL}/forms-api`,
+      SENDINN_CONTENT_SOURCE: 'latest',
+      NORG2_URL: mockURL,
+      SKJEMABYGGING_PROXY_URL: `${mockURL}/skjemabygging-proxy`,
+      SKJEMABYGGING_PROXY_CLIENT_ID: 'mock-proxy',
       NAIS_TOKEN_INTROSPECTION_ENDPOINT: `${mockURL}/texas/introspect`,
       NAIS_TOKEN_EXCHANGE_ENDPOINT: `${mockURL}/texas/exchange`,
+      NAIS_TOKEN_ENDPOINT: `${mockURL}/texas/token`,
     }),
-    mockHealthPath: '/forms-api/v1/published-global-translations/nb',
+    mockHealthPath: '/forms-api/v1/global-translations',
     backendHealthPath: '/sendinn/internal/isReady',
-    endpointsCachedByBackend: ['formsApi.publishedGlobalTranslations'],
   });
 
 export { createSendinnServerConfig };

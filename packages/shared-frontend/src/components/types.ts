@@ -30,6 +30,7 @@ type ChoiceValidation = Pick<FieldValidationProp, 'minLength' | 'maxLength' | 'p
 type DatePickerValidation = Pick<FieldValidationProp, 'fromDate' | 'toDate'>;
 type MonthPickerValidation = Pick<FieldValidationProp, 'monthMinYear' | 'monthMaxYear'>;
 type PhoneNumberValidation = Pick<FieldValidationProp, 'minLength' | 'maxLength' | 'pattern' | 'notEqual'>;
+type FieldsetValidation = Pick<FieldValidationProp, 'minAnswered'>;
 
 interface BaseFieldProps {
   statePath: string;
@@ -47,6 +48,7 @@ export type {
   ChoiceValidation,
   DatePickerValidation,
   FieldConstraints,
+  FieldsetValidation,
   FieldValidationProp,
   MonthPickerValidation,
   PhoneNumberValidation,

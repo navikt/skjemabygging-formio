@@ -10,8 +10,7 @@ uses `@mocks-server` with the routes in `mocks/mocks/routes/`.
 ## Spec folders and endpoint overrides
 
 Each spec has its own folder with the mock data it needs. A spec without mock
-data has only the spec file in its folder. Sendinn loads no forms, so its
-folders have no `forms/`.
+data has only the spec file in its folder.
 
 ```text
 packages/fyllut/playwright/e2e/your-information/

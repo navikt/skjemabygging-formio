@@ -12,7 +12,6 @@ const getQuery = (url: string) => {
 const getPublicUrl = (req: Request, returnPath: string) =>
   config.isDevelopment ? `http://localhost:${config.port}${returnPath}` : `https://${req.get('host')}${returnPath}`;
 
-// Mounted under the sendinn base path, so req.path is relative to it.
 const renderIndex = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = getQuery(req.url);

@@ -128,6 +128,12 @@ const flattenComponentsWithPath = (
     ];
   }, []);
 
+const getFirstAnsweredValueByType = (components: Component[] | undefined, type: string, submission?: Submission) =>
+  flattenComponentsWithPath(components)
+    .filter(({ component }) => component.type === type)
+    .map(({ submissionPath }) => getSubmissionValue(submissionPath, submission))
+    .find((value) => value !== undefined);
+
 /**
  * Returns innsendingsId from the URL when it occurs exactly once and is a UUID, otherwise undefined.
  */
@@ -146,6 +152,7 @@ const submissionUtils = {
   noChildValuesForDataGrid,
   getComponentSubmissionPath,
   flattenComponentsWithPath,
+  getFirstAnsweredValueByType,
   getValidSubmissionId,
 };
 

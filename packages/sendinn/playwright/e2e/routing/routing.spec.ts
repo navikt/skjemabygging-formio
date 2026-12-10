@@ -8,10 +8,10 @@ test.describe('Entry routing', () => {
 
   const journeys = [
     { name: 'standalone', url: '/sendinn/lospost', heading: 'Send dokumenter til Nav' },
-    { name: 'form', url: '/sendinn/nav123456', heading: 'Send inn dokumentasjon til skjema' },
+    { name: 'form', url: '/sendinn/routing', heading: 'Ettersend dokumentasjon til Sendinn routing' },
     {
       name: 'form with a task',
-      url: `/sendinn/nav123456?innsendingsId=${submissionId}`,
+      url: `/sendinn/routing?innsendingsId=${submissionId}`,
       heading: 'Send inn etterspurt dokumentasjon til skjema',
     },
     {
@@ -38,7 +38,7 @@ test.describe('Entry routing', () => {
     '/sendinn',
     '/sendinn/oppgave',
     '/sendinn/oppgave?innsendingsId=not-a-uuid',
-    '/sendinn/nav123456/extra',
+    '/sendinn/nav123456//vedlegg',
     '/sendinn/nav123456?innsendingsId=not-a-uuid',
     '/sendinn/404/',
   ]) {
@@ -48,6 +48,14 @@ test.describe('Entry routing', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeVisible();
     });
   }
+
+  test('moves an unknown form step to the first step', async ({ page }) => {
+    await page.goto('/sendinn/routing/ukjent?filter=R1');
+    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/routing/innsender' && url.search === '?filter=R1');
+    await expect(
+      page.getByRole('radio', { name: 'Person som har fødselsnummer eller d-nummer', exact: true }),
+    ).toBeVisible();
+  });
 
   test('keeps only the language parameter when moving to the not found page', async ({ page }) => {
     await page.goto(`/sendinn/nav123456/extra?innsendingsId=${submissionId}&lang=en&sub=digital`);

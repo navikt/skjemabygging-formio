@@ -1,6 +1,6 @@
 import { Enhet } from '@navikt/skjemadigitalisering-shared-domain';
 import { describe, expect, it } from 'vitest';
-import { filterNavUnits, sortNavUnits } from './navUnitUtils';
+import { filterNavUnits, resolveNavUnits, sortNavUnits } from './navUnitUtils';
 
 const units = [
   { enhetNr: '2', navn: 'NAV Ytelse', type: 'YTA' },
@@ -25,5 +25,15 @@ describe('sortNavUnits', () => {
       { enhetNr: '2', navn: 'NAV Ytelse', type: 'YTA' },
       { enhetNr: '1', navn: 'NAV Arbeid', type: 'ALS' },
     ]);
+  });
+
+  describe('resolveNavUnits', () => {
+    it.each([undefined, []])('uses all units for unspecified or empty types: %s', (types) => {
+      expect(resolveNavUnits(units, types)).toEqual([units[1], units[0]]);
+    });
+
+    it('keeps an empty successful result empty', () => {
+      expect(resolveNavUnits([], ['ALS'])).toEqual([]);
+    });
   });
 });

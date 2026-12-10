@@ -1,6 +1,7 @@
-import { dateUtils, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { useEffect, useMemo, useState } from 'react';
 import Alert from '../../components/alert/Alert';
+import DownloadPdfButton from '../../components/download-pdf-button/DownloadPdfButton';
 import NavUnitSelect from '../../components/nav-unit-select/NavUnitSelect';
 import { useNavUnits } from '../../components/nav-unit-select/useNavUnits';
 import { useApplication } from '../../context/application/ApplicationContext';
@@ -11,9 +12,9 @@ import {
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
 import { useSubmissionState } from '../../context/state/SubmissionStateContext';
+import { createPdfFileName } from '../../utils/pdfFileName';
 import { useIntegration } from '../context/integration/IntegrationContext';
 import styles from './ApplicationDownloadSection.module.css';
-import DownloadPdfButton from './DownloadPdfButton';
 
 interface Props {
   documentType: 'application' | 'application-with-cover-page';
@@ -33,16 +34,15 @@ const ApplicationDownloadSection = ({ documentType }: Props) => {
   const requiresNavUnit =
     documentType === 'application-with-cover-page' && form.properties.enhetMaVelgesVedPapirInnsending === true;
   const {
-    allUnits,
     units: filteredNavUnits,
+    availableUnits: navUnits,
     error: navUnitFetchError,
     loading: navUnitsLoading,
   } = useNavUnits({
     enabled: requiresNavUnit,
     unitTypes: form.properties.enhetstyper,
   });
-  const navUnits = filteredNavUnits?.length ? filteredNavUnits : allUnits;
-  const fileName = useMemo(() => `${form.path}-${dateUtils.toLocaleDate().replace(/\./g, '')}.pdf`, [form.path]);
+  const fileName = useMemo(() => createPdfFileName(form.path), [form.path]);
 
   useEffect(() => {
     if (requiresNavUnit && !navUnitsLoading && !navUnitFetchError && filteredNavUnits?.length === 0) {

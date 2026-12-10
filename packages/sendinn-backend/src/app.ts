@@ -1,4 +1,9 @@
-import { correlator, errorHandler, rateLimiter } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  correlator,
+  errorHandler,
+  jsonParseErrorHandler,
+  rateLimiter,
+} from '@navikt/skjemadigitalisering-shared-backend';
 import express from 'express';
 import mustacheExpress from 'mustache-express';
 import { config } from './config/config';
@@ -10,11 +15,15 @@ import internalRouter from './routers/internal';
 const MS_ONE_MINUTE = 60 * 1000;
 
 const createApp = () => {
+  // Match everything except internal, assets and api
+  const noApiAssetsInternalRegex = /^(?!.*\/(internal|assets|api)\/).*$/;
+
   const app = express();
   // Keep the existing one-hop proxy trust setting until the proxy chain is verified in #2271.
   app.set('trust proxy', 1);
   app.use(correlator());
   app.use(express.json({ limit: '1mb' }));
+  app.use(jsonParseErrorHandler);
   app.set('views', buildDirectory);
   app.set('view engine', 'mustache');
   app.engine('html', mustacheExpress());
@@ -27,8 +36,7 @@ const createApp = () => {
   sendinnRouter.use('/api', publicRateLimiter, apiRouter);
   // path /internal is not publicly exposed, see https://doc.nais.io/clusters/gcp/#prod-gcp-ingresses
   sendinnRouter.use('/internal', internalRouter);
-  // Index rendering calls Texas introspection and the decorator
-  sendinnRouter.get('/{*path}', publicRateLimiter, renderIndex);
+  sendinnRouter.get(noApiAssetsInternalRegex, publicRateLimiter, renderIndex);
 
   app.use(config.basePath, sendinnRouter);
   app.use(errorHandler);
