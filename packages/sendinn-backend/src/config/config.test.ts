@@ -81,6 +81,8 @@ describe('Sendinn configuration', () => {
         NAIS_TOKEN_EXCHANGE_ENDPOINT: 'https://texas.example.com/exchange',
         NAIS_TOKEN_ENDPOINT: 'https://texas.example.com/token',
         INNSENDING_API_AUDIENCE: 'test-audience',
+        SUBMISSION_METHODS: 'paper',
+        FYLLUT_ETTERSENDING_URL: 'https://fyllut-ettersending.example.com/fyllut-ettersending',
       }).forEach(([name, value]) => vi.stubEnv(name, value));
 
       const { config } = await import('./config');
@@ -97,5 +99,43 @@ describe('Sendinn configuration', () => {
     const { config } = await import('./config');
 
     expect(config.skjemabyggingProxyDevToken).toBeUndefined();
+  });
+
+  it.each([
+    ['', []],
+    ['paper', ['paper']],
+    ['digitalnologin', ['digitalnologin']],
+    ['paper, digitalnologin, paper', ['paper', 'digitalnologin']],
+  ])('parses SUBMISSION_METHODS=%j as %j', async (value, expected) => {
+    vi.stubEnv('SUBMISSION_METHODS', value);
+    const { config } = await import('./config');
+
+    expect(config.submissionMethods).toEqual(expected);
+  });
+
+  it.each(['digital', 'PAPER', 'paper,', ',paper'])('rejects invalid SUBMISSION_METHODS %j', async (value) => {
+    vi.stubEnv('SUBMISSION_METHODS', value);
+
+    await expect(import('./config')).rejects.toThrow(/SUBMISSION_METHODS/);
+  });
+
+  it('requires SUBMISSION_METHODS outside development and test', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('FORMS_API_URL', 'https://forms-api.example.com');
+    vi.stubEnv('NORG2_URL', 'https://norg2.example.com');
+    vi.stubEnv('SENDINN_CONTENT_SOURCE', 'published');
+    vi.stubEnv('SUBMISSION_METHODS', undefined);
+
+    await expect(import('./config')).rejects.toThrow('Missing required environment variable: SUBMISSION_METHODS');
+  });
+
+  it('normalizes trailing slashes on FYLLUT_ETTERSENDING_URL and rejects non-http URLs', async () => {
+    vi.stubEnv('FYLLUT_ETTERSENDING_URL', 'https://www.nav.no/fyllut-ettersending///');
+    const { config } = await import('./config');
+    expect(config.fyllutEttersendingUrl).toBe('https://www.nav.no/fyllut-ettersending');
+
+    vi.resetModules();
+    vi.stubEnv('FYLLUT_ETTERSENDING_URL', 'javascript:alert(1)');
+    await expect(import('./config')).rejects.toThrow(/FYLLUT_ETTERSENDING_URL/);
   });
 });

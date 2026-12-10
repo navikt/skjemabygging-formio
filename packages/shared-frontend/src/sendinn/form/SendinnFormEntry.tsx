@@ -1,7 +1,9 @@
 import {
   normalizeAttachmentCodeFilter,
   sendinnEntryUtils,
+  SendinnFrontendConfig,
   sendinnLanguageUtils,
+  sendinnSubmissionMethodUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { useMemo } from 'react';
 import { useLocation } from 'react-router';
@@ -14,7 +16,11 @@ import { RuntimeServicesProvider } from '../../context/runtime-services/RuntimeS
 import { SubmissionStateProvider } from '../../context/state/SubmissionStateContext';
 import FormValidationProvider from '../../form-components/page-validation/FormValidationProvider';
 import { SendinnFormRouter } from '../journey/SendinnFormRouter';
+import { JourneyPlaceholder } from '../JourneyPlaceholder';
 import { LoadSendinnForm } from '../SendinnServices';
+import { SendinnExternalRedirect } from '../submission-method/SendinnExternalRedirect';
+import { SendinnMethodSelection } from '../submission-method/SendinnMethodSelection';
+import { SendinnMethodUnavailablePage } from '../submission-method/SendinnMethodUnavailablePage';
 import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
 
 interface Props {
@@ -25,7 +31,38 @@ interface Props {
 }
 
 const LoadedForm = () => {
-  const { form } = useSendinnForm();
+  const { search } = useLocation();
+  const { config } = useAppConfig<SendinnFrontendConfig>();
+  const { form, submissionMethods } = useSendinnForm();
+  const outcome = sendinnSubmissionMethodUtils.resolveMethodOutcome(
+    new URLSearchParams(search).getAll('sub'),
+    submissionMethods,
+  );
+
+  if (outcome.action === 'unavailable') {
+    return <SendinnMethodUnavailablePage />;
+  }
+  if (outcome.action === 'redirect') {
+    const targetUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
+      config.fyllutEttersendingUrl,
+      form.path,
+      search,
+    );
+    return <SendinnExternalRedirect url={targetUrl} />;
+  }
+  if (outcome.action === 'choose') {
+    return (
+      <SendinnMethodSelection
+        form={form}
+        methods={outcome.methods}
+        fyllutEttersendingUrl={config.fyllutEttersendingUrl}
+      />
+    );
+  }
+  if (outcome.method === 'digitalnologin') {
+    return <JourneyPlaceholder journey="form" />;
+  }
+
   return (
     <FormDefinitionProvider form={form} submissionMethod="paper">
       <FormValidationProvider>

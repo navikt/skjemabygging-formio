@@ -1,4 +1,8 @@
 import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  type SendinnEnabledSubmissionMethod,
+  sendinnSubmissionMethodUtils,
+} from '@navikt/skjemadigitalisering-shared-domain';
 import dotenv from 'dotenv';
 import { logger } from '../logger';
 
@@ -37,6 +41,41 @@ const readContentSource = (): ContentSource => {
   return source;
 };
 
+const readSubmissionMethods = (): SendinnEnabledSubmissionMethod[] => {
+  const raw = process.env.SUBMISSION_METHODS ?? (isDevelopment || isTest ? 'paper' : undefined);
+  if (raw === undefined) {
+    return failConfiguration('Missing required environment variable: SUBMISSION_METHODS');
+  }
+  if (raw.trim() === '') {
+    return [];
+  }
+  const methods: SendinnEnabledSubmissionMethod[] = [];
+  for (const part of raw.split(',')) {
+    const method = part.trim();
+    if (!sendinnSubmissionMethodUtils.isSendinnEnabledSubmissionMethod(method)) {
+      return failConfiguration("SUBMISSION_METHODS must contain only 'paper' and/or 'digitalnologin'");
+    }
+    if (!methods.includes(method)) {
+      methods.push(method);
+    }
+  }
+  return methods;
+};
+
+const readFyllutEttersendingUrl = (): string => {
+  const value = env('FYLLUT_ETTERSENDING_URL', 'https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending');
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return failConfiguration('FYLLUT_ETTERSENDING_URL must be an http or https URL');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return failConfiguration('FYLLUT_ETTERSENDING_URL must be an http or https URL');
+  }
+  return value.replace(/\/+$/, '');
+};
+
 const config = {
   port: parseInt(process.env.PORT || '8083'),
   basePath: '/sendinn',
@@ -49,6 +88,8 @@ const config = {
   formsApiUrl: env('FORMS_API_URL', 'https://forms-api.intern.dev.nav.no'),
   norg2Url: env('NORG2_URL', 'https://norg2.dev.intern.nav.no'),
   contentSource: readContentSource(),
+  submissionMethods: readSubmissionMethods(),
+  fyllutEttersendingUrl: readFyllutEttersendingUrl(),
   skjemabyggingProxyUrl: env('SKJEMABYGGING_PROXY_URL', 'https://skjemabygging-proxy.dev-fss-pub.nais.io'),
   skjemabyggingProxyTarget: `api://${env('SKJEMABYGGING_PROXY_CLIENT_ID', '95170319-b4d7-4190-8271-118ed19bafbf')}/.default`,
   // Mock runs ignore a pre-generated token from .env and get the token from the Texas mock instead.

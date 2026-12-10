@@ -34,3 +34,7 @@ export interface ByggerFrontendConfig extends SharedFrontendConfig {
   user?: ByggerFrontendUser;
   mellomlagringDurationDays: string;
 }
+
+export interface SendinnFrontendConfig extends SharedFrontendConfig {
+  fyllutEttersendingUrl: string;
+}

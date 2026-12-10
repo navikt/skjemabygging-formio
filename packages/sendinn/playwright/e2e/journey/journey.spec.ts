@@ -23,7 +23,7 @@ test.describe('Generated paper journey', () => {
     page.on('request', (request) => {
       if (request.url().includes('/api/forms/')) loads += 1;
     });
-    await page.goto('/sendinn/journey?filter=N1&sub=digital');
+    await page.goto('/sendinn/journey?filter=N1&sub=paper');
     await expect(page).toHaveURL(
       (url) => url.pathname === '/sendinn/journey/innsender' && !url.searchParams.has('step'),
     );
@@ -77,7 +77,7 @@ test.describe('Generated paper journey', () => {
         url.pathname === '/sendinn/journey/send-i-posten' &&
         !url.searchParams.has('step') &&
         url.searchParams.get('filter') === 'N1' &&
-        url.searchParams.get('sub') === 'digital',
+        url.searchParams.get('sub') === 'paper',
     );
     expect(loads).toBe(1);
     await page.goBack();

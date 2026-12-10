@@ -8,7 +8,7 @@ const isFormRequest = (responseUrl: string, lang: string) => {
 };
 
 test.describe('Paper form loading', () => {
-  test('loads the canonical form from the backend with the normalized filter and ignores sub', async ({ page }) => {
+  test('loads the canonical form from the backend with the normalized filter without sending sub', async ({ page }) => {
     let releaseLoading: () => void = () => {};
     const loading = new Promise<void>((resolve) => {
       releaseLoading = resolve;
@@ -19,7 +19,7 @@ test.describe('Paper form loading', () => {
     });
     const requested = page.waitForRequest((request) => request.url().includes('/sendinn/api/forms/formloading?'));
     const loaded = page.waitForResponse((response) => response.url().includes('/sendinn/api/forms/formloading?'));
-    await page.goto('/sendinn/formloading?sub=digital&filter=%20N2,N1%20&filter=N2&lang=en');
+    await page.goto('/sendinn/formloading?sub=paper&filter=%20N2,N1%20&filter=N2&lang=en');
     await requested;
     await expect(
       page.getByRole('heading', {
@@ -61,10 +61,13 @@ test.describe('Paper form loading', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
   });
 
-  test('does not open a paper-disabled form even with sub=paper', async ({ page, mockEndpoint }) => {
+  test('shows method unavailable when sub=paper is requested on a paper-disabled form', async ({
+    page,
+    mockEndpoint,
+  }) => {
     await mockEndpoint('formsApi.form', 'paper-disabled');
     await page.goto('/sendinn/formloading?sub=paper');
-    await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1, name: 'Innsendingsmåten er ikke tilgjengelig' })).toBeFocused();
   });
 
   test('keeps a correlated upstream outage distinct from unavailable and recovers on reload', async ({

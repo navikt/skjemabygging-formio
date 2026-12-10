@@ -1,4 +1,4 @@
-import { attachment, form, getMockTranslationsFromForm, panel, textField } from '@mocks/builders/form';
+import { attachment, form, formProperties, getMockTranslationsFromForm, panel, textField } from '@mocks/builders/form';
 
 const formLoadingForm = () =>
   form({
@@ -7,6 +7,7 @@ const formLoadingForm = () =>
     path: 'formloading',
     status: 'published',
     publishedLanguages: ['en'],
+    properties: formProperties({ formNumber: 'NAV 12-34.56', subsequentSubmissionTypes: ['PAPER'] }),
     components: [
       panel({
         title: 'Application questions',

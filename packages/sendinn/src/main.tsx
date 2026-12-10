@@ -1,6 +1,6 @@
 import '@navikt/ds-css/dist/index.css';
 import { Theme } from '@navikt/ds-react';
-import { SharedFrontendConfig } from '@navikt/skjemadigitalisering-shared-domain';
+import { SendinnFrontendConfig } from '@navikt/skjemadigitalisering-shared-domain';
 import {
   AppConfigProvider,
   ErrorPage,
@@ -19,7 +19,7 @@ const baseUrl = '/sendinn';
 const services = createSendinnServices({ baseUrl, http });
 const root = createRoot(document.getElementById('root')!);
 
-const renderApp = (config: SharedFrontendConfig) =>
+const renderApp = (config: SendinnFrontendConfig) =>
   root.render(
     <StrictMode>
       <Theme theme="light">
@@ -45,7 +45,7 @@ const renderBootstrapError = () =>
   );
 
 http
-  .get<SharedFrontendConfig>(`${baseUrl}/api/config`)
+  .get<SendinnFrontendConfig>(`${baseUrl}/api/config`)
   .then(renderApp)
   .catch((error) => {
     console.error(`Could not fetch config from server: ${error}`);

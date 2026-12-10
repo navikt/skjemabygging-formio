@@ -31,7 +31,10 @@ const createForm = (): FormWithLanguages => ({
 describe('createSendinnFormService', () => {
   const getForm = vi.fn();
   const getTranslations = vi.fn();
-  const service = createSendinnFormService({ contentService: { getForm, getTranslations } });
+  const service = createSendinnFormService({
+    contentService: { getForm, getTranslations },
+    enabledSubmissionMethods: ['paper'],
+  });
   const request: SendinnFormRequest = { formPath: 'nav123456', language: 'nb', attachmentFilter: [] };
 
   beforeEach(() => {
@@ -40,9 +43,10 @@ describe('createSendinnFormService', () => {
     getTranslations.mockResolvedValue({ 'First document': { en: 'First translated document' } });
   });
 
-  it('returns the paper form with the requested language, translations and publication metadata', async () => {
+  it('returns the paper form with available submission methods, language, translations and publication metadata', async () => {
     const source = createForm();
     source.properties.submissionTypes = ['DIGITAL'];
+    source.properties.subsequentSubmissionTypes = ['PAPER', 'DIGITAL', 'DIGITAL_NO_LOGIN'];
     getForm.mockResolvedValue(source);
 
     const result = await service.getForm({ ...request, language: 'en', attachmentFilter: ['N2'] });
@@ -51,6 +55,7 @@ describe('createSendinnFormService', () => {
       language: 'en',
       languages: ['nb', 'en'],
       attachmentFilter: ['N2'],
+      submissionMethods: ['digital', 'paper'],
       translations: { 'First document': { en: 'First translated document' } },
       form: {
         revision: 3,
@@ -61,15 +66,42 @@ describe('createSendinnFormService', () => {
     });
   });
 
-  it.each([['DIGITAL'], 'PAPER'] as const)('rejects source subsequentSubmissionTypes %j', async (types) => {
-    const form = createForm();
-    form.properties.submissionTypes = ['PAPER'];
-    Object.assign(form.properties, { subsequentSubmissionTypes: types });
-    getForm.mockResolvedValue(form);
+  it('returns empty submissionMethods when all permitted methods are switched off by release control', async () => {
+    const source = createForm();
+    source.properties.subsequentSubmissionTypes = ['DIGITAL_NO_LOGIN'];
+    getForm.mockResolvedValue(source);
 
-    await expect(service.getForm(request)).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
-    expect(getTranslations).not.toHaveBeenCalled();
+    const result = await service.getForm(request);
+
+    expect(result.submissionMethods).toEqual([]);
   });
+
+  it('includes digitalnologin when both form and release control enable it', async () => {
+    const noLoginService = createSendinnFormService({
+      contentService: { getForm, getTranslations },
+      enabledSubmissionMethods: ['paper', 'digitalnologin'],
+    });
+    const source = createForm();
+    source.properties.subsequentSubmissionTypes = ['DIGITAL_NO_LOGIN'];
+    getForm.mockResolvedValue(source);
+
+    const result = await noLoginService.getForm(request);
+
+    expect(result.submissionMethods).toEqual(['digitalnologin']);
+  });
+
+  it.each([[], ['STATIC_PDF'], 'PAPER'] as const)(
+    'rejects source subsequentSubmissionTypes %j with NOT_FOUND',
+    async (types) => {
+      const form = createForm();
+      form.properties.submissionTypes = ['PAPER'];
+      Object.assign(form.properties, { subsequentSubmissionTypes: types });
+      getForm.mockResolvedValue(form);
+
+      await expect(service.getForm(request)).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
+      expect(getTranslations).not.toHaveBeenCalled();
+    },
+  );
 
   it('falls back to Bokmål for an unpublished language without requesting its translations', async () => {
     const result = await service.getForm({ ...request, language: 'nn' });

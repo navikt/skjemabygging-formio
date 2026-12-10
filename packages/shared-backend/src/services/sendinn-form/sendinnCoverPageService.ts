@@ -1,6 +1,7 @@
 import {
   formsApiTranslationUtils,
   normalizeAttachmentCodeFilter,
+  ResponseError,
   SendinnCoverPageRequest,
   SendinnCoverPageResult,
   submissionUtils,
@@ -23,12 +24,15 @@ const createSendinnCoverPageService = ({
   recipientService: Pick<RecipientService, 'getRecipient'>;
 }): SendinnCoverPageService => {
   const downloadCoverPage: SendinnCoverPageService['downloadCoverPage'] = async (request, accessToken) => {
-    const { form, language, translations } = await formService.getForm({
+    const { form, language, translations, submissionMethods } = await formService.getForm({
       formPath: request.formPath,
       revision: request.revision,
       language: request.language,
       attachmentFilter: normalizeAttachmentCodeFilter(request.attachmentFilter),
     });
+    if (!submissionMethods.includes('paper')) {
+      throw new ResponseError('NOT_FOUND', 'Paper subsequent submission is unavailable');
+    }
     const translate = formsApiTranslationUtils.createTranslate(translations, language);
     const recipient = await recipientService.getRecipient({ recipientId: form.properties.mottaksadresseId });
     const data = coverPageMapper.createDownloadDataFromSubmission({
