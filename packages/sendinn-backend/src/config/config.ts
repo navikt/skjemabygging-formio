@@ -2,6 +2,7 @@ import { type ContentSource, isContentSource } from '@navikt/skjemadigitaliserin
 import {
   type SendinnEnabledSubmissionMethod,
   sendinnSubmissionMethodUtils,
+  stringUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import dotenv from 'dotenv';
 import { logger } from '../logger';
@@ -73,7 +74,7 @@ const readFyllutEttersendingUrl = (): string => {
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
     return failConfiguration('FYLLUT_ETTERSENDING_URL must be an http or https URL');
   }
-  return value.replace(/\/+$/, '');
+  return stringUtils.trimTrailingSlashes(value);
 };
 
 const config = {

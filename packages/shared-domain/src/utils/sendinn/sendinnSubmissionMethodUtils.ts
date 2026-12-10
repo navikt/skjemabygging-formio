@@ -1,4 +1,5 @@
 import { SendinnEnabledSubmissionMethod, SendinnSubmissionMethod } from '../../models';
+import { stringUtils } from '../string';
 
 type SendinnMethodOutcome =
   | { action: 'start'; method: SendinnEnabledSubmissionMethod }
@@ -67,7 +68,7 @@ const resolveMethodOutcome = (
 };
 
 const buildFyllutEttersendingUrl = (baseUrl: string, formPath: string, search: string): string =>
-  `${baseUrl.replace(/\/+$/, '')}/${encodeURIComponent(formPath)}${search}`;
+  `${stringUtils.trimTrailingSlashes(baseUrl)}/${encodeURIComponent(formPath)}${search}`;
 
 const sendinnSubmissionMethodUtils = {
   buildFyllutEttersendingUrl,
