@@ -18,7 +18,7 @@ test.describe('Submission method selection and release control', () => {
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Log in and submit digitally' })).toHaveAttribute(
       'href',
-      `${FYLLUT_ETTERSENDING_BASE}/submissionmethodmulti?filter=M1&lang=en`,
+      `${FYLLUT_ETTERSENDING_BASE}/submissionmethodmulti?filter=M1&lang=en&sub=digital`,
     );
     await expect(page.getByRole('link', { name: 'Send by post' })).toBeVisible();
     await expect(page.getByRole('link', { name: /without logging in|Cannot log in/i })).toHaveCount(0);
@@ -60,7 +60,7 @@ test.describe('Submission method selection and release control', () => {
     await expect(page).toHaveURL(`${FYLLUT_ETTERSENDING_BASE}/submissionmethodmulti?sub=digital&filter=M1&lang=en`);
 
     await page.goto('/sendinn/submissionmethoddigitalonly?filter=M1');
-    await expect(page).toHaveURL(`${FYLLUT_ETTERSENDING_BASE}/submissionmethoddigitalonly?filter=M1`);
+    await expect(page).toHaveURL(`${FYLLUT_ETTERSENDING_BASE}/submissionmethoddigitalonly?filter=M1&sub=digital`);
   });
 
   test('shows method unavailable for disallowed, switched-off, unknown sub, or no enabled methods', async ({

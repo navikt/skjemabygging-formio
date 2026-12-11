@@ -14,6 +14,7 @@ import { SendinnRuntimeServices } from '../../context/runtime-services/RuntimeSe
 import { RuntimeServicesProvider } from '../../context/runtime-services/RuntimeServicesContext';
 import { SubmissionStateProvider } from '../../context/state/SubmissionStateContext';
 import FormValidationProvider from '../../form-components/page-validation/FormValidationProvider';
+import { updateSearch } from '../../utils/searchParams';
 import { SendinnFormRouter } from '../journey/SendinnFormRouter';
 import { JourneyPlaceholder } from '../JourneyPlaceholder';
 import { LoadSendinnForm } from '../SendinnServices';
@@ -44,7 +45,7 @@ const LoadedForm = () => {
   const digitalUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
     config.fyllutEttersendingUrl,
     form.path,
-    search,
+    updateSearch(search, { sub: 'digital' }),
   );
   if (outcome.action === 'redirect') {
     return <SendinnExternalRedirect url={digitalUrl} />;
