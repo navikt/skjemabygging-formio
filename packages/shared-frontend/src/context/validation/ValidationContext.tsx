@@ -344,19 +344,14 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
     [errorSummaryScope],
   );
 
-  const resolvePageKey = useCallback(
-    (submissionPath: string, pageKey?: string) =>
-      pageKey ??
-      externalErrors[submissionPath]?.pageKey ??
-      [...fieldsByPageRef.current.entries()].find(([, fields]) =>
-        [...fields.keys()].some((statePath) => isSameOrChildPath(statePath, submissionPath)),
-      )?.[0],
-    [externalErrors],
-  );
-
   const setExternalError = useCallback(
-    (submissionPath: string, message?: string, pageKey?: string) => {
-      const inferredPageKey = resolvePageKey(submissionPath, pageKey);
+    (submissionPath: string, message?: string, pageKey?: string, scope: 'field' | 'page' = 'page') => {
+      const inferredPageKey =
+        pageKey ??
+        externalErrors[submissionPath]?.pageKey ??
+        [...fieldsByPageRef.current.entries()].find(([, fields]) =>
+          [...fields.keys()].some((statePath) => isSameOrChildPath(statePath, submissionPath)),
+        )?.[0];
       setExternalErrors((previous) => {
         if (!message) {
           if (!(submissionPath in previous)) {
@@ -374,24 +369,17 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
       if (inferredPageKey) {
         schedulePageValidation(inferredPageKey);
       }
-    },
-    [resolvePageKey, schedulePageValidation],
-  );
-  const showPageErrors = useCallback(
-    (submissionPath: string, pageKey?: string) => {
-      const inferredPageKey = resolvePageKey(submissionPath, pageKey);
-      if (!inferredPageKey) {
-        return;
+      if (message && inferredPageKey && scope === 'page') {
+        setPagesWithErrors((previous) => {
+          const next = togglePageInSet(previous, inferredPageKey, true);
+          pagesWithErrorsRef.current = next;
+          return next;
+        });
+        queuePageValidation(inferredPageKey);
+        setErrorSummaryScope({ type: 'page', pageKey: inferredPageKey });
       }
-      setPagesWithErrors((previous) => {
-        const next = togglePageInSet(previous, inferredPageKey, true);
-        pagesWithErrorsRef.current = next;
-        return next;
-      });
-      queuePageValidation(inferredPageKey);
-      setErrorSummaryScope({ type: 'page', pageKey: inferredPageKey });
     },
-    [queuePageValidation, resolvePageKey],
+    [externalErrors, queuePageValidation, schedulePageValidation],
   );
   const getExternalError = useCallback(
     (submissionPath: string) => externalErrors[submissionPath]?.message,
@@ -417,7 +405,6 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
       isErrorSummaryVisibleForAllPages,
       schedulePageValidation,
       setExternalError,
-      showPageErrors,
       getExternalError,
     }),
     [
@@ -434,7 +421,6 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
       resetPageFields,
       schedulePageValidation,
       setExternalError,
-      showPageErrors,
       errorSummaryFocusRequest,
       unregisterField,
       updateFieldValue,

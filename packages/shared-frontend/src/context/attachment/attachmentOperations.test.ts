@@ -57,7 +57,6 @@ const setup = () => {
     deleteAllFiles: vi.fn<AttachmentService['deleteAllFiles']>().mockResolvedValue(undefined),
   };
   const setExternalError = vi.fn();
-  const showPageErrors = vi.fn();
   const getApplication = vi
     .fn<() => Promise<AttachmentApplication>>()
     .mockResolvedValue({ type: 'draft', id: 'draft' });
@@ -73,7 +72,6 @@ const setup = () => {
     store,
     translate: (text) => text ?? '',
     setExternalError,
-    showPageErrors,
     uploadsInProgress: progress,
     setUploadsInProgress: (next) => {
       progress = typeof next === 'function' ? next(progress) : next;
@@ -81,7 +79,7 @@ const setup = () => {
     pendingUploads: { current: new Map() },
     generation: { current: 0 },
   });
-  return { actions, service, store, setExternalError, showPageErrors, getApplication, getProgress: () => progress };
+  return { actions, service, store, setExternalError, getApplication, getProgress: () => progress };
 };
 
 describe('attachment operations', () => {
@@ -102,12 +100,11 @@ describe('attachment operations', () => {
     expect(store.getValue()).toEqual({ ...initial, files: [] });
   });
   it('keeps file references after failed deletion', async () => {
-    const { actions, service, store, setExternalError, showPageErrors } = setup();
+    const { actions, service, store, setExternalError } = setup();
     service.deleteFile.mockRejectedValue(new Error('Unavailable'));
     await actions.handleDeleteFile('doc', 'file-1', { name: 'document.pdf', size: 123 }, 'documentation');
     expect(store.getValue()).toBe(initial);
-    expect(setExternalError).toHaveBeenLastCalledWith('documentation.doc.files', expect.any(String), undefined);
-    expect(showPageErrors).toHaveBeenLastCalledWith('documentation.doc.files', undefined);
+    expect(setExternalError).toHaveBeenLastCalledWith('documentation.doc.files', expect.any(String), undefined, 'page');
   });
 
   it('discards late uploads after clear and restore instead of resurrecting them', async () => {

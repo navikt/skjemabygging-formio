@@ -13,7 +13,6 @@ const noValidationActions: ValidationActions = {
   hideErrorSummary: () => undefined,
   schedulePageValidation: () => undefined,
   setExternalError: () => undefined,
-  showPageErrors: () => undefined,
 };
 const noValidationSubscription = () => () => undefined;
 const noErrors: FieldError[] = [];
@@ -28,7 +27,6 @@ const createValidationActions = (store: ValidationStore): ValidationActions => (
   hideErrorSummary: (...args) => store.getValue().hideErrorSummary(...args),
   schedulePageValidation: (...args) => store.getValue().schedulePageValidation(...args),
   setExternalError: (...args) => store.getValue().setExternalError(...args),
-  showPageErrors: (...args) => store.getValue().showPageErrors(...args),
 });
 
 const useValidationErrorAccess = () => {

@@ -14,7 +14,7 @@ import { FieldStateStore } from '../state/StateContext';
 import type { ValidationActions } from '../validation/validationContextTypes';
 import { createAttachmentOperationGuard } from './attachmentOperationGuard';
 import { createAttachmentSubmissionActions } from './attachmentSubmission';
-import { AttachmentHost, AttachmentUploadContextType } from './attachmentUploadTypes';
+import { AttachmentErrorType, AttachmentHost, AttachmentUploadContextType } from './attachmentUploadTypes';
 import { normalizeAttachmentDownloadBlob, normalizeAttachmentDownloadFileName } from './attachmentUploadUtils';
 import { validateFileUpload } from './attachmentValidation';
 import { createUploadProgressActions, UploadsInProgress } from './uploadProgress';
@@ -24,7 +24,6 @@ interface AttachmentOperationsInput {
   store: FieldStateStore;
   translate: TranslateFunction;
   setExternalError: ValidationActions['setExternalError'];
-  showPageErrors: ValidationActions['showPageErrors'];
   uploadsInProgress: UploadsInProgress;
   setUploadsInProgress: Dispatch<SetStateAction<UploadsInProgress>>;
   pendingUploads: { current: Map<symbol, PendingAttachmentUpload> };
@@ -41,7 +40,6 @@ const createAttachmentOperations = ({
   store,
   translate,
   setExternalError,
-  showPageErrors,
   uploadsInProgress,
   setUploadsInProgress,
   pendingUploads,
@@ -51,14 +49,20 @@ const createAttachmentOperations = ({
   const submissionActions = createAttachmentSubmissionActions(store, host.getAllAttachments);
   const uploadProgressActions = createUploadProgressActions(setUploadsInProgress);
 
-  const setTitleError = (attachmentId: string, message: string, pageKey?: string, submissionPath?: string) => {
-    setExternalError(attachmentFieldPath(submissionPath, attachmentId, 'title'), translate(message), pageKey);
-  };
-
-  const addFileError = (attachmentId: string, message: string, pageKey?: string, submissionPath?: string) => {
-    const path = attachmentFieldPath(submissionPath, attachmentId, 'files');
-    setExternalError(path, translate(message), pageKey);
-    showPageErrors(path, pageKey);
+  const addError = (
+    attachmentId: string,
+    message: string,
+    type: AttachmentErrorType,
+    pageKey?: string,
+    submissionPath?: string,
+  ) => {
+    const field = type === 'VALUE' ? 'value' : type === 'TITLE' ? 'title' : 'files';
+    setExternalError(
+      attachmentFieldPath(submissionPath, attachmentId, field),
+      translate(message),
+      pageKey,
+      type === 'TITLE' ? 'field' : 'page',
+    );
   };
 
   const removeError = (attachmentId: string, submissionPath?: string) => {
@@ -95,7 +99,7 @@ const createAttachmentOperations = ({
       );
       if (invalidAttachmentSize) {
         uploadProgressActions.removeFileInProgress(attachmentId, uploadProgressActions.fileIdentifier(file));
-        addFileError(attachmentId, invalidAttachmentSize, pageKey, submissionPath);
+        addError(attachmentId, invalidAttachmentSize, 'FILE', pageKey, submissionPath);
         return { status: 'invalid' as const };
       }
 
@@ -177,7 +181,7 @@ const createAttachmentOperations = ({
       if (isAuthenticationError(error)) {
         handleSessionExpired();
       } else if (isCurrent()) {
-        addFileError(attachmentId, translate(errorMessage), undefined, submissionPath);
+        addError(attachmentId, translate(errorMessage), 'FILE', undefined, submissionPath);
       }
 
       if (shouldRethrow) {
@@ -283,7 +287,7 @@ const createAttachmentOperations = ({
       if (isAuthenticationError(error)) {
         handleSessionExpired();
       } else {
-        addFileError('allFiles', translate(TEXTS.statiske.uploadFile.deleteAllFilesError));
+        addError('allFiles', translate(TEXTS.statiske.uploadFile.deleteAllFilesError), 'FILE');
       }
       throw error;
     }
@@ -302,7 +306,7 @@ const createAttachmentOperations = ({
   };
 
   return {
-    setTitleError,
+    addError,
     changeAttachmentValue,
     handleDeleteAllFiles,
     handleDeleteAllFilesForAttachment,
