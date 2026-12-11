@@ -246,7 +246,7 @@ test.describe('Submission Type', () => {
 
       await page.getByRole('link', { name: NO_LOGIN_LINK }).click();
 
-      await expect(page.getByRole('heading', { name: NO_LOGIN_LINK })).toBeVisible();
+      await expect(page.getByRole('heading', { name: NO_LOGIN_LINK })).toBeFocused();
       await expect(
         page.getByRole('heading', { name: 'Submission types paper digital and digital no login form' }),
       ).toBeVisible();
@@ -260,7 +260,7 @@ test.describe('Submission Type', () => {
       await expect(page.getByRole('heading', { name: NO_LOGIN_LINK })).toHaveCount(0);
       await expect(
         page.getByRole('heading', { name: 'Submission types paper digital and digital no login form' }),
-      ).toBeVisible();
+      ).toBeFocused();
       await expect(page.getByRole('link', { name: DIGITAL_LOGGED_IN_LINK })).toBeVisible();
       await expect(page.getByRole('link', { name: NO_LOGIN_LINK })).toBeVisible();
       await expect(page.getByRole('link', { name: DIGITAL_NO_LOGIN_LINK })).toHaveCount(0);
