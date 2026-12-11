@@ -224,7 +224,7 @@ describe('Attachments page', () => {
   });
 
   describe('Other attachments', () => {
-    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > requires a title to upload file
+    // Playwright: packages/fyllut/playwright/e2e/attachments-page/attachments-page.spec.ts | Attachments page (digital no login) > Other attachments > shows only the missing title on upload and validates the other attachments on next
     it('requires a title to upload file', () => {
       cy.findByRole('radiogroup', {
         name: 'Annen dokumentasjon Har du noen annen dokumentasjon du ønsker å legge ved?',
@@ -234,7 +234,7 @@ describe('Attachments page', () => {
       getOtherAttachment().within(() => {
         cy.findByRole('button', { name: TEXTS.statiske.uploadFile.selectFile }).click();
       });
-      cy.findAllByText(`Du må fylle ut: ${TEXTS.statiske.attachment.attachmentTitle}`).should('have.length', 2);
+      cy.findAllByText(`Du må fylle ut: ${TEXTS.statiske.attachment.attachmentTitle}`).should('have.length', 1);
       getOtherAttachment().within(() => {
         cy.findByLabelText(TEXTS.statiske.attachment.attachmentTitle).type('Vedleggstittel');
         uploadFileInCurrentScope('test.txt');

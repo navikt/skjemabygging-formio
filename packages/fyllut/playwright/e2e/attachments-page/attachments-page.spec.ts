@@ -267,7 +267,7 @@ test.describe('Attachments page (digital no login)', () => {
   });
 
   test.describe('Other attachments', () => {
-    test('requires a title to upload file', async ({ page }) => {
+    test('shows only the missing title on upload and validates the other attachments on next', async ({ page }) => {
       await page
         .getByRole('radiogroup', { name: 'Annen dokumentasjon Har du noen annen dokumentasjon du ønsker å legge ved?' })
         .getByRole('radio', { name: 'Jeg laster opp dette nå' })
@@ -275,7 +275,12 @@ test.describe('Attachments page (digital no login)', () => {
 
       const other = getOtherAttachment(page);
       await other.getByRole('button', { name: 'Velg fil', exact: true }).click();
-      await expect(page.getByText('Du må fylle ut: Gi vedlegget et beskrivende navn')).toHaveCount(2);
+      await expect(other.getByText('Du må fylle ut: Gi vedlegget et beskrivende navn')).toBeVisible();
+      const missingFile = 'Du må laste opp fil: Vedlegg med ett valg';
+      await expect(page.getByText(missingFile, { exact: true })).toHaveCount(0);
+
+      await nextStep(page);
+      await expect(page.getByRole('link', { name: missingFile, exact: true })).toBeVisible();
 
       await other.getByLabel('Gi vedlegget et beskrivende navn').fill('Vedleggstittel');
       await uploadFileInScope(page, other, 'test.txt');

@@ -20,7 +20,7 @@ interface ValidationContextValue {
   isErrorSummaryVisibleForPage: (pageKey: string) => boolean;
   isErrorSummaryVisibleForAllPages: () => boolean;
   schedulePageValidation: (pageKey: string) => void;
-  setExternalError: (submissionPath: string, message?: string, pageKey?: string) => void;
+  setExternalError: (submissionPath: string, message?: string, pageKey?: string, scope?: 'field' | 'page') => void;
   getExternalError: (submissionPath: string) => string | undefined;
 }
 

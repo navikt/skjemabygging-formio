@@ -345,7 +345,7 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
   );
 
   const setExternalError = useCallback(
-    (submissionPath: string, message?: string, pageKey?: string) => {
+    (submissionPath: string, message?: string, pageKey?: string, scope: 'field' | 'page' = 'page') => {
       const inferredPageKey =
         pageKey ??
         externalErrors[submissionPath]?.pageKey ??
@@ -369,7 +369,7 @@ const ValidationProvider = ({ children, initialPagesWithErrors, resolvePageField
       if (inferredPageKey) {
         schedulePageValidation(inferredPageKey);
       }
-      if (message && inferredPageKey) {
+      if (message && inferredPageKey && scope === 'page') {
         setPagesWithErrors((previous) => {
           const next = togglePageInSet(previous, inferredPageKey, true);
           pagesWithErrorsRef.current = next;
