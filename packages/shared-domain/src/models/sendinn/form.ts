@@ -1,5 +1,9 @@
+import { SubmissionMethod } from '../form';
 import { Form } from '../forms-api-form';
 import { FormsApiTranslationMap, TranslationLang } from '../translation';
+
+type SendinnSubmissionMethod = Exclude<SubmissionMethod, 'papernocoverpage'>;
+type SendinnEnabledSubmissionMethod = Extract<SubmissionMethod, 'paper' | 'digitalnologin'>;
 
 interface SendinnFormRequest {
   formPath: string;
@@ -14,6 +18,7 @@ interface SendinnFormResult {
   language: TranslationLang;
   translations: FormsApiTranslationMap;
   attachmentFilter: string[];
+  submissionMethods: SendinnSubmissionMethod[];
 }
 
-export type { SendinnFormRequest, SendinnFormResult };
+export type { SendinnEnabledSubmissionMethod, SendinnFormRequest, SendinnFormResult, SendinnSubmissionMethod };

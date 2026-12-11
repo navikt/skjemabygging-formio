@@ -408,5 +408,12 @@ export const statiske = {
       task: 'Send inn etterspurt dokumentasjon',
       taskLink: 'Send inn etterspurt dokumentasjon fra varsel',
     },
+    submissionMethod: {
+      paperDescription:
+        'Du lager en førsteside som du skriver ut og sender sammen med dokumentene i posten. Du trenger ikke å logge inn.',
+      digitalNoLoginDescription: 'Du laster opp dokumentene og sender dem digitalt uten å logge inn.',
+      unavailableTitle: 'Innsendingsmåten er ikke tilgjengelig',
+      unavailableMessage: 'Du kan ikke sende inn dokumentasjon på denne måten for dette skjemaet.',
+    },
   },
 };

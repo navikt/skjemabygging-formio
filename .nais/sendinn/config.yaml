@@ -74,6 +74,10 @@ spec:
   env:
     - name: SENDINN_CONTENT_SOURCE
       value: {{content-source}}
+    - name: SUBMISSION_METHODS
+      value: '{{submission-methods}}'
+    - name: FYLLUT_ETTERSENDING_URL
+      value: {{fyllut-ettersending-url}}
     - name: FORMS_API_URL
       value: http://forms-api.fyllut-sendinn
     - name: NORG2_URL

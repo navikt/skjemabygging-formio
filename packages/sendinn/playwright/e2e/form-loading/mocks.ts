@@ -1,16 +1,10 @@
 import { defineSpecMocks } from '@mocks/builders';
 import { formLoadingForm, formLoadingTranslations } from './forms/formloading';
 
-const paperDisabledForm = () => {
-  const form = formLoadingForm();
-  return { ...form, properties: { ...form.properties, subsequentSubmissionTypes: ['DIGITAL'] } };
-};
-
 export default defineSpecMocks({
   forms: [{ form: formLoadingForm(), translations: formLoadingTranslations() }],
   endpoints: {
     'formsApi.form': {
-      'paper-disabled': { json: paperDisabledForm() },
       revision: (req, res) => {
         const form = formLoadingForm();
         const revision = Number(req.query.revision);

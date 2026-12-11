@@ -4,11 +4,12 @@ import { ReportBugLink } from './actions/ReportBugLink';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ErrorPage } from './ErrorPage';
 import { ErrorPageLayout } from './ErrorPageLayout';
+import { MethodUnavailableContent } from './MethodUnavailableContent';
 import { navUrls } from './navUrls';
 import { NotFoundContent } from './NotFoundContent';
 import { ServerErrorContent } from './ServerErrorContent';
 import { SessionExpiredMessage } from './SessionExpiredMessage';
-import { UnavailablePage } from './UnavailablePage';
+import { MethodUnavailablePage, UnavailablePage } from './UnavailablePage';
 
 export type { ErrorContentProps } from './types';
 export {
@@ -16,6 +17,8 @@ export {
   ErrorPage,
   ErrorPageLayout,
   FrontPageButton,
+  MethodUnavailableContent,
+  MethodUnavailablePage,
   MyPageLink,
   navUrls,
   NotFoundContent,

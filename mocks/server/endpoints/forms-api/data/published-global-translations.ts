@@ -26,6 +26,21 @@ const en: Record<string, string> = {
   'Send inn etterspurt dokumentasjon fra varsel': 'Submit requested documentation from a notification',
   'Beklager, fant ikke siden': 'Sorry, we could not find the page',
   'Gå til forsiden': 'Go to the front page',
+  'Logg inn og send digitalt': 'Log in and submit digitally',
+  'Det er enklest og raskest å sende digitalt.': 'Submitting digitally is the easiest and fastest option.',
+  'Send digitalt uten å logge inn': 'Submit digitally without logging in',
+  'Du laster opp dokumentene og sender dem digitalt uten å logge inn.':
+    'Upload the documents and send them digitally without logging in.',
+  'Send i posten': 'Send by post',
+  'Du lager en førsteside som du skriver ut og sender sammen med dokumentene i posten. Du trenger ikke å logge inn.':
+    'You create a cover page to print and post with the documents. You do not need to log in.',
+  'Kan ikke logge inn': 'Cannot log in',
+  'Velg mellom å sende i posten eller å sende digitalt uten å logge inn.':
+    'Choose between sending by post or submitting digitally without logging in.',
+  'Send inn på en annen måte': 'Submit another way',
+  'Innsendingsmåten er ikke tilgjengelig': 'This submission method is unavailable',
+  'Du kan ikke sende inn dokumentasjon på denne måten for dette skjemaet.':
+    'You cannot submit documentation this way for this form.',
 };
 
 const nn: Record<string, string> = {
@@ -53,6 +68,21 @@ const nn: Record<string, string> = {
   'Send inn etterspurt dokumentasjon fra varsel': 'Send inn etterspurd dokumentasjon frå varsel',
   'Beklager, fant ikke siden': 'Beklagar, fann ikkje sida',
   'Gå til forsiden': 'Gå til framsida',
+  'Logg inn og send digitalt': 'Logg inn og send digitalt',
+  'Det er enklest og raskest å sende digitalt.': 'Det er enklast og raskast å sende digitalt.',
+  'Send digitalt uten å logge inn': 'Send digitalt utan å logge inn',
+  'Du laster opp dokumentene og sender dem digitalt uten å logge inn.':
+    'Du lastar opp dokumenta og sender dei digitalt utan å logge inn.',
+  'Send i posten': 'Send i posten',
+  'Du lager en førsteside som du skriver ut og sender sammen med dokumentene i posten. Du trenger ikke å logge inn.':
+    'Du lagar ei førsteside som du skriv ut og sender saman med dokumenta i posten. Du treng ikkje å logge inn.',
+  'Kan ikke logge inn': 'Kan ikkje logge inn',
+  'Velg mellom å sende i posten eller å sende digitalt uten å logge inn.':
+    'Vel mellom å sende i posten eller å sende digitalt utan å logge inn.',
+  'Send inn på en annen måte': 'Send inn på ein annan måte',
+  'Innsendingsmåten er ikke tilgjengelig': 'Innsendingsmåten er ikkje tilgjengeleg',
+  'Du kan ikke sende inn dokumentasjon på denne måten for dette skjemaet.':
+    'Du kan ikkje sende inn dokumentasjon på denne måten for dette skjemaet.',
 };
 
 const publishedGlobalTranslations: Record<string, Record<string, string>> = { en, nn };

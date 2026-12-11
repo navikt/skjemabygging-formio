@@ -1,8 +1,10 @@
 import {
   convertToSendinnPaperForm,
   ResponseError,
+  SendinnEnabledSubmissionMethod,
   SendinnFormRequest,
   SendinnFormResult,
+  sendinnSubmissionMethodUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { ContentService } from '../content';
 import { addTranslationDefaults } from '../translation/translationMapper';
@@ -13,8 +15,10 @@ interface SendinnFormService {
 
 const createSendinnFormService = ({
   contentService,
+  enabledSubmissionMethods,
 }: {
   contentService: Pick<ContentService, 'getForm' | 'getTranslations'>;
+  enabledSubmissionMethods: readonly SendinnEnabledSubmissionMethod[];
 }): SendinnFormService => {
   const getForm: SendinnFormService['getForm'] = async ({ formPath, revision, language, attachmentFilter }) => {
     const source = await contentService.getForm({ formPath, revision });
@@ -22,9 +26,18 @@ const createSendinnFormService = ({
       throw new ResponseError('SERVICE_UNAVAILABLE', 'Invalid form identity');
     }
     const subsequentSubmissionTypes = source.properties.subsequentSubmissionTypes;
-    if (!Array.isArray(subsequentSubmissionTypes) || !subsequentSubmissionTypes.includes('PAPER')) {
-      throw new ResponseError('NOT_FOUND', 'Paper subsequent submission is unavailable');
+    if (
+      sendinnSubmissionMethodUtils.resolveAvailableMethods(
+        subsequentSubmissionTypes,
+        sendinnSubmissionMethodUtils.allEnabledMethods,
+      ).length === 0
+    ) {
+      throw new ResponseError('NOT_FOUND', 'Subsequent submission is unavailable');
     }
+    const submissionMethods = sendinnSubmissionMethodUtils.resolveAvailableMethods(
+      subsequentSubmissionTypes,
+      enabledSubmissionMethods,
+    );
 
     const languages = source.languages;
     if (!languages?.includes('nb')) {
@@ -49,6 +62,7 @@ const createSendinnFormService = ({
       language: selectedLanguage,
       translations: addTranslationDefaults(formTranslations),
       attachmentFilter: [...attachmentFilter],
+      submissionMethods,
     };
   };
 

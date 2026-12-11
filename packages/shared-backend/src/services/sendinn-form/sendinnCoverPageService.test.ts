@@ -3,6 +3,7 @@ import {
   CoverPageDownloadType,
   Form,
   Recipient,
+  SendinnSubmissionMethod,
   Submission,
   SubmissionAddress,
   SubmissionAttachment,
@@ -70,7 +71,11 @@ const formRecipient: Recipient = {
   postalCode: '0607',
   postalName: 'Oslo',
 };
-const assemble = async (submission: Submission, properties: Partial<Form['properties']> = {}) => {
+const assemble = async (
+  submission: Submission,
+  properties: Partial<Form['properties']> = {},
+  submissionMethods: SendinnSubmissionMethod[] = ['paper'],
+) => {
   const form = convertToSendinnPaperForm(
     { ...source, properties: { ...source.properties, ...properties } },
     { attachmentFilter: [] },
@@ -84,6 +89,7 @@ const assemble = async (submission: Submission, properties: Partial<Form['proper
         language: 'en',
         translations: { 'First document': { en: 'Translated first' } },
         attachmentFilter: [],
+        submissionMethods,
       }),
     },
     coverPageService: {
@@ -120,5 +126,9 @@ describe('createSendinnCoverPageService', () => {
       postalCode: '0607',
       postalName: 'Oslo',
     });
+  });
+
+  it('rejects cover page download when paper submission is unavailable', async () => {
+    await expect(assemble(unidentified(), {}, ['digital'])).rejects.toMatchObject({ errorCode: 'NOT_FOUND' });
   });
 });
