@@ -33,7 +33,7 @@ const UploadButton = ({
   onSuccess,
 }: Props) => {
   const { translate } = useLanguage();
-  const { handleUploadFile, addError } = useAttachmentUpload();
+  const { handleUploadFile, setTitleError } = useAttachmentUpload();
   const scope = useOptionalValidationScope();
   const [loading, setLoading] = useState(false);
 
@@ -66,7 +66,7 @@ const UploadButton = ({
         maxSizeInBytes={maxFileSizeInBytes}
         onSelect={onSelect}
         onBlockedClick={
-          titleError ? () => addError(attachmentId, titleError, 'TITLE', scope?.pageKey, submissionPath) : undefined
+          titleError ? () => setTitleError(attachmentId, titleError, scope?.pageKey, submissionPath) : undefined
         }
       />
     </div>

@@ -11,7 +11,7 @@ const inertStore = { getValue: () => undefined, setValue: () => undefined, subsc
 const useAttachmentOperations = (host: AttachmentHost) => {
   const { translate } = useLanguage();
   const store = useOptionalFieldStateStore() ?? inertStore;
-  const { setExternalError } = useOptionalValidationActions();
+  const { setExternalError, showPageErrors } = useOptionalValidationActions();
   const [uploadsInProgress, setUploadsInProgress] = useState<UploadsInProgress>({});
   const [{ pendingUploads, generation }] = useState(() => ({
     pendingUploads: { current: new Map<symbol, PendingAttachmentUpload>() },
@@ -22,6 +22,7 @@ const useAttachmentOperations = (host: AttachmentHost) => {
     store,
     translate,
     setExternalError,
+    showPageErrors,
     uploadsInProgress,
     setUploadsInProgress,
     pendingUploads,

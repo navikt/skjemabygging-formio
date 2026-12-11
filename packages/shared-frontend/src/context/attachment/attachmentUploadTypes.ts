@@ -12,7 +12,6 @@ interface AttachmentHost {
   onUpload?: (attachment: SubmissionAttachment) => void;
 }
 
-type AttachmentErrorType = 'FILE' | 'VALUE' | 'TITLE';
 type AttachmentActionStatus = 'ok' | 'error' | 'auth-error' | 'invalid' | 'unknown';
 
 interface AttachmentUploadContextType {
@@ -43,13 +42,7 @@ interface AttachmentUploadContextType {
   ) => Promise<void>;
   handleDeleteAttachment: (attachmentId: string, submissionPath?: string, multiple?: boolean) => Promise<void>;
   handleDeleteAllFiles: () => Promise<void>;
-  addError: (
-    attachmentId: string,
-    error: string,
-    type: AttachmentErrorType,
-    pageKey?: string,
-    submissionPath?: string,
-  ) => void;
+  setTitleError: (attachmentId: string, message: string, pageKey?: string, submissionPath?: string) => void;
   removeError: (attachmentId: string, submissionPath?: string) => void;
   changeAttachmentValue: (
     attachment: SubmissionAttachment,
@@ -64,10 +57,4 @@ type AttachmentUploadActions = Omit<AttachmentUploadContextType, 'uploadsInProgr
   hasPendingOperations: () => boolean;
 };
 
-export type {
-  AttachmentActionStatus,
-  AttachmentErrorType,
-  AttachmentHost,
-  AttachmentUploadActions,
-  AttachmentUploadContextType,
-};
+export type { AttachmentActionStatus, AttachmentHost, AttachmentUploadActions, AttachmentUploadContextType };

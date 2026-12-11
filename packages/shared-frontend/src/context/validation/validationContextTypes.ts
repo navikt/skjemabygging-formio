@@ -20,7 +20,8 @@ interface ValidationContextValue {
   isErrorSummaryVisibleForPage: (pageKey: string) => boolean;
   isErrorSummaryVisibleForAllPages: () => boolean;
   schedulePageValidation: (pageKey: string) => void;
-  setExternalError: (submissionPath: string, message?: string, pageKey?: string, scope?: 'field' | 'page') => void;
+  setExternalError: (submissionPath: string, message?: string, pageKey?: string) => void;
+  showPageErrors: (submissionPath: string, pageKey?: string) => void;
   getExternalError: (submissionPath: string) => string | undefined;
 }
 
@@ -35,6 +36,7 @@ type ValidationActions = Pick<
   | 'hideErrorSummary'
   | 'schedulePageValidation'
   | 'setExternalError'
+  | 'showPageErrors'
 >;
 
 export type {

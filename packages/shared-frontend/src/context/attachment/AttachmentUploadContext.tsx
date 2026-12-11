@@ -21,7 +21,7 @@ const initialActions: AttachmentUploadActions = {
   handleDeleteAllFilesForAttachment: async () => {},
   handleDeleteAttachment: async () => {},
   handleDeleteAllFiles: async () => {},
-  addError: () => {},
+  setTitleError: () => {},
   removeError: () => {},
   changeAttachmentValue: () => {},
 };
@@ -88,7 +88,7 @@ const createAttachmentUploadActions = (store: AttachmentUploadStore): Attachment
     store.trackOperation(() => store.getValue().handleDeleteAllFilesForAttachment(...args)),
   handleDeleteAttachment: (...args) => store.trackOperation(() => store.getValue().handleDeleteAttachment(...args)),
   handleDeleteAllFiles: (...args) => store.trackOperation(() => store.getValue().handleDeleteAllFiles(...args)),
-  addError: (...args) => store.getValue().addError(...args),
+  setTitleError: (...args) => store.getValue().setTitleError(...args),
   removeError: (...args) => store.getValue().removeError(...args),
   changeAttachmentValue: (...args) => store.getValue().changeAttachmentValue(...args),
 });
@@ -120,7 +120,6 @@ const useAttachmentUploadsInProgress = (attachmentId: string): UploadsInProgress
   return useSyncExternalStore(store?.subscribe ?? noSubscription, getSnapshot, getSnapshot);
 };
 
-export type { AttachmentErrorType } from './attachmentUploadTypes';
 export {
   AttachmentUploadProvider,
   getFileValidationError,
