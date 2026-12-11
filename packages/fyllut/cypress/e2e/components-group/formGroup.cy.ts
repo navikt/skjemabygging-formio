@@ -32,7 +32,7 @@ describe('FormGroup', () => {
         const childBox = content.querySelector('[data-component-key]')!.firstElementChild!;
 
         expect(getComputedStyle(box).marginBottom).to.equal('40px');
-        expect(getComputedStyle(content).padding).to.equal('16px');
+        expect(getComputedStyle(content).padding).to.equal('16px 16px 24px');
         expect(getComputedStyle(childBox).marginBottom).to.equal('0px');
       });
     });
