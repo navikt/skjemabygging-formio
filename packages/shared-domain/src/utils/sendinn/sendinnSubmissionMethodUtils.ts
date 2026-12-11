@@ -1,5 +1,5 @@
-import { SendinnEnabledSubmissionMethod, SendinnSubmissionMethod } from '../../models';
-import { stringUtils } from '../string';
+import { SendinnEnabledSubmissionMethod, SendinnSubmissionMethod, SubmissionType } from '../../models';
+import { submissionTypesUtils } from '../submission';
 
 type SendinnMethodOutcome =
   | { action: 'start'; method: SendinnEnabledSubmissionMethod }
@@ -9,7 +9,6 @@ type SendinnMethodOutcome =
 
 const ENABLED_METHODS: readonly SendinnEnabledSubmissionMethod[] = ['paper', 'digitalnologin'];
 const ALL_METHODS: readonly SendinnSubmissionMethod[] = ['digital', 'digitalnologin', 'paper'];
-const SUBSEQUENT_SUBMISSION_TYPES = ['DIGITAL', 'DIGITAL_NO_LOGIN', 'PAPER'] as const;
 
 const isSendinnEnabledSubmissionMethod = (value: string): value is SendinnEnabledSubmissionMethod =>
   ENABLED_METHODS.includes(value as SendinnEnabledSubmissionMethod);
@@ -17,25 +16,19 @@ const isSendinnEnabledSubmissionMethod = (value: string): value is SendinnEnable
 const isSendinnSubmissionMethod = (value: string): value is SendinnSubmissionMethod =>
   ALL_METHODS.includes(value as SendinnSubmissionMethod);
 
-const hasPermittedSubsequentSubmission = (subsequentSubmissionTypes: unknown): boolean =>
-  Array.isArray(subsequentSubmissionTypes) &&
-  SUBSEQUENT_SUBMISSION_TYPES.some((type) => subsequentSubmissionTypes.includes(type));
-
 const resolveAvailableMethods = (
   subsequentSubmissionTypes: unknown,
   enabledMethods: readonly SendinnEnabledSubmissionMethod[],
 ): SendinnSubmissionMethod[] => {
-  if (!Array.isArray(subsequentSubmissionTypes)) {
-    return [];
-  }
+  const types: SubmissionType[] = Array.isArray(subsequentSubmissionTypes) ? subsequentSubmissionTypes : [];
   const available: SendinnSubmissionMethod[] = [];
-  if (subsequentSubmissionTypes.includes('DIGITAL')) {
+  if (submissionTypesUtils.isDigitalSubmission(types)) {
     available.push('digital');
   }
-  if (subsequentSubmissionTypes.includes('DIGITAL_NO_LOGIN') && enabledMethods.includes('digitalnologin')) {
+  if (submissionTypesUtils.isDigitalNoLoginSubmission(types) && enabledMethods.includes('digitalnologin')) {
     available.push('digitalnologin');
   }
-  if (subsequentSubmissionTypes.includes('PAPER') && enabledMethods.includes('paper')) {
+  if (submissionTypesUtils.isPaperSubmission(types) && enabledMethods.includes('paper')) {
     available.push('paper');
   }
   return available;
@@ -68,11 +61,11 @@ const resolveMethodOutcome = (
 };
 
 const buildFyllutEttersendingUrl = (baseUrl: string, formPath: string, search: string): string =>
-  `${stringUtils.trimTrailingSlashes(baseUrl)}/${encodeURIComponent(formPath)}${search}`;
+  `${baseUrl}/${encodeURIComponent(formPath)}${search}`;
 
 const sendinnSubmissionMethodUtils = {
+  allEnabledMethods: ENABLED_METHODS,
   buildFyllutEttersendingUrl,
-  hasPermittedSubsequentSubmission,
   isSendinnEnabledSubmissionMethod,
   isSendinnSubmissionMethod,
   resolveAvailableMethods,

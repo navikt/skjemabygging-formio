@@ -26,7 +26,12 @@ const createSendinnFormService = ({
       throw new ResponseError('SERVICE_UNAVAILABLE', 'Invalid form identity');
     }
     const subsequentSubmissionTypes = source.properties.subsequentSubmissionTypes;
-    if (!sendinnSubmissionMethodUtils.hasPermittedSubsequentSubmission(subsequentSubmissionTypes)) {
+    if (
+      sendinnSubmissionMethodUtils.resolveAvailableMethods(
+        subsequentSubmissionTypes,
+        sendinnSubmissionMethodUtils.allEnabledMethods,
+      ).length === 0
+    ) {
       throw new ResponseError('NOT_FOUND', 'Subsequent submission is unavailable');
     }
     const submissionMethods = sendinnSubmissionMethodUtils.resolveAvailableMethods(

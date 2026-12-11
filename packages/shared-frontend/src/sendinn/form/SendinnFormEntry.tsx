@@ -1,13 +1,12 @@
 import {
   normalizeAttachmentCodeFilter,
   sendinnEntryUtils,
-  SendinnFrontendConfig,
   sendinnLanguageUtils,
   sendinnSubmissionMethodUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { useMemo } from 'react';
 import { useLocation } from 'react-router';
-import { useAppConfig } from '../../app/config/AppConfigProvider';
+import { MethodUnavailablePage } from '../../app/error/UnavailablePage';
 import { NavUnitsProvider } from '../../components/nav-unit-select/NavUnitsProvider';
 import { ApplicationProvider } from '../../context/application/ApplicationContext';
 import { FormDefinitionProvider } from '../../context/form-definition/FormDefinitionContext';
@@ -20,7 +19,7 @@ import { JourneyPlaceholder } from '../JourneyPlaceholder';
 import { LoadSendinnForm } from '../SendinnServices';
 import { SendinnExternalRedirect } from '../submission-method/SendinnExternalRedirect';
 import { SendinnMethodSelection } from '../submission-method/SendinnMethodSelection';
-import { SendinnMethodUnavailablePage } from '../submission-method/SendinnMethodUnavailablePage';
+import { useSendinnAppConfig } from '../useSendinnAppConfig';
 import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
 
 interface Props {
@@ -32,7 +31,7 @@ interface Props {
 
 const LoadedForm = () => {
   const { search } = useLocation();
-  const { config } = useAppConfig<SendinnFrontendConfig>();
+  const { config } = useSendinnAppConfig();
   const { form, submissionMethods } = useSendinnForm();
   const outcome = sendinnSubmissionMethodUtils.resolveMethodOutcome(
     new URLSearchParams(search).getAll('sub'),
@@ -40,24 +39,18 @@ const LoadedForm = () => {
   );
 
   if (outcome.action === 'unavailable') {
-    return <SendinnMethodUnavailablePage />;
+    return <MethodUnavailablePage />;
   }
+  const digitalUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
+    config.fyllutEttersendingUrl,
+    form.path,
+    search,
+  );
   if (outcome.action === 'redirect') {
-    const targetUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
-      config.fyllutEttersendingUrl,
-      form.path,
-      search,
-    );
-    return <SendinnExternalRedirect url={targetUrl} />;
+    return <SendinnExternalRedirect url={digitalUrl} />;
   }
   if (outcome.action === 'choose') {
-    return (
-      <SendinnMethodSelection
-        form={form}
-        methods={outcome.methods}
-        fyllutEttersendingUrl={config.fyllutEttersendingUrl}
-      />
-    );
+    return <SendinnMethodSelection form={form} methods={outcome.methods} digitalUrl={digitalUrl} />;
   }
   if (outcome.method === 'digitalnologin') {
     return <JourneyPlaceholder journey="form" />;
@@ -74,7 +67,7 @@ const LoadedForm = () => {
 
 const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
-  const { config, logger } = useAppConfig();
+  const { config, logger } = useSendinnAppConfig();
   const params = new URLSearchParams(search);
   const language = sendinnLanguageUtils.getSelectedLanguage(params);
   const revision = params.get('revision') ? parseInt(params.get('revision')!) : undefined;

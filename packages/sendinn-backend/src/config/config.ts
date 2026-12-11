@@ -1,5 +1,6 @@
 import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
 import {
+  featureUtils,
   type SendinnEnabledSubmissionMethod,
   sendinnSubmissionMethodUtils,
   stringUtils,
@@ -21,10 +22,10 @@ const failConfiguration = (message: string): never => {
   throw new Error(message);
 };
 
-const env = (name: string, developmentValue?: string) => {
+const env = (name: string, developmentValue?: string, { allowEmpty = false }: { allowEmpty?: boolean } = {}) => {
   const value = process.env[name] ?? (isDevelopment || isTest ? developmentValue : undefined);
 
-  if (!value) {
+  if (value === undefined || (!allowEmpty && !value)) {
     return failConfiguration(`Missing required environment variable: ${name}`);
   }
 
@@ -43,22 +44,13 @@ const readContentSource = (): ContentSource => {
 };
 
 const readSubmissionMethods = (): SendinnEnabledSubmissionMethod[] => {
-  const raw = process.env.SUBMISSION_METHODS ?? (isDevelopment || isTest ? 'paper' : undefined);
-  if (raw === undefined) {
-    return failConfiguration('Missing required environment variable: SUBMISSION_METHODS');
-  }
-  if (raw.trim() === '') {
-    return [];
-  }
+  const raw = env('SUBMISSION_METHODS', 'paper', { allowEmpty: true });
   const methods: SendinnEnabledSubmissionMethod[] = [];
-  for (const part of raw.split(',')) {
-    const method = part.trim();
+  for (const method of new Set(featureUtils.splitCommaSeparated(raw))) {
     if (!sendinnSubmissionMethodUtils.isSendinnEnabledSubmissionMethod(method)) {
       return failConfiguration("SUBMISSION_METHODS must contain only 'paper' and/or 'digitalnologin'");
     }
-    if (!methods.includes(method)) {
-      methods.push(method);
-    }
+    methods.push(method);
   }
   return methods;
 };

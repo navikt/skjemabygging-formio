@@ -3,21 +3,6 @@ import { SendinnSubmissionMethod } from '../../models';
 import { sendinnSubmissionMethodUtils } from './sendinnSubmissionMethodUtils';
 
 describe('sendinnSubmissionMethodUtils', () => {
-  describe('hasPermittedSubsequentSubmission', () => {
-    it.each([
-      [['PAPER'], true],
-      [['DIGITAL'], true],
-      [['DIGITAL_NO_LOGIN'], true],
-      [['PAPER', 'DIGITAL', 'DIGITAL_NO_LOGIN'], true],
-      [['STATIC_PDF'], false],
-      [[], false],
-      ['PAPER', false],
-      [undefined, false],
-    ])('returns %s for %j', (types, expected) => {
-      expect(sendinnSubmissionMethodUtils.hasPermittedSubsequentSubmission(types)).toBe(expected);
-    });
-  });
-
   describe('resolveAvailableMethods', () => {
     it('intersects paper and no-login with release control while keeping digital available', () => {
       expect(
@@ -110,10 +95,10 @@ describe('sendinnSubmissionMethodUtils', () => {
   });
 
   describe('buildFyllutEttersendingUrl', () => {
-    it('appends the form path and preserves the query string without duplicate slashes', () => {
+    it('appends the form path and preserves the query string', () => {
       expect(
         sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
-          'https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending/',
+          'https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending',
           'nav123456',
           '?sub=digital&filter=N1&lang=en',
         ),

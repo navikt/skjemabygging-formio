@@ -104,6 +104,8 @@ describe('Sendinn configuration', () => {
   it.each([
     ['', []],
     ['paper', ['paper']],
+    ['paper,', ['paper']],
+    [',paper', ['paper']],
     ['digitalnologin', ['digitalnologin']],
     ['paper, digitalnologin, paper', ['paper', 'digitalnologin']],
   ])('parses SUBMISSION_METHODS=%j as %j', async (value, expected) => {
@@ -113,7 +115,7 @@ describe('Sendinn configuration', () => {
     expect(config.submissionMethods).toEqual(expected);
   });
 
-  it.each(['digital', 'PAPER', 'paper,', ',paper'])('rejects invalid SUBMISSION_METHODS %j', async (value) => {
+  it.each(['digital', 'PAPER'])('rejects invalid SUBMISSION_METHODS %j', async (value) => {
     vi.stubEnv('SUBMISSION_METHODS', value);
 
     await expect(import('./config')).rejects.toThrow(/SUBMISSION_METHODS/);

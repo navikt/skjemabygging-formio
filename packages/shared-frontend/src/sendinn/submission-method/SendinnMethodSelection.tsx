@@ -3,18 +3,17 @@ import { Button, HStack, LinkCard, VStack } from '@navikt/ds-react';
 import {
   Form,
   SendinnEnabledSubmissionMethod,
-  SendinnFrontendConfig,
   SendinnSubmissionMethod,
-  sendinnSubmissionMethodUtils,
   TEXTS,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { MouseEvent, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useAppConfig } from '../../app/config/AppConfigProvider';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { focusPageTitleAfterNavigation } from '../../form-flow/focusPageTitleAfterNavigation';
 import FormHeader from '../../form-flow/layout/FormHeader';
 import { updateSearch } from '../../utils/searchParams';
+import { useSendinnFormTitle } from '../form/useSendinnFormTitle';
+import { useSendinnAppConfig } from '../useSendinnAppConfig';
 
 enum SelectionState {
   DEFAULT = 'default',
@@ -24,7 +23,7 @@ enum SelectionState {
 interface Props {
   form: Form;
   methods: readonly SendinnSubmissionMethod[];
-  fyllutEttersendingUrl: string;
+  digitalUrl: string;
 }
 
 const preventDefault = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -32,18 +31,14 @@ const preventDefault = (event: MouseEvent<HTMLAnchorElement>) => {
   event.stopPropagation();
 };
 
-const SendinnMethodSelection = ({ form, methods, fyllutEttersendingUrl }: Props) => {
-  const { baseUrl } = useAppConfig<SendinnFrontendConfig>();
+const SendinnMethodSelection = ({ form, methods, digitalUrl }: Props) => {
+  const { baseUrl } = useSendinnAppConfig();
   const { search } = useLocation();
   const navigate = useNavigate();
   const { translate } = useLanguage();
   const [state, setState] = useState<SelectionState>(SelectionState.DEFAULT);
   const previousStateRef = useRef(state);
-  const formTitle = translate(TEXTS.statiske.sendinn.journey.formTitle, { title: translate(form.title) });
-
-  useEffect(() => {
-    document.title = formTitle;
-  }, [formTitle]);
+  const formTitle = useSendinnFormTitle(form);
 
   useEffect(() => {
     if (previousStateRef.current === state) {
@@ -66,7 +61,6 @@ const SendinnMethodSelection = ({ form, methods, fyllutEttersendingUrl }: Props)
   const showDigital = state === SelectionState.DEFAULT && hasDigital;
   const showDigitalNoLogin = hasDigitalNoLogin && (state === SelectionState.NO_LOGIN || !showNoLoginGroup);
   const showPaper = hasPaper && (state === SelectionState.NO_LOGIN || !showNoLoginGroup);
-  const digitalUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(fyllutEttersendingUrl, form.path, search);
 
   return (
     <div data-journey="form">
