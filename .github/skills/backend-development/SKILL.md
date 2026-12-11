@@ -59,6 +59,10 @@ Place an integration under `packages/shared-backend/src/services/<area>`.
   normally `src/services/index.ts`.
 - Read application configuration there and pass explicit values to the factory.
   Shared clients and services must not read application environment variables.
+- Read environment variables in the application's `config` module. When the
+  package has an `env` or `optionalEnv` helper, use it and extend it with an
+  option instead of reading `process.env` beside it. Parse comma-separated
+  values with `featureUtils.splitCommaSeparated` from `shared-domain`.
 - Export initialized instances to routes and application services. Do not
   construct the same configured service in individual handlers.
 

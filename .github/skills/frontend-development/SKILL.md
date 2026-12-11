@@ -29,6 +29,12 @@ UI state. A `.ts` extension alone does not make backend code frontend work.
 - Keep `packages/shared-frontend/src/fyllut` for fyllut-specific orchestration,
   routing, submission, wizard behavior, and host integration. Keep
   this flow hostable by both fyllut and bygger.
+- Keep `packages/shared-frontend/src/sendinn` for Sendinn-specific
+  orchestration, in the same way as `src/fyllut`. `fyllut` and `sendinn` never
+  import from each other.
+- Put flow behavior that both apps use, such as page layout, summary and focus
+  handling, in `packages/shared-frontend/src/form-flow`. When one app needs
+  code from the other, move it there instead of copying it.
 - Dependencies may point from `fyllut` to generic `components`, never the
   reverse. Keep application-specific behavior in `packages/fyllut` or
   `packages/bygger`.
@@ -102,6 +108,9 @@ intentionally changes them.
 - Give shared components HTTP and other host dependencies through adapters,
   context, or props. Do not add direct `fetch`, `window`, or hard-coded
   `/fyllut` dependencies. Existing cases are migration debt; do not extend them.
+- Each host app reads its config through a typed hook that wraps
+  `useAppConfig`, such as `useFyllutAppConfig`. Do not repeat
+  `useAppConfig<...>()` in components.
 - Load data intrinsic to a reusable component through `RuntimeServices`.
   Keep form-definition-specific request parameters and submission metadata in
   the corresponding `form-components` adapter.
