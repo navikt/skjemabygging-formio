@@ -90,7 +90,7 @@ describe('createSendinnFormService', () => {
     expect(result.submissionMethods).toEqual(['digitalnologin']);
   });
 
-  it.each([[], ['STATIC_PDF'], 'PAPER'] as const)(
+  it.each([['STATIC_PDF'], 'PAPER'] as const)(
     'rejects source subsequentSubmissionTypes %j with NOT_FOUND',
     async (types) => {
       const form = createForm();

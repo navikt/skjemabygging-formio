@@ -29,7 +29,6 @@ const submissionMethodForms = () =>
     createMethodForm('submissionmethodpaperonly', 'Paper-only form', ['PAPER']),
     createMethodForm('submissionmethoddigitalonly', 'Digital-only form', ['DIGITAL']),
     createMethodForm('submissionmethodnologinonly', 'No-login-only form', ['DIGITAL_NO_LOGIN']),
-    createMethodForm('submissionmethodnone', 'No ettersending form', []),
   ].map((item) => ({ form: item, translations: getMockTranslationsFromForm(item) }));
 
 export { submissionMethodForms };

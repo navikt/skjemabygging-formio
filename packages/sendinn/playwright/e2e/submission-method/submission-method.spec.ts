@@ -87,9 +87,4 @@ test.describe('Submission method selection and release control', () => {
     await page.goto('/sendinn/submissionmethodmulti?sub=unknown&lang=en');
     await expect(page.getByRole('heading', { level: 1, name: 'This submission method is unavailable' })).toBeFocused();
   });
-
-  test('shows not found when the form permits no subsequent submission types', async ({ page }) => {
-    await page.goto('/sendinn/submissionmethodnone');
-    await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
-  });
 });

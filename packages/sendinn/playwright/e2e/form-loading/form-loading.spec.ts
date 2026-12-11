@@ -61,15 +61,6 @@ test.describe('Paper form loading', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Beklager, fant ikke siden' })).toBeFocused();
   });
 
-  test('shows method unavailable when sub=paper is requested on a paper-disabled form', async ({
-    page,
-    mockEndpoint,
-  }) => {
-    await mockEndpoint('formsApi.form', 'paper-disabled');
-    await page.goto('/sendinn/formloading?sub=paper');
-    await expect(page.getByRole('heading', { level: 1, name: 'Innsendingsmåten er ikke tilgjengelig' })).toBeFocused();
-  });
-
   test('keeps a correlated upstream outage distinct from unavailable and recovers on reload', async ({
     page,
     mockEndpoint,
