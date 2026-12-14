@@ -17,18 +17,20 @@ const isSendinnSubmissionMethod = (value: string): value is SendinnSubmissionMet
   ALL_METHODS.includes(value as SendinnSubmissionMethod);
 
 const resolveAvailableMethods = (
-  subsequentSubmissionTypes: unknown,
+  subsequentSubmissionTypes: SubmissionType[] | undefined,
   enabledMethods: readonly SendinnEnabledSubmissionMethod[],
 ): SendinnSubmissionMethod[] => {
-  const types: SubmissionType[] = Array.isArray(subsequentSubmissionTypes) ? subsequentSubmissionTypes : [];
   const available: SendinnSubmissionMethod[] = [];
-  if (submissionTypesUtils.isDigitalSubmission(types)) {
+  if (submissionTypesUtils.isDigitalSubmission(subsequentSubmissionTypes)) {
     available.push('digital');
   }
-  if (submissionTypesUtils.isDigitalNoLoginSubmission(types) && enabledMethods.includes('digitalnologin')) {
+  if (
+    submissionTypesUtils.isDigitalNoLoginSubmission(subsequentSubmissionTypes) &&
+    enabledMethods.includes('digitalnologin')
+  ) {
     available.push('digitalnologin');
   }
-  if (submissionTypesUtils.isPaperSubmission(types) && enabledMethods.includes('paper')) {
+  if (submissionTypesUtils.isPaperSubmission(subsequentSubmissionTypes) && enabledMethods.includes('paper')) {
     available.push('paper');
   }
   return available;

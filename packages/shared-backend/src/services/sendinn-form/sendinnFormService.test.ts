@@ -2,6 +2,7 @@ import {
   FormWithLanguages,
   ResponseError,
   SendinnFormRequest,
+  SubmissionType,
   TEXTS,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { createSendinnFormService } from './sendinnFormService';
@@ -90,7 +91,7 @@ describe('createSendinnFormService', () => {
     expect(result.submissionMethods).toEqual(['digitalnologin']);
   });
 
-  it.each([['STATIC_PDF'], 'PAPER'] as const)(
+  it.each<[SubmissionType[] | undefined]>([[['STATIC_PDF']], [undefined]])(
     'rejects source subsequentSubmissionTypes %j with NOT_FOUND',
     async (types) => {
       const form = createForm();
