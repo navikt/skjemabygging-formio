@@ -1,6 +1,6 @@
 import { AppConfigProvider as LegacyAppConfigProvider, url } from '@navikt/skjemadigitalisering-shared-components';
 import { FyllutFrontendConfig, SubmissionMethod } from '@navikt/skjemadigitalisering-shared-domain';
-import { AppConfigProvider } from '@navikt/skjemadigitalisering-shared-frontend';
+import { AppConfigProvider, AppTheme } from '@navikt/skjemadigitalisering-shared-frontend';
 import { Settings } from 'luxon';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -45,8 +45,10 @@ const renderReact = (dokumentInnsendingBaseURL: string, config: FyllutFrontendCo
               config={{ ...config }}
               http={httpFyllut}
             >
-              {config.isDelingslenke && <ConfirmDelingslenkeModal />}
-              <App />
+              <AppTheme>
+                {config.isDelingslenke && <ConfirmDelingslenkeModal />}
+                <App />
+              </AppTheme>
             </LegacyAppConfigProvider>
           </FyllutAppProvider>
         </AppConfigProvider>

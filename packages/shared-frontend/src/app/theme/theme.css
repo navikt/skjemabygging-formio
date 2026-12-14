@@ -1,0 +1,11 @@
+html.light,
+html.dark,
+html.light body,
+html.dark body {
+  background-color: var(--ax-bg-default);
+}
+
+html.light body,
+html.dark body {
+  color: var(--ax-text-neutral);
+}
