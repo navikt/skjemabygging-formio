@@ -5,11 +5,12 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { ErrorPage } from './ErrorPage';
 import { ErrorPageLayout } from './ErrorPageLayout';
 import { MethodUnavailableContent } from './MethodUnavailableContent';
+import { MethodUnavailablePage } from './MethodUnavailablePage';
 import { navUrls } from './navUrls';
 import { NotFoundContent } from './NotFoundContent';
 import { ServerErrorContent } from './ServerErrorContent';
 import { SessionExpiredMessage } from './SessionExpiredMessage';
-import { MethodUnavailablePage, UnavailablePage } from './UnavailablePage';
+import { UnavailablePage } from './UnavailablePage';
 
 export type { ErrorContentProps } from './types';
 export {

@@ -6,7 +6,7 @@ import {
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { useMemo } from 'react';
 import { useLocation } from 'react-router';
-import { MethodUnavailablePage } from '../../app/error/UnavailablePage';
+import { MethodUnavailablePage } from '../../app/error/MethodUnavailablePage';
 import { NavUnitsProvider } from '../../components/nav-unit-select/NavUnitsProvider';
 import { ApplicationProvider } from '../../context/application/ApplicationContext';
 import { FormDefinitionProvider } from '../../context/form-definition/FormDefinitionContext';
