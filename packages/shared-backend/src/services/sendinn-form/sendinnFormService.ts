@@ -25,19 +25,12 @@ const createSendinnFormService = ({
     if (source.path !== formPath) {
       throw new ResponseError('SERVICE_UNAVAILABLE', 'Invalid form identity');
     }
-    const subsequentSubmissionTypes = source.properties.subsequentSubmissionTypes;
-    if (
-      sendinnSubmissionMethodUtils.resolveAvailableMethods(
-        subsequentSubmissionTypes,
-        sendinnSubmissionMethodUtils.allSendinnMethods,
-      ).length === 0
-    ) {
+    const { allSendinnMethods, resolveAvailableMethods } = sendinnSubmissionMethodUtils;
+    const { subsequentSubmissionTypes } = source.properties;
+    if (resolveAvailableMethods(subsequentSubmissionTypes, allSendinnMethods).length === 0) {
       throw new ResponseError('NOT_FOUND', 'Subsequent submission is unavailable');
     }
-    const submissionMethods = sendinnSubmissionMethodUtils.resolveAvailableMethods(
-      subsequentSubmissionTypes,
-      enabledSubmissionMethods,
-    );
+    const submissionMethods = resolveAvailableMethods(subsequentSubmissionTypes, enabledSubmissionMethods);
 
     const languages = source.languages;
     if (!languages?.includes('nb')) {
