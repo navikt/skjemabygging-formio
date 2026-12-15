@@ -1,12 +1,6 @@
 import { SendinnSubmissionMethod, SubmissionType, SubsequentSubmissionMethod } from '../../models';
 import { submissionTypesUtils } from '../submission';
 
-type SendinnMethodOutcome =
-  | { action: 'start'; method: SendinnSubmissionMethod }
-  | { action: 'redirect'; method: 'digital' }
-  | { action: 'choose'; methods: SubsequentSubmissionMethod[] }
-  | { action: 'unavailable' };
-
 const SENDINN_METHODS: readonly SendinnSubmissionMethod[] = ['paper', 'digitalnologin'];
 const SUBSEQUENT_METHODS: readonly SubsequentSubmissionMethod[] = ['digital', 'digitalnologin', 'paper'];
 
@@ -36,31 +30,19 @@ const resolveAvailableMethods = (
   return available;
 };
 
-const toDirectOutcome = (method: SubsequentSubmissionMethod): SendinnMethodOutcome =>
-  method === 'digital' ? { action: 'redirect', method: 'digital' } : { action: 'start', method };
-
-const resolveMethodOutcome = (
+const getRequestedMethod = (
   subParams: readonly string[],
   availableMethods: readonly SubsequentSubmissionMethod[],
-): SendinnMethodOutcome => {
-  if (subParams.length > 1) {
-    return { action: 'unavailable' };
-  }
-  if (subParams.length === 1) {
-    const requested = subParams[0];
-    if (!isSubsequentSubmissionMethod(requested) || !availableMethods.includes(requested)) {
-      return { action: 'unavailable' };
-    }
-    return toDirectOutcome(requested);
-  }
-  if (availableMethods.length === 0) {
-    return { action: 'unavailable' };
-  }
-  if (availableMethods.length === 1) {
-    return toDirectOutcome(availableMethods[0]);
-  }
-  return { action: 'choose', methods: [...availableMethods] };
+): SubsequentSubmissionMethod | undefined => {
+  const requested = subParams.length === 1 ? subParams[0] : undefined;
+  return requested && isSubsequentSubmissionMethod(requested) && availableMethods.includes(requested)
+    ? requested
+    : undefined;
 };
+
+const getDefaultMethod = (
+  availableMethods: readonly SubsequentSubmissionMethod[],
+): SubsequentSubmissionMethod | undefined => (availableMethods.length === 1 ? availableMethods[0] : undefined);
 
 const buildFyllutEttersendingUrl = (baseUrl: string, formPath: string, search: string): string =>
   `${baseUrl}/${encodeURIComponent(formPath)}${search}`;
@@ -68,11 +50,11 @@ const buildFyllutEttersendingUrl = (baseUrl: string, formPath: string, search: s
 const sendinnSubmissionMethodUtils = {
   allSendinnMethods: SENDINN_METHODS,
   buildFyllutEttersendingUrl,
+  getDefaultMethod,
+  getRequestedMethod,
   isSendinnSubmissionMethod,
   isSubsequentSubmissionMethod,
   resolveAvailableMethods,
-  resolveMethodOutcome,
 };
 
 export { sendinnSubmissionMethodUtils };
-export type { SendinnMethodOutcome };

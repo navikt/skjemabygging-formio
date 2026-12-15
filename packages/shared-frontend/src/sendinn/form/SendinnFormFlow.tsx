@@ -15,26 +15,25 @@ const SendinnFormFlow = () => {
   const { search } = useLocation();
   const { config } = useSendinnAppConfig();
   const { form, submissionMethods } = useSendinnForm();
-  const outcome = sendinnSubmissionMethodUtils.resolveMethodOutcome(
-    new URLSearchParams(search).getAll('sub'),
-    submissionMethods,
-  );
+  const subParams = new URLSearchParams(search).getAll('sub');
+  const requestedMethod = sendinnSubmissionMethodUtils.getRequestedMethod(subParams, submissionMethods);
 
-  if (outcome.action === 'unavailable') {
+  if (submissionMethods.length === 0 || (subParams.length > 0 && !requestedMethod)) {
     return <MethodUnavailablePage />;
   }
+  const method = requestedMethod ?? sendinnSubmissionMethodUtils.getDefaultMethod(submissionMethods);
   const digitalUrl = sendinnSubmissionMethodUtils.buildFyllutEttersendingUrl(
     config.fyllutEttersendingUrl,
     form.path,
     updateSearch(search, { sub: 'digital' }),
   );
-  if (outcome.action === 'redirect') {
+  if (!method) {
+    return <SendinnMethodSelection form={form} methods={submissionMethods} digitalUrl={digitalUrl} />;
+  }
+  if (method === 'digital') {
     return <SendinnExternalRedirect url={digitalUrl} />;
   }
-  if (outcome.action === 'choose') {
-    return <SendinnMethodSelection form={form} methods={outcome.methods} digitalUrl={digitalUrl} />;
-  }
-  if (outcome.method === 'digitalnologin') {
+  if (method === 'digitalnologin') {
     return <JourneyPlaceholder journey="form" />;
   }
 

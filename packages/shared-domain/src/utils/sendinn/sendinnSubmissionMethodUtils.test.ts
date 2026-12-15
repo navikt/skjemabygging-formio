@@ -3,18 +3,11 @@ import { SubsequentSubmissionMethod } from '../../models';
 import { sendinnSubmissionMethodUtils } from './sendinnSubmissionMethodUtils';
 
 describe('sendinnSubmissionMethodUtils', () => {
-  describe('resolveMethodOutcome', () => {
-    it('starts digitalnologin directly when requested via sub or as the sole available method', () => {
-      expect(
-        sendinnSubmissionMethodUtils.resolveMethodOutcome(['digitalnologin'], ['digitalnologin', 'paper']),
-      ).toEqual({
-        action: 'start',
-        method: 'digitalnologin',
-      });
-      expect(sendinnSubmissionMethodUtils.resolveMethodOutcome([], ['digitalnologin'])).toEqual({
-        action: 'start',
-        method: 'digitalnologin',
-      });
+  describe('getRequestedMethod', () => {
+    it('returns the method requested via sub when it is available', () => {
+      expect(sendinnSubmissionMethodUtils.getRequestedMethod(['digitalnologin'], ['digitalnologin', 'paper'])).toBe(
+        'digitalnologin',
+      );
     });
 
     it.each<[string[], SubsequentSubmissionMethod[]]>([
@@ -24,10 +17,8 @@ describe('sendinnSubmissionMethodUtils', () => {
         ['paper', 'digital'],
         ['digital', 'paper'],
       ],
-    ])('returns unavailable for malformed sub=%j', (subParams, available) => {
-      expect(sendinnSubmissionMethodUtils.resolveMethodOutcome(subParams, available)).toEqual({
-        action: 'unavailable',
-      });
+    ])('returns undefined for malformed sub=%j', (subParams, available) => {
+      expect(sendinnSubmissionMethodUtils.getRequestedMethod(subParams, available)).toBeUndefined();
     });
   });
 });
