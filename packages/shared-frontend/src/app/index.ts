@@ -9,6 +9,7 @@ import {
   NotFoundContent,
   ReportBugLink,
   ServerErrorContent,
+  SessionExpiredContent,
   SessionExpiredMessage,
   UnavailablePage,
 } from './error';
@@ -41,6 +42,7 @@ export {
   ReportBugLink,
   resolveActiveLanguage,
   ServerErrorContent,
+  SessionExpiredContent,
   SessionExpiredMessage,
   SkeletonList,
   UnavailablePage,
