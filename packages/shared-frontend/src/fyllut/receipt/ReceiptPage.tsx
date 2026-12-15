@@ -42,7 +42,7 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
         type: 'soknad',
         tema: form.properties.tema,
         tittel: translate(form.title),
-        skjemaId: form.properties.skjemanummer,
+        skjemaId: form.skjemanummer,
         submissionMethod,
         language: currentLanguage,
       },
