@@ -27,11 +27,6 @@ interface FetchHeader {
   NologinToken?: string;
 }
 
-interface FetchOptions {
-  redirectToLocation?: boolean;
-  setRedirectLocation?: (location: string) => void;
-}
-
 const defaultHeaders = (headers?: FetchHeader) => {
   return {
     'Content-Type': MimeType.JSON,
@@ -40,26 +35,26 @@ const defaultHeaders = (headers?: FetchHeader) => {
   };
 };
 
-const get = async <T>(url: string, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const get = async <T>(url: string, headers?: FetchHeader): Promise<T> => {
   const response = await fetch(url, {
     method: 'GET',
     headers: defaultHeaders(headers),
   });
 
-  return await handleResponse(response, opts);
+  return await handleResponse(response);
 };
 
-const post = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const post = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   const response = await fetch(url, {
     method: 'POST',
     headers: defaultHeaders(headers),
     body: JSON.stringify(body),
   });
 
-  return await handleResponse(response, opts);
+  return await handleResponse(response);
 };
 
-const postFile = async <T>(url: string, body: FormData, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const postFile = async <T>(url: string, body: FormData, headers?: FetchHeader): Promise<T> => {
   const response = await fetch(url, {
     method: 'POST',
     headers: {
@@ -69,30 +64,30 @@ const postFile = async <T>(url: string, body: FormData, headers?: FetchHeader, o
     body,
   });
 
-  return await handleResponse(response, opts);
+  return await handleResponse(response);
 };
 
-const httpDelete = async <T>(url: string, body?: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const httpDelete = async <T>(url: string, body?: object, headers?: FetchHeader): Promise<T> => {
   const response = await fetch(url, {
     method: 'DELETE',
     headers: defaultHeaders(headers),
     body: JSON.stringify(body),
   });
 
-  return await handleResponse(response, opts);
+  return await handleResponse(response);
 };
 
-const put = async <T>(url: string, body: object, headers?: FetchHeader, opts?: FetchOptions): Promise<T> => {
+const put = async <T>(url: string, body: object, headers?: FetchHeader): Promise<T> => {
   const response = await fetch(url, {
     method: 'PUT',
     headers: defaultHeaders(headers),
     body: JSON.stringify(body),
   });
 
-  return await handleResponse(response, opts);
+  return await handleResponse(response);
 };
 
-const handleResponse = async (response: Response, opts?: FetchOptions) => {
+const handleResponse = async (response: Response) => {
   if (!response.ok) {
     let errorResponse: Partial<ErrorResponse> = {};
     if (isResponseType(response, MimeType.JSON)) {
@@ -107,18 +102,6 @@ const handleResponse = async (response: Response, opts?: FetchOptions) => {
       errorResponse.correlationId,
       errorResponse.userMessage ?? TEXTS.statiske.error.serverErrorTitle,
     );
-  }
-
-  if (opts?.redirectToLocation || opts?.setRedirectLocation) {
-    const location = response.headers.get('Location');
-    const { status } = response;
-    if (location && (status === 201 || (status >= 300 && status <= 399))) {
-      if (opts.setRedirectLocation) {
-        opts.setRedirectLocation(location);
-      } else {
-        window.location.href = location;
-      }
-    }
   }
 
   if (isResponseType(response, MimeType.JSON)) {
@@ -155,4 +138,4 @@ const http = {
 
 export default http;
 
-export type { FetchHeader, FetchOptions };
+export type { FetchHeader };

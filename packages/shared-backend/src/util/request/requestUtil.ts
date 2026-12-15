@@ -50,6 +50,32 @@ const getStringQuery = (req: Request, name: string, optional?: boolean) => {
   throw new ResponseError('BAD_REQUEST', `Missing query param "${name}"`);
 };
 
+type GetStringArrayQuery = {
+  (req: Request, name: string, optional?: false): string[];
+  (req: Request, name: string, optional: true): string[] | undefined;
+};
+
+const getStringArrayQuery: GetStringArrayQuery = ((req: Request, name: string, optional?: boolean) => {
+  const value = req.query?.[name];
+  if (typeof value === 'string') {
+    return [value];
+  }
+
+  if (Array.isArray(value) && value.every((item) => typeof item === 'string')) {
+    return value;
+  }
+
+  if (value === undefined && optional) {
+    return undefined;
+  }
+
+  if (value === undefined) {
+    throw new ResponseError('BAD_REQUEST', `Missing query param "${name}"`);
+  }
+
+  throw new ResponseError('BAD_REQUEST', `Query param "${name}" must be a string or a list of strings`);
+}) as GetStringArrayQuery;
+
 type GetQueryValue = {
   <T = unknown>(req: Request, name: string): T;
   <T = unknown>(req: Request, name: string, optional: false): T;
@@ -125,6 +151,7 @@ const requestUtil = {
   getPdfAccessToken,
   getQueryObject,
   getStringParam,
+  getStringArrayQuery,
   getStringQuery,
   getQueryValue,
 };

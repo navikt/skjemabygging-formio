@@ -50,6 +50,10 @@ In this repository:
 - A Vitest test is a unit test or a structural test across a whole registry or
   schema. It never repeats a check that a Playwright test makes, such as a
   value in an upstream request body.
+- When pure logic decides what a user flow shows, such as which page or
+  option appears, the Playwright test of that flow owns the cases it reaches.
+  Vitest covers only the cases Playwright cannot reach, such as malformed
+  input.
 - Test a function through its exports. Do not mock the internals of the module
   under test.
 

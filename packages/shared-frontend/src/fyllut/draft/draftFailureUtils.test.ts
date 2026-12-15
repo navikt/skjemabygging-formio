@@ -1,11 +1,6 @@
 import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import { describe, expect, it } from 'vitest';
-import {
-  formatDraftLogMessage,
-  getDraftFailureMetadata,
-  getSubmissionFailureLog,
-  shouldLogDraftFailure,
-} from './draftFailureUtils';
+import { formatDraftLogMessage, getDraftFailureMetadata, shouldLogDraftFailure } from './draftFailureUtils';
 
 describe('draft failure metadata', () => {
   it('prefixes draft messages when the submission ID is available', () => {
@@ -44,10 +39,8 @@ describe('draft failure metadata', () => {
   });
 
   it('does not mislabel a local failure as an HTTP 500 response', () => {
-    expect(
-      getDraftFailureMetadata('fallback_update', new ResponseError('ERROR', 'Draft submission ID is missing')),
-    ).toEqual({
-      operation: 'fallback_update',
+    expect(getDraftFailureMetadata('update', new ResponseError('ERROR', 'Draft submission ID is missing'))).toEqual({
+      operation: 'update',
       errorCode: 'ERROR',
       status: 'UNKNOWN',
     });
@@ -77,42 +70,5 @@ describe('draft failure metadata', () => {
       errorCode: 'UNCLASSIFIED_ERROR',
       status: 'UNKNOWN',
     });
-  });
-
-  it('records one submission failure if the fallback save succeeded', () => {
-    expect(getSubmissionFailureLog(new ResponseError('SERVICE_UNAVAILABLE', 'Private answer', 'corr-123'))).toEqual({
-      message: 'Draft submission failed',
-      metadata: { operation: 'submit', errorCode: 'SERVICE_UNAVAILABLE', status: 503, correlationId: 'corr-123' },
-    });
-  });
-
-  it('keeps both failure facts in a single safe event if the fallback save failed', () => {
-    const failureLog = getSubmissionFailureLog(
-      new ResponseError('INTERNAL_SERVER_ERROR', 'Private answer', 'corr-123'),
-      { error: new ResponseError('BAD_REQUEST', 'Another private answer', 'corr-456') },
-    );
-
-    expect(failureLog).toEqual({
-      message: 'Draft persistence failed',
-      metadata: {
-        operation: 'fallback_update',
-        errorCode: 'BAD_REQUEST',
-        status: 400,
-        correlationId: 'corr-456',
-        submissionFailure: {
-          operation: 'submit',
-          errorCode: 'INTERNAL_SERVER_ERROR',
-          status: 500,
-          correlationId: 'corr-123',
-        },
-      },
-    });
-    expect(JSON.stringify(failureLog)).not.toContain('Private answer');
-  });
-
-  it('does not duplicate backend-alerted submission or fallback errors', () => {
-    const backendError = new ResponseError('INTERNAL_SERVER_ERROR', 'Request failed', 'corr-123');
-    expect(getSubmissionFailureLog(backendError)).toBeUndefined();
-    expect(getSubmissionFailureLog(backendError, { error: backendError })).toBeUndefined();
   });
 });

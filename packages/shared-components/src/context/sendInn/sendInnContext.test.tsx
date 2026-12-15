@@ -1,10 +1,10 @@
 import { FyllutFrontendConfig, NavFormType, Submission } from '@navikt/skjemadigitalisering-shared-domain';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { act, useEffect } from 'react';
+import { act } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
-import { http, useAppConfig } from '../../index';
+import { http } from '../../index';
 import { AppConfigProvider } from '../config/configContext';
 import { FormProvider } from '../form/FormContext';
 import { SendInnProvider, useSendInn } from './sendInnContext';
@@ -28,18 +28,13 @@ const mockHttp = {
 
 describe('sendInnContext', () => {
   const TestComponent = ({ submission }) => {
-    const { setAttachmentPageEnabled } = useAppConfig();
-    const { updateMellomlagring, deleteMellomlagring, submitSoknad, innsendingsId } = useSendInn();
-    useEffect(() => {
-      setAttachmentPageEnabled?.(false);
-    }, [setAttachmentPageEnabled]);
+    const { updateMellomlagring, deleteMellomlagring, innsendingsId } = useSendInn();
 
     return (
       <>
         <div data-testid={'innsendings-id'}>{innsendingsId}</div>
         <button onClick={() => updateMellomlagring(submission)}>Oppdater mellomlagring</button>
         <button onClick={() => deleteMellomlagring()}>Slett mellomlagring</button>
-        <button onClick={() => submitSoknad(submission)}>Send inn søknad</button>
       </>
     );
   };
@@ -53,7 +48,6 @@ describe('sendInnContext', () => {
   } as unknown as NavFormType;
   const submission = { data: { question: 'answer' } } as unknown as Submission;
   const submissionMethod = 'digital';
-  const headers = {};
   const config: FyllutFrontendConfig = {
     FEATURE_TOGGLES: {},
     featureToggles: {},
@@ -112,27 +106,6 @@ describe('sendInnContext', () => {
             submission,
             submissionMethod,
             innsendingsId,
-          }),
-        );
-      });
-    });
-
-    describe('submitSoknad', () => {
-      it('sends a PUT request to /api/send-inn/utfyltsoknad', async () => {
-        await screen.findByTestId('innsendings-id');
-        await userEvent.click(screen.getByRole('button', { name: 'Send inn søknad' }));
-        expect(mockHttp.put).toHaveBeenCalledTimes(1);
-        expect(mockHttp.put).toHaveBeenCalledWith(
-          'http://test.example.no/api/send-inn/utfyltsoknad',
-          expect.objectContaining({
-            formPath: form.path,
-            submission,
-            submissionMethod,
-            innsendingsId,
-          }),
-          headers,
-          expect.objectContaining({
-            setRedirectLocation: expect.any(Function),
           }),
         );
       });

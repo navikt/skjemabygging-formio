@@ -6,7 +6,6 @@ import {
   SkeletonList,
   ValidationExclamationIcon,
   type FetchHeader,
-  type FetchOptions,
 } from '@navikt/skjemadigitalisering-shared-frontend';
 import jss from 'jss';
 import preset from 'jss-preset-default';
@@ -95,4 +94,4 @@ export {
   useStaticPdf,
   ValidationExclamationIcon,
 };
-export type { FetchHeader, FetchOptions };
+export type { FetchHeader };

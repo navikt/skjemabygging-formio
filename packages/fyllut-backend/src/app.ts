@@ -5,7 +5,6 @@ import mustacheExpress from 'mustache-express';
 import { checkConfigConsistency, config } from './config/config';
 import { buildDirectory } from './context';
 import { setupDeprecatedEndpoints } from './deprecatedEndpoints';
-import expressJsonMetricHandler from './middleware/expressJsonMetricHandler';
 import httpRequestLogger from './middleware/httpRequestLogger';
 import legacyErrorToResponseError from './middleware/legacyErrorToResponseError';
 import { stripTrailingSlash } from './middleware/stripTrailingSlash';
@@ -29,7 +28,7 @@ export const createApp = (setupDev: boolean = false) => {
   app.set('trust proxy', 1);
   app.use(httpRequestLogger);
 
-  app.use(expressJsonMetricHandler(express.json({ limit: '50mb' })));
+  app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
   app.use(correlator() as any);
   app.use(cors());

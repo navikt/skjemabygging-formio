@@ -1,0 +1,5 @@
+[
+  { "enhetNr": "0202", "navn": "Nav Beta", "type": "HMS" },
+  { "enhetNr": "0303", "navn": "Nav Gamma", "type": "YTA" },
+  { "enhetNr": "0101", "navn": "Nav Alpha", "type": "LOKAL" }
+]

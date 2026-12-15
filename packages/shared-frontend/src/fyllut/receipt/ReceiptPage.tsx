@@ -10,12 +10,12 @@ import { useNavigationType } from 'react-router';
 import SkyraSurvey from '../../components/skyra-survey/SkyraSurvey';
 import { useFormDefinitionSubmissionMethod } from '../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../context/language/LanguageContext';
+import FormHeader from '../../form-flow/layout/FormHeader';
 import { downloadBlob } from '../../utils/blob';
+import { createPdfFileName } from '../../utils/pdfFileName';
 import { sanitizeHtml } from '../../utils/sanitizeHtml';
 import { useFormActions } from '../context/form-actions/FormActionsContext';
 import { useIntegration } from '../context/integration/IntegrationContext';
-import FormHeader from '../layout/FormHeader';
-import { createApplicationPdfFileName } from '../submission/createApplicationPdfFileName';
 import ReceiptActions from './ReceiptActions';
 import ReceiptAlert from './ReceiptAlert';
 import styles from './ReceiptPage.module.css';
@@ -60,7 +60,7 @@ const ReceiptPage = ({ form, receipt, pdf }: Props) => {
 
   const handleDownloadPdf = pdf
     ? () => {
-        downloadBlob(pdf, createApplicationPdfFileName(form.path, receipt.receivedDate));
+        downloadBlob(pdf, createPdfFileName(form.path, receipt.receivedDate));
         logDownloadPdf();
       }
     : undefined;

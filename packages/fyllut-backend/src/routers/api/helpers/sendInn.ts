@@ -3,7 +3,6 @@ import {
   FormsApiTranslationMap,
   formsApiTranslationUtils,
   SendInnApplication,
-  SendInnAttachment,
   SendInnMainDocument,
   Submission,
   TranslationLang,
@@ -11,7 +10,6 @@ import {
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { logger } from '../../../logger';
 import { base64EncodeByteArray } from '../../../utils/base64';
-import { HttpError } from '../../../utils/errors/HttpError';
 
 const DEFAULT_LANGUAGE = 'nb';
 const objectToByteArray = (obj: object) => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
@@ -46,15 +44,11 @@ const assembleSendInnSoknadBody = (
     submission: Submission;
     language: TranslationLang;
     translations?: FormsApiTranslationMap;
-    attachments?: SendInnAttachment[];
-    otherDocumentation?: boolean | undefined;
     innsendingsId?: string;
   },
   idportenPid: string,
-  fyllutUrl: string,
-  submissionPdfAsByteArray: number[] | null = null,
 ): SendInnApplication => {
-  const { form, submission, language, translations = {}, attachments, otherDocumentation, innsendingsId } = requestBody;
+  const { form, submission, language, translations = {}, innsendingsId } = requestBody;
   const translate = formsApiTranslationUtils.createTranslate(translations, language);
 
   const dokumentMetaData = {
@@ -67,7 +61,7 @@ const assembleSendInnSoknadBody = (
     ...dokumentMetaData,
     mimetype: 'application/pdf',
     pakrevd: true,
-    document: submissionPdfAsByteArray ? base64EncodeByteArray(submissionPdfAsByteArray) : null,
+    document: null,
   };
 
   const hoveddokumentVariant: SendInnMainDocument = {
@@ -103,33 +97,12 @@ const assembleSendInnSoknadBody = (
     body.fristForEttersendelse = parseInt(form.properties.ettersendelsesfrist);
   }
 
-  if (attachments) {
-    body.vedleggsListe = attachments.map((attachment) => ({
-      ...attachment,
-      label: translate(attachment.label),
-      beskrivelse: translate(attachment.beskrivelse),
-      tittel: translate(attachment.tittel),
-      ...(attachment.vedleggskjema && {
-        vedleggsurl: `${fyllutUrl}/${attachment.vedleggskjema}?sub=papernocoverpage`,
-      }),
-    }));
-  }
-
-  if (otherDocumentation !== undefined) {
-    body.kanLasteOppAnnet = otherDocumentation;
-  }
-
   return body;
 };
-
-const isNotFound = (response: { status: number }, responseError: HttpError | undefined) =>
-  response.status === 404 ||
-  responseError?.http_response_body?.errorCode === 'illegalAction.applicationSentInOrDeleted';
 
 export {
   assembleSendInnSoknadBody,
   byteArrayToObject,
-  isNotFound,
   objectToByteArray,
   sanitizeInnsendingsId,
   validateInnsendingsId,

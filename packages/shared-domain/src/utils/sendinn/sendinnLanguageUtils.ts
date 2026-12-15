@@ -6,9 +6,6 @@ const languages: TranslationLang[] = ['nb', 'nn', 'en'];
 const isSupportedLanguage = (language: string): language is TranslationLang =>
   languages.includes(language as TranslationLang);
 
-/**
- * The language selected by the lang query parameter. Missing or unknown values fall back to nb.
- */
 const getSelectedLanguage = (searchParams: URLSearchParams): TranslationLang =>
   localizationUtils.getLanguageCodeAsIso639_1(searchParams.get('lang') ?? 'nb');
 

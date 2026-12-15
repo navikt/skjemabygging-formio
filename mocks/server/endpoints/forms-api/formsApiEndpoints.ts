@@ -1,6 +1,12 @@
 import { type EndpointGroup, json } from '../endpoint';
-import globalTranslations from './data/global-translations.json';
-import { getForm, getForms, getFormTranslations, getPublishedGlobalTranslations } from './formsApiHandlers';
+import {
+  getForm,
+  getForms,
+  getFormTranslations,
+  getGlobalTranslations,
+  getPublishedGlobalTranslations,
+  getRecipient,
+} from './formsApiHandlers';
 
 const v1 = '/forms-api/v1';
 
@@ -15,11 +21,11 @@ const formsApiEndpoints = {
   'formsApi.globalTranslations': {
     method: 'get',
     path: `${v1}/global-translations`,
-    respond: json(globalTranslations),
+    respond: getGlobalTranslations,
   },
   'formsApi.publishedGlobalTranslations': {
     method: 'get',
-    path: `${v1}/published-global-translations/:languageCode`,
+    path: `${v1}/published-global-translations`,
     respond: getPublishedGlobalTranslations,
   },
   'formsApi.forms': { method: 'get', path: `${v1}/forms`, respond: getForms },
@@ -35,6 +41,7 @@ const formsApiEndpoints = {
     path: `${v1}/forms/:formPath/static-pdfs/:languageCode`,
     respond: json({ pdfBase64: 'Zm9yc3Rlc2lkZWJvZHk=' }),
   },
+  'formsApi.recipient': { method: 'get', path: `${v1}/recipients/:recipientId`, respond: getRecipient },
 } satisfies EndpointGroup;
 
 export { formsApiEndpoints };

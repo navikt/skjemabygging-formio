@@ -20,8 +20,6 @@ const mockFetchResponse = (status: number, body?: unknown, headers: Record<strin
 const setupDefaultGetMock = () =>
   mockFetchResponse(200, { body: defaultBodyText }, { 'Content-Type': http.MimeType.JSON });
 
-const originalWindowLocation = window.location;
-
 describe('http requests', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -122,46 +120,6 @@ describe('http requests', () => {
       });
 
       expect(fetchSpy).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe('opts', () => {
-    describe('redirectToLocation', () => {
-      let windowLocation;
-
-      beforeEach(() => {
-        windowLocation = { href: '', assign: vi.fn() };
-        Object.defineProperty(window, 'location', {
-          value: windowLocation,
-          writable: true,
-        });
-        mockFetchResponse(201, 'CREATED', {
-          'Content-Type': http.MimeType.TEXT,
-          Location: 'https://www.nav.no/sendInn/123',
-        });
-      });
-
-      afterEach(() => {
-        // @ts-expect-error Possible bug in typescript: https://github.com/microsoft/TypeScript/issues/61335
-        window.location = originalWindowLocation;
-      });
-
-      it('redirects to location', async () => {
-        const response = await http.post(
-          'https://www.unittest.nav.no/fyllut/api/send-inn',
-          {},
-          {},
-          { redirectToLocation: true },
-        );
-        expect(windowLocation.href).toBe('https://www.nav.no/sendInn/123');
-        expect(response).toBe('CREATED');
-      });
-
-      it('does not redirect to location', async () => {
-        const response = await http.post('https://www.unittest.nav.no/fyllut/api/send-inn', {}, {});
-        expect(windowLocation.href).toBe('');
-        expect(response).toBe('CREATED');
-      });
     });
   });
 });

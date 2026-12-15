@@ -187,6 +187,9 @@ export interface ComponentValidate {
   minYear?: number;
   maxYear?: number;
   digitsOnly?: boolean;
+  /** Form groups: how many of the group's direct children must have an answer. */
+  minAnswered?: number;
+  minAnsweredMessage?: string;
 }
 
 export interface ComponentConditional {

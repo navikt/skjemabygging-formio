@@ -24,11 +24,11 @@ export const mellomlagringReducer = (
     case 'update':
       return { ...state, ...(getFyllutMellomlagringState(action.response) ?? {}), error: undefined };
     case 'error':
-      return { ...state, error: getError(action.error, state?.savedDate) };
+      return { ...state, error: getError(action.error) };
   }
 };
 
-const getError = (type: ErrorType, savedDate?: string): MellomlagringError => {
+const getError = (type: ErrorType): MellomlagringError => {
   switch (type) {
     case 'GET_FAILED':
       return {
@@ -72,36 +72,5 @@ const getError = (type: ErrorType, savedDate?: string): MellomlagringError => {
         linkText: TEXTS.statiske.external.minSide.linkText,
         url: TEXTS.statiske.external.minSide.url,
       };
-    case 'SUBMIT_FAILED_NOT_FOUND':
-      return {
-        type,
-        title: TEXTS.statiske.mellomlagringError.submitNotFound.title,
-        messageStart: TEXTS.statiske.mellomlagringError.submitNotFound.messageStart,
-        messageEnd: TEXTS.statiske.mellomlagringError.submitNotFound.messageEnd,
-        linkText: TEXTS.statiske.external.minSide.linkText,
-        url: TEXTS.statiske.external.minSide.url,
-      };
-    case 'SUBMIT_FAILED':
-      return {
-        type,
-        title: TEXTS.statiske.mellomlagringError.submit.title,
-        message: TEXTS.statiske.mellomlagringError.submit.draftSaved,
-        messageParams: { date: savedDate },
-      };
-    case 'SUBMIT_AND_UPDATE_FAILED': {
-      const draftSavedMessage = savedDate
-        ? {
-            message: TEXTS.statiske.mellomlagringError.submit.draftSaved,
-            messageParams: { date: savedDate },
-          }
-        : {};
-
-      return {
-        type,
-        title: TEXTS.statiske.mellomlagringError.submit.title,
-        message: TEXTS.statiske.mellomlagringError.submit.draftNotSaved,
-        ...draftSavedMessage,
-      };
-    }
   }
 };

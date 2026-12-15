@@ -4,9 +4,9 @@ import { Form, SubmissionMethod, submissionTypesUtils, TEXTS } from '@navikt/skj
 import { MouseEvent, useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useLanguage } from '../../context/language/LanguageContext';
+import FormHeader from '../../form-flow/layout/FormHeader';
 import { updateSearch } from '../../utils/searchParams';
 import { useIntegration } from '../context/integration/IntegrationContext';
-import FormHeader from '../layout/FormHeader';
 
 enum SelectionState {
   DEFAULT = 'default',

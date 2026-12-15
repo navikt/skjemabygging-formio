@@ -16,7 +16,6 @@ type ApplicationClient = Pick<
   | 'createApplication'
   | 'updateApplication'
   | 'deleteApplication'
-  | 'submitCompletedApplication'
   | 'uploadAttachment'
   | 'deleteAttachment'
   | 'downloadAttachment'
@@ -44,10 +43,6 @@ interface CreateApplicationProps extends ApplicationBaseProps {
 
 interface UpdateApplicationProps extends ApplicationBaseProps {
   body: object;
-}
-
-interface SubmitCompletedApplicationProps extends UpdateApplicationProps {
-  envQualifier?: string;
 }
 
 interface AttachmentBaseProps extends ApplicationBaseProps {
@@ -84,9 +79,6 @@ type ApplicationService = {
   createApplication: <T>(props: CreateApplicationProps) => Promise<DraftResponse<T>>;
   updateApplication: <T>(props: UpdateApplicationProps) => Promise<T>;
   deleteApplication: (props: DeleteApplicationProps) => Promise<void>;
-  submitCompletedApplication: (
-    props: SubmitCompletedApplicationProps,
-  ) => Promise<{ status: number; location?: string }>;
   uploadAttachment: (props: UploadAttachmentProps) => Promise<UploadedFile>;
   deleteAttachment: (props: DeleteAttachmentProps) => Promise<void>;
   downloadAttachment: (props: DownloadAttachmentProps) => Promise<DownloadedAttachment>;
@@ -109,9 +101,6 @@ const createApplicationService = ({
 
   const deleteApplication = async (props: DeleteApplicationProps) =>
     await client.deleteApplication({ ...props, baseUrl });
-
-  const submitCompletedApplication = async (props: SubmitCompletedApplicationProps) =>
-    await client.submitCompletedApplication({ ...props, baseUrl });
 
   const uploadAttachment = async (props: UploadAttachmentProps) => {
     const stopTimer = metrics?.uploadDuration.startTimer({ type: props.type });
@@ -142,7 +131,6 @@ const createApplicationService = ({
     deleteAttachment,
     downloadAttachment,
     getApplication,
-    submitCompletedApplication,
     submitApplication,
     updateApplication,
     uploadAttachment,

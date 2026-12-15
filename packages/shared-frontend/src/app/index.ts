@@ -21,7 +21,7 @@ import FrontendLogger from './logger/FrontendLogger';
 
 export type { AppConfigContextValue } from './config/AppConfigProvider';
 export type { ErrorContentProps } from './error';
-export type { FetchHeader, FetchOptions } from './http/http';
+export type { FetchHeader } from './http/http';
 export type { LoggerConfig } from './logger/FrontendLogger';
 export {
   AppConfigProvider,

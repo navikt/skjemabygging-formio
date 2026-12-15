@@ -9,7 +9,6 @@ interface Props {
   journey: Journey;
 }
 
-// Temporary page that names the resolved journey. Later slices replace it with the journey itself.
 const JourneyPlaceholder = ({ journey }: Props) => {
   const { translate } = useLanguage();
   const title = translate(TEXTS.statiske.sendinn.journey[journey]);

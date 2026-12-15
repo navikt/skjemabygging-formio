@@ -11,6 +11,7 @@ import { attachmentFieldPath } from '../../components/attachment/attachmentField
 import { downloadBlob } from '../../utils/blob';
 import { AttachmentApplication } from '../runtime-services/RuntimeServicesContext';
 import { FieldStateStore } from '../state/StateContext';
+import type { ValidationActions } from '../validation/validationContextTypes';
 import { createAttachmentOperationGuard } from './attachmentOperationGuard';
 import { createAttachmentSubmissionActions } from './attachmentSubmission';
 import { AttachmentErrorType, AttachmentHost, AttachmentUploadContextType } from './attachmentUploadTypes';
@@ -22,7 +23,7 @@ interface AttachmentOperationsInput {
   host: AttachmentHost;
   store: FieldStateStore;
   translate: TranslateFunction;
-  setExternalError: (path: string, message?: string, pageKey?: string) => void;
+  setExternalError: ValidationActions['setExternalError'];
   uploadsInProgress: UploadsInProgress;
   setUploadsInProgress: Dispatch<SetStateAction<UploadsInProgress>>;
   pendingUploads: { current: Map<symbol, PendingAttachmentUpload> };
@@ -56,7 +57,12 @@ const createAttachmentOperations = ({
     submissionPath?: string,
   ) => {
     const field = type === 'VALUE' ? 'value' : type === 'TITLE' ? 'title' : 'files';
-    setExternalError(attachmentFieldPath(submissionPath, attachmentId, field), translate(message), pageKey);
+    setExternalError(
+      attachmentFieldPath(submissionPath, attachmentId, field),
+      translate(message),
+      pageKey,
+      type === 'TITLE' ? 'field' : 'page',
+    );
   };
 
   const removeError = (attachmentId: string, submissionPath?: string) => {

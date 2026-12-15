@@ -39,7 +39,7 @@ export const FormProvider = ({ children, form }: FormProviderProps) => {
   const [formProgressVisible, setFormProgressVisible] = useState<boolean>(false);
   const [prefillData, setPrefillData] = useState<PrefillData>({});
   const [title, setTitle] = useState<string | undefined>();
-  const { attachmentPageEnabled, http, baseUrl, submissionMethod } = useAppConfig();
+  const { http, baseUrl, submissionMethod } = useAppConfig();
 
   const activeComponents = useMemo(
     () =>
@@ -50,11 +50,12 @@ export const FormProvider = ({ children, form }: FormProviderProps) => {
   );
 
   const activeAttachmentUploadsPanel = useMemo(() => {
-    const activeAttachmentPanel = attachmentPageEnabled
-      ? navFormUtils.getActiveAttachmentPanelFromForm(formioFormsApiUtils.mapNavFormToForm(form), submission)
-      : undefined;
+    const activeAttachmentPanel = navFormUtils.getActiveAttachmentPanelFromForm(
+      formioFormsApiUtils.mapNavFormToForm(form),
+      submission,
+    );
     return activeAttachmentPanel ? (JSON.parse(JSON.stringify(activeAttachmentPanel)) as Panel) : undefined;
-  }, [form, submission, attachmentPageEnabled]);
+  }, [form, submission]);
 
   const setDeepValue = useCallback((obj: object, path: string[], value: any) => {
     const setValue = (target: any, currentPath: string[]) => {

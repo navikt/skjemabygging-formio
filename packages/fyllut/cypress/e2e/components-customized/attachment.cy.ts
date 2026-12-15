@@ -194,7 +194,7 @@ describe('Attachment', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit(`${UPLOAD_ONLY_URL}?sub=digital`);
       cy.defaultWaits();
-      cy.wait('@createMellomlagring').its('response.body.shouldUploadAttachmentsInFyllut').should('eq', true);
+      cy.wait('@createMellomlagring').its('response.statusCode').should('eq', 200);
       cy.clickSaveAndContinue();
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
@@ -250,7 +250,7 @@ describe('Attachment', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit(`${UPLOAD_ONLY_URL}?sub=digital`);
       cy.defaultWaits();
-      cy.wait('@createMellomlagring').its('response.body.shouldUploadAttachmentsInFyllut').should('eq', true);
+      cy.wait('@createMellomlagring').its('response.statusCode').should('eq', 200);
       cy.clickSaveAndContinue();
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });
@@ -272,7 +272,7 @@ describe('Attachment', () => {
       cy.defaultInterceptsMellomlagring();
       cy.visit(`${UPLOAD_ONLY_URL}?sub=digital`);
       cy.defaultWaits();
-      cy.wait('@createMellomlagring').its('response.body.shouldUploadAttachmentsInFyllut').should('eq', true);
+      cy.wait('@createMellomlagring').its('response.statusCode').should('eq', 200);
       cy.clickSaveAndContinue();
       cy.findByRole('heading', { name: 'Vedlegg' }).should('exist');
     });

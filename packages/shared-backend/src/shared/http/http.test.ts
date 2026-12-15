@@ -46,30 +46,6 @@ describe('http', () => {
     },
   );
 
-  it('returns status and headers for manual redirect responses', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(null, {
-        status: 302,
-        headers: {
-          Location: 'https://nav.no/next',
-        },
-      }),
-    );
-
-    const response = await http.put('https://example.test/resource', undefined, {
-      redirect: 'manual',
-      responseType: 'metadata',
-    });
-
-    expect(response).toEqual({
-      status: 302,
-      headers: {
-        location: 'https://nav.no/next',
-      },
-      body: undefined,
-    });
-  });
-
   it('posts multipart form data without overriding content type', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ ok: true }), {
@@ -376,9 +352,7 @@ describe('http', () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValueOnce(socketError);
     const warn = vi.spyOn(logger, 'warn').mockReturnValue(logger);
 
-    await expect(http.put('https://send-inn.test/fyllUt/v1/utfyltSoknad/123', { data: true })).rejects.toBe(
-      socketError,
-    );
+    await expect(http.put('https://send-inn.test/resource', { data: true })).rejects.toBe(socketError);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(warn).not.toHaveBeenCalled();
   });

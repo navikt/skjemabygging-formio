@@ -119,7 +119,6 @@ const configs = {
                     FORMIO_PROJECT_URL: `${mockUrl}/formio-api`,
                     MOCKS_ADMIN_PORT: String(mockAdminPort),
                     SEND_INN_HOST: `${mockUrl}/send-inn`,
-                    SEND_INN_FRONTEND: `${mockUrl}/send-inn-frontend`,
                     TOKEN_X_WELL_KNOWN_URL: `${mockUrl}/tokenx/.well-known`,
                     BASE_URL: `http://127.0.0.1:${frontendPort}`,
                     FAMILIE_PDF_GENERATOR_URL: mockUrl,

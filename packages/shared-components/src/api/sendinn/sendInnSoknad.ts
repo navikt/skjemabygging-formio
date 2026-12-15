@@ -6,14 +6,12 @@ import {
   TranslationLang,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { AppConfigContextType } from '../../context/config/configContext';
-import { getRelevantAttachments, hasOtherDocumentation } from '../../util/attachment/attachmentsUtil';
 
 export interface SendInnSoknadResponse {
   innsendingsId: string;
   hoveddokumentVariant: {
     document: { data: Submission; language: Language | TranslationLang };
   };
-  shouldUploadAttachmentsInFyllut: boolean;
   endretDato: string;
   skalSlettesDato: string;
 }
@@ -71,38 +69,6 @@ export const updateSoknad = async (
     });
   } else {
     logger?.info('Kunne ikke mellomlagre søknaden fordi innsendingsId mangler');
-  }
-};
-
-export const updateUtfyltSoknad = async (
-  appConfig: AppConfigContextType,
-  form: NavFormType,
-  submission: Submission,
-  language: string,
-  innsendingsId: string | undefined,
-  setRedirectLocation: (location: string) => void,
-): Promise<SendInnSoknadResponse | undefined> => {
-  const { http, baseUrl, submissionMethod, logger } = appConfig;
-  const attachments = getRelevantAttachments(form, submission);
-  const otherDocumentation = hasOtherDocumentation(form, submission);
-
-  if (innsendingsId) {
-    return http?.put<SendInnSoknadResponse>(
-      `${baseUrl}/api/send-inn/utfyltsoknad`,
-      {
-        innsendingsId,
-        formPath: form.path,
-        submission,
-        language: localizationUtils.getLanguageCodeAsIso639_1(language),
-        submissionMethod,
-        attachments,
-        otherDocumentation,
-      },
-      {},
-      { setRedirectLocation },
-    );
-  } else {
-    logger?.info('Kunne ikke sende inn søknaden fordi innsendingsId mangler');
   }
 };
 

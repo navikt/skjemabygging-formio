@@ -3,8 +3,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useFormDefinitionPanels } from '../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useValidationActions, useValidationPagesWithErrors } from '../../context/validation/ValidationContext';
+import FormFlowLayout from '../../form-flow/FormFlowLayout';
 import { INTRO_KEY, SUMMARY_KEY } from './constants';
-import FormFlowLayout from './FormFlowLayout';
 
 const RoutedFormFlowLayout = ({ form }: { form: Form }) => {
   const { translate } = useLanguage();

@@ -31,6 +31,14 @@ test.describe('Sign-in', () => {
         expect(response.status()).toBe(404);
       });
     }
+
+    for (const url of ['/sendinn/api/unknown', '/sendinn/internal/unknown', '/sendinn/assets/missing.js']) {
+      test(`serves ${url} with 404 without the app`, async ({ request }) => {
+        const response = await request.get(url, { maxRedirects: 0 });
+        expect(response.status()).toBe(404);
+        expect(await response.text()).not.toContain('<main id="root">');
+      });
+    }
   });
 
   test.describe('with a session', () => {

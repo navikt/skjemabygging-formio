@@ -12,6 +12,11 @@ const authEndpoints = {
     path: '/texas/introspect',
     respond: json({ active: true, acr: 'idporten-loa-high', pid: '12345678911' }),
   },
+  'auth.texasToken': {
+    method: 'post',
+    path: '/texas/token',
+    respond: json({ access_token: 'mock-texas-token', expires_in: 3600, token_type: 'Bearer' }),
+  },
   'auth.tokenxWellKnown': {
     method: 'get',
     path: '/tokenx/.well-known',

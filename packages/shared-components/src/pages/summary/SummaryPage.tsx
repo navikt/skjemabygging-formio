@@ -74,9 +74,10 @@ export function SummaryPage() {
         });
       }
 
-      const attachmentPanel = appConfig.attachmentPageEnabled
-        ? navFormUtils.getActiveAttachmentPanelFromForm(formioFormsApiUtils.mapNavFormToForm(form), submission)
-        : undefined;
+      const attachmentPanel = navFormUtils.getActiveAttachmentPanelFromForm(
+        formioFormsApiUtils.mapNavFormToForm(form),
+        submission,
+      );
       if (attachmentPanel) {
         const invalidAttachment = findFirstValidationErrorInAttachmentPanel(
           attachmentPanel,

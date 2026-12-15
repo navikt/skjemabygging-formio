@@ -12,7 +12,6 @@ describe('createApplicationService', () => {
   const attachmentId = 'attachment-1';
   const fileId = '12345678-1234-1234-1234-123456789abc';
   const draftPath = '/fyllUt/v1/soknad';
-  const submittedDraftPath = '/fyllUt/v1/utfyltSoknad';
   const submitLogMeta = {
     fyllutRequestPath: '/api/send-inn/digital-application/12345678-1234-1234-1234-12345678abcd',
     innsendingsId,
@@ -145,67 +144,6 @@ describe('createApplicationService', () => {
         }),
       }),
     );
-  });
-
-  it('returns manual redirect metadata for utfylt soknad submit', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(null, {
-        status: 302,
-        headers: { Location: 'https://nav.no/location' },
-      }),
-    );
-    const service = createApplicationService({ baseUrl });
-
-    await expect(
-      service.submitCompletedApplication({
-        accessToken,
-        correlationId,
-        envQualifier: 'q2',
-        innsendingsId,
-        body: { data: true },
-      }),
-    ).resolves.toEqual({
-      status: 302,
-      location: 'https://nav.no/location',
-    });
-
-    expect(global.fetch).toHaveBeenCalledWith(
-      `${baseUrl}${submittedDraftPath}/${innsendingsId}`,
-      expect.objectContaining({
-        method: 'PUT',
-        redirect: 'manual',
-        headers: expect.objectContaining({
-          Authorization: `Bearer ${accessToken}`,
-          'Nav-Env-Qualifier': 'q2',
-          'x-correlation-id': correlationId,
-          'x-innsendingsid': innsendingsId,
-        }),
-      }),
-    );
-  });
-
-  it('suppresses transport logs for completed draft submission failures', async () => {
-    const warnSpy = vi.spyOn(logger, 'warn');
-    const debugSpy = vi.spyOn(logger, 'debug');
-    const infoSpy = vi.spyOn(logger, 'info');
-    vi.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ message: 'Downstream service unavailable' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json', 'x-correlation-id': correlationId },
-      }),
-    );
-    const service = createApplicationService({ baseUrl });
-
-    await expect(
-      service.submitCompletedApplication({ accessToken, innsendingsId, body: { data: true } }),
-    ).rejects.toMatchObject({
-      errorCode: 'SERVICE_UNAVAILABLE',
-      message: 'Draft request failed',
-      correlationId,
-    });
-    expect(infoSpy).toHaveBeenCalledWith(`${innsendingsId}: Submitting completed draft`);
-    expect(warnSpy).not.toHaveBeenCalled();
-    expect(debugSpy).not.toHaveBeenCalled();
   });
 
   it('handles attachment operations and records upload metrics through the real service and client path', async () => {
@@ -634,29 +572,5 @@ describe('createApplicationService', () => {
       error_code: 'UND_ERR_SOCKET',
     });
     expect(JSON.stringify(warnSpy.mock.calls)).not.toContain('private-draft-answer');
-  });
-
-  it('does not retry submitCompletedApplication on UND_ERR_SOCKET', async () => {
-    const socketError = new TypeError('fetch failed', {
-      cause: Object.assign(new Error('other side closed'), { code: 'UND_ERR_SOCKET' }),
-    });
-    const warnSpy = vi.spyOn(logger, 'warn').mockReturnValue(logger);
-    const fetchSpy = vi.spyOn(global, 'fetch').mockRejectedValueOnce(socketError);
-    const service = createApplicationService({ baseUrl });
-
-    await expect(
-      service.submitCompletedApplication({
-        accessToken,
-        correlationId,
-        innsendingsId,
-        body: { data: true },
-      }),
-    ).rejects.toMatchObject({
-      errorCode: 'INTERNAL_SERVER_ERROR',
-      message: 'Draft request failed',
-    });
-
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(warnSpy).not.toHaveBeenCalled();
   });
 });

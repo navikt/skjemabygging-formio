@@ -19,6 +19,9 @@ throws, and the missing data only shows up as subtly wrong output much later.
 
 ## Two loading paths
 
+The paths below describe Fyllut. Sendinn uses the separate forms-api-only
+service described under "Sendinn content source".
+
 `fyllut-backend` resolves form definitions in one of two ways, decided by
 `FORMS_SOURCE`:
 
@@ -85,3 +88,128 @@ repository.
 - [ ] Field added to the backwards-compatibility mapper used by the static path
 - [ ] Field added to the `select` list of **every** call site that needs it
 - [ ] Behaviour verified on both loading paths, not just the one running locally
+
+## Sendinn content source
+
+Sendinn uses `SENDINN_CONTENT_SOURCE`, not Fyllut's `FORMS_SOURCE`.
+The value is required when `NODE_ENV=production`. In development and test it
+defaults to `latest`. Empty or unknown values fail startup, and `prod-gcp`
+also rejects `latest`.
+
+| Value       | Form definition                | Form translations                           | Global translations                                          |
+| ----------- | ------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
+| `published` | `/v1/form-publications/{path}` | `/v1/form-publications/{path}/translations` | `/v1/published-global-translations?languageCodes={language}` |
+| `latest`    | `/v1/forms/{path}`             | `/v1/forms/{path}/translations`             | `/v1/global-translations?languageCodes={language}`           |
+
+The two sources return translations in different shapes. `latest` returns
+translation rows (`[{ key, nb, nn, en }]`), the model Bygger edits. Both
+published endpoints return `PublishedTranslationsDto`:
+`{ publishedAt, publishedBy, translations: { [language]: { [key]: text } } }`,
+with `translations: {}` when no requested language has published
+translations. Global translations use the multi-language endpoint that Bygger
+also uses. Do not use the per-language
+`/v1/published-global-translations/{language}` endpoint.
+
+`loadFormTranslations` and `loadGlobalTranslations` in
+`services/translation/translationLoader.ts` map `latest` rows with
+`convertToFormsApiTranslationMap`. They map published responses with
+`convertI18nTranslationsToFormsApiTranslationMap`, the same mapper Fyllut uses
+for the static translation files Bygger writes at publish time. Keep one
+published mapper, so Fyllut can reuse this path when it reads published
+content from forms-api. Neither mapper adds validation defaults. `published`
+requires explicit `languageCodes` and fetches each resource in one request. A
+missing response returns `undefined`, so each service decides how to handle
+it.
+
+Both sources fetch the whole form without `select`. Sendinn never loads
+static snapshots. `latest` returns the current revision, including pending
+or unpublished edits, without filtering by status. A pending form's
+`publicationId` still describes an older publication and must not identify
+the current content.
+
+Preprod, preprod-alt and the local mock launcher explicitly select `latest`.
+The shared Nais template requires an environment-specific `content-source`.
+There is no production Sendinn manifest yet. When #2283 adds it, select
+`published` and add forms-api production inbound access in `navikt/forms-api`
+before exposing the journey.
+
+`published` caches successful form, form-translation and global-translation
+responses in memory for five minutes per form path and language. Concurrent
+requests share one fetch, and callers get a copy of the cached value. `latest`
+has no cache, so edits show immediately. Failures are never cached, so the
+next request retries, and unknown paths from user input do not grow the
+cache. Each outbound request has a five-second timeout, including reading the
+response body. There is no stale, static, cross-source or empty-success
+fallback on failure. Requests are not revision-pinned: content can change
+between a form request and a translation request, and a new publication can
+take up to five minutes to appear.
+
+`createContentService({ baseUrl, source })`, `isContentSource` and the
+`ContentService` and `ContentSource` types are exported through
+shared-backend's services barrel. The private clients have separate published
+functions (`getPublishedForm`, `getPublishedFormTranslations`,
+`getPublishedGlobalTranslations`) instead of a source parameter.
+Sendinn initializes `contentService` once in `src/services/index.ts`.
+Downstream form loading and document preparation use `getForm({ formPath })`
+and `getTranslations({ formPath, languageCode })`. The service also exposes
+`getFormTranslations({ formPath, languageCode })` and
+`getGlobalTranslations(languageCode)`. Translation results use the existing
+`FormsApiTranslationMap` shape; form translations override matching global
+keys in `getTranslations`. Forms include resolved `languages`, using the
+existing published/unpublished language rules.
+
+The service rejects a form path that is not lowercase letters and digits with
+`BAD_REQUEST` before calling forms-api. Upstream missing content remains
+`NOT_FOUND`. Other HTTP dependency errors,
+connection failures and timeouts become `SERVICE_UNAVAILABLE` with a safe
+English message. Malformed form responses and missing translation responses
+also fail explicitly.
+Connection failures and timeouts are logged as warnings with the resource,
+source and error name. The centralized handler returns the standard correlated
+error. Upstream
+correlation IDs are preserved for HTTP failures. No upstream body, author
+metadata or answers are logged or included in the public diagnostic.
+
+Existing Fyllut form/translation defaults are unchanged. When Fyllut loads
+from forms-api (`FORMS_SOURCE=formsapi-staging` or mocks), `translationService`
+uses the same loader with `latest`. A missing response still gives no
+translations. Static-file loading is unchanged.
+
+### Sendinn paper form loading
+
+`GET /sendinn/api/forms/{formPath}?lang={nb|nn|en}&filter={code}`
+loads a canonical paper form through the configured content service.
+`lang` defaults to `nb`. Repeated `filter` values and comma-separated codes
+use `normalizeAttachmentCodeFilter`; empty input means all attachments.
+`sub` has no effect. Paper eligibility comes from the source form's
+`properties.subsequentSubmissionTypes`, never from the converted form's
+`submissionTypes`.
+
+The response contains `form`, resolved `languages`, selected `language`,
+merged `translations` and normalized `attachmentFilter`. The form retains
+its source `publishedLanguages`. A requested language outside the resolved
+list falls back to Bokmål without fetching that language's translations.
+The response is not cached.
+
+A missing form or disabled paper ettersending returns standard `NOT_FOUND`
+(404). Dependency outages return correlated errors, not an empty form.
+Missing translations for an otherwise available form are
+`SERVICE_UNAVAILABLE` (503), not a missing-form result. An eligible form with
+no filter matches remains a successful canonical form with an empty
+`vedlegg` panel.
+
+The shared frontend's `createSendinnFormService({ baseUrl, http })` adapter
+provides `loadForm(request)`. The form entry loads it before mounting the
+journey. `useSendinnForm()` reads the loaded response from
+`SendinnFormProvider`; it does not provide draft, upload or submission
+capabilities. Document preparation must independently reload and reconvert
+the trusted source with the same normalized filter.
+
+### Sendinn paper cover page
+
+`POST /sendinn/api/cover-page` reloads the form at the `revision` from the
+request body before it generates the cover page. With the `published` content
+source an unpublished form gives 404. If the cached publication has another
+revision, the service loads `GET /v1/forms/{path}?revision=N` and rejects a
+`status` other than `published` as 404, because forms-api computes the status
+per revision. Translations are not pinned to the revision.

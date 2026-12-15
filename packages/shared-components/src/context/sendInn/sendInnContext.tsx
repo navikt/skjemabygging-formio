@@ -11,7 +11,6 @@ import {
 import {
   formatDraftLogMessage,
   getDraftFailureMetadata,
-  getSubmissionFailureLog,
   shouldLogDraftFailure,
 } from '@navikt/skjemadigitalisering-shared-frontend';
 import {
@@ -36,7 +35,6 @@ import {
   SendInnSoknadResponse,
   soknadAlreadyExists,
   updateSoknad,
-  updateUtfyltSoknad,
 } from '../../api/sendinn/sendInnSoknad';
 import { b64toBlob } from '../../util/blob/blob';
 import { useAppConfig } from '../config/configContext';
@@ -84,8 +82,7 @@ const toLegacyLanguageCode = (language: Language | TranslationLang): Language =>
 
 const SendInnProvider = ({ children }: SendInnProviderProps) => {
   const appConfig = useAppConfig();
-  const { app, submissionMethod, logger, baseUrl, logEvent, attachmentPageEnabled, setAttachmentPageEnabled } =
-    appConfig;
+  const { app, submissionMethod, logger, baseUrl, logEvent } = appConfig;
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -154,9 +151,6 @@ const SendInnProvider = ({ children }: SendInnProviderProps) => {
   const retrieveMellomlagring = useCallback(
     async (innsendingsId: string) => {
       const response = await getSoknad(innsendingsId, appConfig);
-      if (!response?.shouldUploadAttachmentsInFyllut && setAttachmentPageEnabled) {
-        setAttachmentPageEnabled(false);
-      }
       if (response?.hoveddokumentVariant.document) {
         const savedLanguage = toLegacyLanguageCode(response.hoveddokumentVariant.document.language);
         if (!isLanguageAllowedForForm(savedLanguage, form)) {
@@ -168,7 +162,7 @@ const SendInnProvider = ({ children }: SendInnProviderProps) => {
         dispatchFyllutMellomlagring({ type: 'init', response });
       }
     },
-    [addSearchParamToUrl, removeSearchParamFromUrl, appConfig, form, setSubmission, setAttachmentPageEnabled],
+    [addSearchParamToUrl, removeSearchParamFromUrl, appConfig, form, setSubmission],
   );
 
   const nbNO: Language = 'nb-NO';
@@ -357,50 +351,11 @@ const SendInnProvider = ({ children }: SendInnProviderProps) => {
     ],
   );
 
-  const submitDigital = useCallback(
-    async (language: Language, submission: Submission) => {
-      if (!isMellomlagringReady) {
-        return;
-      }
-
-      let redirectLocation: string | undefined = undefined;
-      const setRedirectLocation = (loc: string) => (redirectLocation = loc);
-      try {
-        await updateUtfyltSoknad(appConfig, form, submission, language, innsendingsId, setRedirectLocation);
-        logger?.info(formatDraftLogMessage(innsendingsId, 'Draft submitted'));
-        if (redirectLocation) {
-          window.location.href = redirectLocation;
-        }
-      } catch (submitError) {
-        if (isNotFoundError(submitError)) {
-          dispatchFyllutMellomlagring({ type: 'error', error: 'SUBMIT_FAILED_NOT_FOUND' });
-        } else {
-          try {
-            await updateSoknad(appConfig, form, submission, language, innsendingsId);
-            dispatchFyllutMellomlagring({ type: 'error', error: 'SUBMIT_FAILED' });
-            const failureLog = getSubmissionFailureLog(submitError);
-            if (failureLog)
-              logger?.error(formatDraftLogMessage(innsendingsId, failureLog.message), failureLog.metadata);
-          } catch (updateError) {
-            dispatchFyllutMellomlagring({ type: 'error', error: 'SUBMIT_AND_UPDATE_FAILED' });
-            const failureLog = getSubmissionFailureLog(submitError, { error: updateError });
-            if (failureLog) logger?.warn(formatDraftLogMessage(innsendingsId, failureLog.message), failureLog.metadata);
-          }
-        }
-      }
-    },
-    [appConfig, form, innsendingsId, isMellomlagringReady, logger],
-  );
-
   const submitSoknad = async (appSubmission: Submission): Promise<void> => {
     const currentLanguage = getLanguageFromSearchParams();
     const submission = transformSubmissionBeforeSubmitting(appSubmission);
 
-    if (submissionMethod === 'digitalnologin' || attachmentPageEnabled) {
-      await submitDigitalFyllut(currentLanguage, submission);
-    } else {
-      await submitDigital(currentLanguage, submission);
-    }
+    await submitDigitalFyllut(currentLanguage, submission);
   };
 
   const getUploadToken = useCallback(async () => {

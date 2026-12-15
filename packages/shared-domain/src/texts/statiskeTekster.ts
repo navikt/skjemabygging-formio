@@ -123,17 +123,6 @@ export const statiske = {
       messageStart: 'Vi kunne ikke slette søknaden fordi den allerede er slettet eller sendt inn. Gå til ',
       messageEnd: ' for å se dine påbegynte og innsendte søknader.',
     },
-    submit: {
-      title: 'Beklager, vi har midlertidige tekniske problemer.',
-      draftSaved: 'Skjemaet ble sist lagret {{date}}. Du finner utkastet på Min Side. Vennligst prøv igjen senere.',
-      draftNotSaved:
-        'Vennligst prøv igjen senere. Vær oppmerksom på at du kan miste endringene dine hvis du forlater nettstedet.',
-    },
-    submitNotFound: {
-      title: 'Beklager, det har skjedd en feil',
-      messageStart: 'Vi kunne ikke sende inn søknaden fordi den allerede er sendt inn eller slettet. Gå til ',
-      messageEnd: ' for å se dine påbegynte og innsendte søknader.',
-    },
   },
   summaryPage: {
     title: 'Oppsummering',
@@ -272,6 +261,7 @@ export const statiske = {
     summaryTextParking: '{{date}}, parkeringsutgift: {{parking}} kr',
   },
   address: {
+    address: 'Adresse',
     livesInNorway: 'Bor du i Norge?',
     yourContactAddress: 'Er kontaktadressen en vegadresse eller postboksadresse?',
     skatteetatenLink: 'Endre folkeregistrert adresse på Skatteetatens nettsider (åpnes i ny fane)',
@@ -365,6 +355,7 @@ export const statiske = {
     choose: 'Velg hvilken Nav-enhet som skal motta innsendingen',
     selectDefault: 'Velg enhet',
     fetchError: 'En feil har oppstått. Vi kunne ikke laste enheter. Beklager ulempen, prøv igjen senere.',
+    retry: 'Prøv igjen',
   },
   pdf: {
     placeAndDate: 'Sted og dato',
@@ -397,9 +388,22 @@ export const statiske = {
   },
   loading: 'Laster',
   sendinn: {
+    selectAttachment: 'Du må velge minst ett vedlegg',
+    coverPage: {
+      notSent: 'Dokumentene er ikke sendt ennå',
+      download: 'Last ned førsteside',
+      print: 'Skriv ut førstesiden',
+      pending: 'Lager førstesiden. Vent litt.',
+      downloadError: 'Vi kunne ikke laste ned førstesiden. Prøv igjen.',
+    },
+    noMatchingDocuments: 'Ingen dokumenter passer med denne lenken. Gå tilbake og kontroller lenken du brukte.',
+    userType: {
+      hasNavContact: 'Har du vært i kontakt med Nav om saken?',
+    },
     journey: {
       standalone: 'Send dokumenter til Nav',
       form: 'Send inn dokumentasjon til skjema',
+      formTitle: 'Ettersend dokumentasjon til {{title}}',
       formWithTask: 'Send inn etterspurt dokumentasjon til skjema',
       task: 'Send inn etterspurt dokumentasjon',
       taskLink: 'Send inn etterspurt dokumentasjon fra varsel',
