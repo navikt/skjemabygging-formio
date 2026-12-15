@@ -211,4 +211,22 @@ test.describe('Supported characters', () => {
     await nextStep(page);
     await expect(page.getByText(/contains unsupported characters/)).toHaveCount(2);
   });
+
+  test('rejects null bytes and vertical tabs while accepting literal \\u0000 text', async ({ page }) => {
+    await visitForm(page, '/fyllut/supportedcharactersfields/address?sub=paper');
+    await assertCharacterErrorAndRecovery(page, 'Vegadresse', '\u0000\u0000\u0000\u0000Testadresse 1', 'Testadresse 1');
+    await assertCharacterErrorAndRecovery(page, 'Vegadresse', 'Testadresse\u000b1', 'Testadresse 1');
+
+    const input = page.getByRole('textbox', { name: /^Vegadresse/ });
+    await input.fill('Literal \\u0000 adresse');
+    await nextStep(page);
+    await expect(page.getByText(errorMessage('Vegadresse'))).toHaveCount(0);
+  });
+
+  test('rejects invalid control characters in foreign phone numbers', async ({ page }) => {
+    await visitForm(page, '/fyllut/supportedcharactersfields/phone?sub=paper');
+    await page.getByRole('combobox', { name: 'Landskode', exact: true }).selectOption('+46');
+    await assertCharacterErrorAndRecovery(page, 'Telefonnummer ikke påkrevd', '1234\u00005678', '12345678');
+    await expect(page.getByRole('textbox', { name: /^Telefonnummer ikke påkrevd/ })).toHaveValue('12345678');
+  });
 });

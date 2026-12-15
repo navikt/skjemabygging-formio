@@ -430,7 +430,7 @@ const expectedEscapedCharacters = {
         {
           label: 'Tekstområde',
           verdi:
-            'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline  og en tab til slutt\nsom skal bli erstattet med to mellomrom.\nDette er vertical tab unicode som skal erstattes med newline,\nog denne skal også bli newline.',
+            'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline  og en tab til slutt\nsom skal bli erstattet med to mellomrom.',
         },
         ...defaultStandardAlertsNb,
       ],
