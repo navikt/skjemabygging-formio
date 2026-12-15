@@ -34,7 +34,11 @@ const assertCharacterErrorAndRecovery = (label: string, invalid: string, valid =
 
     [
       { path: 'textfield/validering', label: 'Tekstfelt ikke påkrevd', invalid: 'Hello 😀', valid: 'Hello! #1 *' },
-      { path: 'textarea/validering', label: 'Tekstområde ikke påkrevd', invalid: 'First\nSecond\uF0B7' },
+      {
+        path: 'textarea/validering',
+        label: 'Tekstområde ikke påkrevd',
+        invalid: renderer === 'new' ? 'First\nSecond ★' : 'First\nSecond\uF0B7',
+      },
       { path: 'surname/validering', label: 'Etternavn ikke påkrevd', invalid: 'Name 🇳🇴', valid: 'Name' },
       { path: 'adresse/norskadresse', label: 'Vegadresse', invalid: 'Road 1️⃣', valid: 'Road 1' },
     ].forEach(({ path, label, invalid, valid }) => {

@@ -17,6 +17,12 @@ describe('inputFormat', () => {
     expect(toSubmissionFormat('   ')).toBe('');
   });
 
+  it('sanitizes invisible characters before trimming and preserves multiline breaks when requested', () => {
+    expect(toInputFormat('\u0000\u202Fabc\u20111\u000b')).toBe('abc-1');
+    expect(toSubmissionFormat('\u0000a\u000bb\u0000')).toBe('a b');
+    expect(toSubmissionFormat('\u0000a\u000bb\u0000', undefined, { multiline: true })).toBe('a\nb');
+  });
+
   it('applies a known formatter both ways', () => {
     expect(toInputFormat('1234567', 'number')).toBe('1 234 567');
     expect(toSubmissionFormat('1 234 567', 'number')).toBe('1 234 567');

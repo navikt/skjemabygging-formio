@@ -29,7 +29,7 @@ const assertCharacterErrorAndRecovery = async (page: Page, label: string, invali
 test.describe('Supported characters', () => {
   const fieldCases = [
     { panel: 'textfield', label: 'Tekstfelt ikke påkrevd', invalid: 'Hello 😀', valid: 'Hello! #1 *' },
-    { panel: 'textarea', label: 'Tekstområde ikke påkrevd', invalid: 'First\nSecond\uF0B7', valid: 'Plain text' },
+    { panel: 'textarea', label: 'Tekstområde ikke påkrevd', invalid: 'First\nSecond ★', valid: 'Plain text' },
     { panel: 'surname', label: 'Etternavn ikke påkrevd', invalid: 'Name 🇳🇴', valid: 'Name' },
     { panel: 'address', label: 'Vegadresse', invalid: 'Road 1️⃣', valid: 'Road 1' },
   ];
@@ -212,21 +212,47 @@ test.describe('Supported characters', () => {
     await expect(page.getByText(/contains unsupported characters/)).toHaveCount(2);
   });
 
-  test('rejects null bytes and vertical tabs while accepting literal \\u0000 text', async ({ page }) => {
+  test('sanitizes invisible control characters and lookalike punctuation on blur while keeping literal escape text', async ({
+    page,
+  }) => {
     await visitForm(page, '/fyllut/supportedcharactersfields/address?sub=paper');
-    await assertCharacterErrorAndRecovery(page, 'Vegadresse', '\u0000\u0000\u0000\u0000Testadresse 1', 'Testadresse 1');
-    await assertCharacterErrorAndRecovery(page, 'Vegadresse', 'Testadresse\u000b1', 'Testadresse 1');
+    const addressInput = page.getByRole('textbox', { name: /^Vegadresse/ });
 
-    const input = page.getByRole('textbox', { name: /^Vegadresse/ });
-    await input.fill('Literal \\u0000 adresse');
+    await addressInput.fill('\u0000\u0000Test\u2011adresse\u202F\u000b1');
+    await addressInput.blur();
+    await expect(addressInput).toHaveValue('Test-adresse  1');
     await nextStep(page);
     await expect(page.getByText(errorMessage('Vegadresse'))).toHaveCount(0);
+
+    await visitForm(page, '/fyllut/supportedcharactersfields/address?sub=paper');
+    const literalInput = page.getByRole('textbox', { name: /^Vegadresse/ });
+    await literalInput.fill('Literal \\u0000 adresse');
+    await literalInput.blur();
+    await expect(literalInput).toHaveValue('Literal \\u0000 adresse');
+    await nextStep(page);
+    await expect(page.getByText(errorMessage('Vegadresse'))).toHaveCount(0);
+
+    await visitForm(page, '/fyllut/supportedcharactersfields/textarea?sub=paper');
+    const textArea = page.getByRole('textbox', { name: /^Tekstområde ikke påkrevd/ });
+    await textArea.fill('\u0000First\u000b\uF0B7 Second\u2011item — ok');
+    await textArea.blur();
+    await expect(textArea).toHaveValue('First\n• Second-item — ok');
+    await nextStep(page);
+    await expect(page.getByText(errorMessage('Tekstområde ikke påkrevd'))).toHaveCount(0);
   });
 
-  test('rejects invalid control characters in foreign phone numbers', async ({ page }) => {
+  test('sanitizes control characters and rejects unsupported visible characters in foreign phone numbers', async ({
+    page,
+  }) => {
     await visitForm(page, '/fyllut/supportedcharactersfields/phone?sub=paper');
     await page.getByRole('combobox', { name: 'Landskode', exact: true }).selectOption('+46');
-    await assertCharacterErrorAndRecovery(page, 'Telefonnummer ikke påkrevd', '1234\u00005678', '12345678');
-    await expect(page.getByRole('textbox', { name: /^Telefonnummer ikke påkrevd/ })).toHaveValue('12345678');
+
+    const input = page.getByRole('textbox', { name: /^Telefonnummer ikke påkrevd/ });
+    await input.fill('1234\u00005678');
+    await input.blur();
+    await expect(input).toHaveValue('12345678');
+
+    await assertCharacterErrorAndRecovery(page, 'Telefonnummer ikke påkrevd', '1234😀5678', '12345678');
+    await expect(input).toHaveValue('12345678');
   });
 });

@@ -21,6 +21,8 @@ interface TextAreaProps extends BaseFieldProps {
   validation?: TextAreaValidation;
 }
 
+const MULTILINE_OPTIONS = { multiline: true } as const;
+
 const TextArea = ({
   statePath,
   label,
@@ -46,24 +48,25 @@ const TextArea = ({
   });
   const isFocusedRef = useRef(false);
   const sourceValue = controlled ? controlledValue : stateValue;
-  const syncedDisplayValue = toInputFormat(sourceValue);
+  const syncedDisplayValue = toInputFormat(sourceValue, undefined, MULTILINE_OPTIONS);
   const [displayValue, setDisplayValue] = useState(syncedDisplayValue);
 
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const rawValue = event.target.value;
     setDisplayValue(rawValue);
+    const nextStateValue = toSubmissionFormat(rawValue, undefined, MULTILINE_OPTIONS);
     if (controlledOnChange) {
-      controlledOnChange(toSubmissionFormat(rawValue));
+      controlledOnChange(nextStateValue);
     } else {
-      setStateValue(toSubmissionFormat(rawValue));
+      setStateValue(nextStateValue);
     }
   };
 
   const handleBlur = (event: FocusEvent<HTMLTextAreaElement>) => {
     isFocusedRef.current = false;
-    const trimmedValue = toInputFormat(event.target.value);
+    const trimmedValue = toInputFormat(event.target.value, undefined, MULTILINE_OPTIONS);
     setDisplayValue(trimmedValue);
-    const nextStateValue = toSubmissionFormat(event.target.value);
+    const nextStateValue = toSubmissionFormat(event.target.value, undefined, MULTILINE_OPTIONS);
     if (controlledOnChange) {
       controlledOnChange(trimmedValue);
     } else if (isValueChange(stateValue, nextStateValue)) {

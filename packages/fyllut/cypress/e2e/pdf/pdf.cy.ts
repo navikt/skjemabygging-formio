@@ -593,7 +593,7 @@ describe('Pdf', () => {
       cy.clickShowAllSteps();
     });
 
-    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Attachments and escaping > escapes tabs in paper PDF values
+    // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Attachments and escaping > escapes tabs and vertical tabs in paper PDF values
     it('replaces tab', () => {
       cy.mocksUseRouteVariant('post-familie-pdf:success-tc04');
       cy.clickIntroPageConfirmation();
@@ -608,7 +608,7 @@ describe('Pdf', () => {
       cy.findByRole('heading', { name: 'Standard felter' }).shouldBeVisible();
       cy.findByRole('textbox', { name: /Tekstfelt/ }).type('Navn med\ttab');
       cy.findByRole('textbox', { name: /Tekstområde/ }).type(
-        'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline\tog en tab til slutt\nsom skal bli erstattet med to mellomrom.',
+        'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline\tog en tab til slutt\nsom skal bli erstattet med to mellomrom.\u000bDette er vertical tab unicode som skal erstattes med newline,og denne skal også bli newline.',
         {
           parseSpecialCharSequences: false,
         },

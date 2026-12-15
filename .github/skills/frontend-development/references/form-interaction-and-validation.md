@@ -49,6 +49,9 @@ navigation manually in addition to automated DOM-focus coverage.
   validation, conditionals, and autosave receive current canonical data.
 - On blur, format the displayed value using the component's input format. Blur
   does not enable error display.
+- Sanitize invisible control/formatting characters, exotic spaces, and lookalike
+  punctuation to legal equivalents in both state and blur formatting; keep
+  visible unsupported characters untouched so validation reports them.
 - When a field appears with an existing value, convert it to input format before
   displaying it.
 - Keep input, state/submission, summary, and PDF representations separate.

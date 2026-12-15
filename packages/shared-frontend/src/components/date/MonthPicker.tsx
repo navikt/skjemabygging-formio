@@ -1,5 +1,5 @@
 import { MonthPicker as AkselMonthPicker, useMonthpicker } from '@navikt/ds-react';
-import { dateUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { dateUtils, sanitizeTextInput } from '@navikt/skjemadigitalisering-shared-domain';
 import { ChangeEvent } from 'react';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useFieldBinding } from '../../context/state/useFieldBinding';
@@ -56,9 +56,10 @@ const MonthPicker = ({
   });
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const inputValue = event.target.value;
-    if (dateUtils.isValidInputMonth(inputValue, locale)) {
-      setStateValue(dateUtils.toSubmissionDateMonth(inputValue, locale));
+    const inputValue = sanitizeTextInput(event.target.value);
+    const trimmedValue = inputValue.trim();
+    if (dateUtils.isValidInputMonth(trimmedValue, locale)) {
+      setStateValue(dateUtils.toSubmissionDateMonth(trimmedValue, locale));
     } else {
       setStateValue(inputValue);
     }

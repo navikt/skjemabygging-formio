@@ -1,4 +1,4 @@
-import { formatUtils, numberUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { formatUtils, numberUtils, sanitizeTextInput } from '@navikt/skjemadigitalisering-shared-domain';
 import { toSubmissionFormat, toSubmissionNumber } from '../../formatting/inputFormat';
 import InternalTextField, { InternalTextFieldProps } from '../text-field/InternalTextField';
 import { FieldValidationProp } from '../types';
@@ -46,7 +46,8 @@ const NumberField = ({
       );
     }
 
-    return formatUtils.formatNumber(String(value), numberType === 'integer');
+    const sanitizedValue = sanitizeTextInput(String(value)).trim();
+    return formatUtils.formatNumber(sanitizedValue, numberType === 'integer');
   };
 
   return (

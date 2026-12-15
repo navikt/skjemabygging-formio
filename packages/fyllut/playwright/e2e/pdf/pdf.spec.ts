@@ -525,7 +525,7 @@ test.describe('PDF', () => {
       await expectMockRequest('familiePdf.createPdf', expectedAttachmentWithComment);
     });
 
-    test('escapes tabs in paper PDF values', async ({ page, expectMockRequest }) => {
+    test('escapes tabs and vertical tabs in paper PDF values', async ({ page, expectMockRequest }) => {
       await visitForm(page, '/fyllut/pdfcomponents?sub=paper');
       await showAllSteps(page);
       await confirmIntroAndStart(page);
@@ -538,7 +538,7 @@ test.describe('PDF', () => {
       await page
         .getByRole('textbox', { name: /Tekstområde/ })
         .fill(
-          'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline\tog en tab til slutt\nsom skal bli erstattet med to mellomrom.',
+          'En del tekst\n\nsom viser utgifter\\\\text{ kr}\nnextline\tog en tab til slutt\nsom skal bli erstattet med to mellomrom.\u000bDette er vertical tab unicode som skal erstattes med newline,\u000bog denne skal også bli newline.',
         );
       await fillDefaultAttachments(page);
 
