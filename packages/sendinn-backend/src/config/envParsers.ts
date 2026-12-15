@@ -1,7 +1,7 @@
 import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
 import {
   featureUtils,
-  type SendinnEnabledSubmissionMethod,
+  type SendinnSubmissionMethod,
   sendinnSubmissionMethodUtils,
   stringUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
@@ -41,11 +41,11 @@ const readContentSource = (): ContentSource => {
   return source;
 };
 
-const readSubmissionMethods = (): SendinnEnabledSubmissionMethod[] => {
+const readSubmissionMethods = (): SendinnSubmissionMethod[] => {
   const raw = env('SUBMISSION_METHODS', 'paper', { allowEmpty: true });
-  const methods: SendinnEnabledSubmissionMethod[] = [];
+  const methods: SendinnSubmissionMethod[] = [];
   for (const method of new Set(featureUtils.splitCommaSeparated(raw))) {
-    if (!sendinnSubmissionMethodUtils.isSendinnEnabledSubmissionMethod(method)) {
+    if (!sendinnSubmissionMethodUtils.isSendinnSubmissionMethod(method)) {
       return failConfiguration("SUBMISSION_METHODS must contain only 'paper' and/or 'digitalnologin'");
     }
     methods.push(method);

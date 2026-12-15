@@ -1,9 +1,9 @@
 import {
   convertToSendinnPaperForm,
   ResponseError,
-  SendinnEnabledSubmissionMethod,
   SendinnFormRequest,
   SendinnFormResult,
+  SendinnSubmissionMethod,
   sendinnSubmissionMethodUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { ContentService } from '../content';
@@ -18,7 +18,7 @@ const createSendinnFormService = ({
   enabledSubmissionMethods,
 }: {
   contentService: Pick<ContentService, 'getForm' | 'getTranslations'>;
-  enabledSubmissionMethods: readonly SendinnEnabledSubmissionMethod[];
+  enabledSubmissionMethods: readonly SendinnSubmissionMethod[];
 }): SendinnFormService => {
   const getForm: SendinnFormService['getForm'] = async ({ formPath, revision, language, attachmentFilter }) => {
     const source = await contentService.getForm({ formPath, revision });
@@ -29,7 +29,7 @@ const createSendinnFormService = ({
     if (
       sendinnSubmissionMethodUtils.resolveAvailableMethods(
         subsequentSubmissionTypes,
-        sendinnSubmissionMethodUtils.allEnabledMethods,
+        sendinnSubmissionMethodUtils.allSendinnMethods,
       ).length === 0
     ) {
       throw new ResponseError('NOT_FOUND', 'Subsequent submission is unavailable');

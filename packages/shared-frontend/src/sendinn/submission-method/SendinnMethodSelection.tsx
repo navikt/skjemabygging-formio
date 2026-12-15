@@ -1,7 +1,7 @@
 import {
   Form,
-  SendinnEnabledSubmissionMethod,
   SendinnSubmissionMethod,
+  SubsequentSubmissionMethod,
   TEXTS,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { useLocation, useNavigate } from 'react-router';
@@ -15,7 +15,7 @@ import { useSendinnAppConfig } from '../useSendinnAppConfig';
 
 interface Props {
   form: Form;
-  methods: readonly SendinnSubmissionMethod[];
+  methods: readonly SubsequentSubmissionMethod[];
   digitalUrl: string;
 }
 
@@ -25,9 +25,9 @@ const SendinnMethodSelection = ({ form, methods, digitalUrl }: Props) => {
   const navigate = useNavigate();
   const formTitle = useSendinnFormTitle(form);
 
-  const searchWithSub = (method: SendinnEnabledSubmissionMethod) => updateSearch(search, { sub: method });
+  const searchWithSub = (method: SendinnSubmissionMethod) => updateSearch(search, { sub: method });
 
-  const startMethod = (method: SendinnEnabledSubmissionMethod) => {
+  const startMethod = (method: SendinnSubmissionMethod) => {
     navigate({ pathname: `/${form.path}`, search: searchWithSub(method) });
   };
 

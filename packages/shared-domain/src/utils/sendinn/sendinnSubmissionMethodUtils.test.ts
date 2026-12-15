@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SendinnSubmissionMethod } from '../../models';
+import { SubsequentSubmissionMethod } from '../../models';
 import { sendinnSubmissionMethodUtils } from './sendinnSubmissionMethodUtils';
 
 describe('sendinnSubmissionMethodUtils', () => {
@@ -17,7 +17,7 @@ describe('sendinnSubmissionMethodUtils', () => {
       });
     });
 
-    it.each<[string[], SendinnSubmissionMethod[]]>([
+    it.each<[string[], SubsequentSubmissionMethod[]]>([
       [[''], ['digital', 'paper']],
       [['PAPER'], ['paper']],
       [

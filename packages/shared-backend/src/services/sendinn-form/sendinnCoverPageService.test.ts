@@ -3,11 +3,11 @@ import {
   CoverPageDownloadType,
   Form,
   Recipient,
-  SendinnSubmissionMethod,
   Submission,
   SubmissionAddress,
   SubmissionAttachment,
   SubmissionYourInformation,
+  SubsequentSubmissionMethod,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { createSendinnCoverPageService } from './sendinnCoverPageService';
 
@@ -74,7 +74,7 @@ const formRecipient: Recipient = {
 const assemble = async (
   submission: Submission,
   properties: Partial<Form['properties']> = {},
-  submissionMethods: SendinnSubmissionMethod[] = ['paper'],
+  submissionMethods: SubsequentSubmissionMethod[] = ['paper'],
 ) => {
   const form = convertToSendinnPaperForm(
     { ...source, properties: { ...source.properties, ...properties } },
