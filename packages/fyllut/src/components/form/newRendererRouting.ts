@@ -9,6 +9,6 @@ interface Props {
 const shouldUseNewRenderer = ({ formPath, routePath, newRenderForms }: Props) =>
   !!formPath &&
   (newRenderForms.includes('*') || newRenderForms.includes(formPath)) &&
-  (routePath === undefined || stringUtils.trimTrailingSlashes(routePath) !== 'pdf');
+  stringUtils.trimTrailingSlashes(routePath ?? '') !== 'pdf';
 
 export { shouldUseNewRenderer };
