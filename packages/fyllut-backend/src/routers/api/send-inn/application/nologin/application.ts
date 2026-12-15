@@ -1,4 +1,4 @@
-import { requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import { getNologinContext, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
 import { NextFunction, Request, Response } from 'express';
 import { applicationService } from '../../../../../services';
 import { generatePdfAndSubmit } from '../common';
@@ -6,7 +6,7 @@ import { validateNologinContext } from './context';
 
 const post = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const noLoginContext = validateNologinContext(req.getNologinContext());
+    const noLoginContext = validateNologinContext(getNologinContext(res));
     const innsendingsId = noLoginContext.innsendingsId;
     const accessToken = requestUtil.getAzureAccessToken(req);
 
@@ -19,7 +19,7 @@ const post = async (req: Request, res: Response, next: NextFunction) => {
 
 const deleteApplication = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const nologinContext = validateNologinContext(req.getNologinContext());
+    const nologinContext = validateNologinContext(getNologinContext(res));
     const innsendingsId = nologinContext.innsendingsId;
     const accessToken = requestUtil.getAzureAccessToken(req);
 
