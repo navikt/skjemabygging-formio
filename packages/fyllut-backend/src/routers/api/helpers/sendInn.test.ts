@@ -1,12 +1,8 @@
+import { base64Util } from '@navikt/skjemadigitalisering-shared-backend';
 import { Form, Submission } from '@navikt/skjemadigitalisering-shared-domain';
-import { base64Decode, base64EncodeByteArray } from '../../../utils/base64';
-import {
-  assembleSendInnSoknadBody,
-  byteArrayToObject,
-  objectToByteArray,
-  sanitizeInnsendingsId,
-  validateInnsendingsId,
-} from './sendInn';
+import { assembleSendInnSoknadBody, byteArrayToObject, sanitizeInnsendingsId, validateInnsendingsId } from './sendInn';
+
+const { base64Decode, base64EncodeByteArray, objectToByteArray } = base64Util;
 
 const defaultFormProperties = { skjemanummer: 'NAV123', tema: 'TEMA', ettersendelsesfrist: '14' };
 const defaultForm = {

@@ -1,3 +1,4 @@
+import { base64Util } from '@navikt/skjemadigitalisering-shared-backend';
 import {
   Form,
   FormsApiTranslationMap,
@@ -9,10 +10,10 @@ import {
   validatorUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { logger } from '../../../logger';
-import { base64EncodeByteArray } from '../../../utils/base64';
+
+const { base64EncodeByteArray, objectToByteArray } = base64Util;
 
 const DEFAULT_LANGUAGE = 'nb';
-const objectToByteArray = (obj: object) => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
 
 const byteArrayToObject = (byteArray?: Buffer) => JSON.parse(new TextDecoder().decode(byteArray));
 
@@ -100,10 +101,4 @@ const assembleSendInnSoknadBody = (
   return body;
 };
 
-export {
-  assembleSendInnSoknadBody,
-  byteArrayToObject,
-  objectToByteArray,
-  sanitizeInnsendingsId,
-  validateInnsendingsId,
-};
+export { assembleSendInnSoknadBody, byteArrayToObject, sanitizeInnsendingsId, validateInnsendingsId };

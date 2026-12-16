@@ -3,6 +3,7 @@ import {
   createApplicationActivitiesService,
   createApplicationPdfService,
   createApplicationService,
+  createApplicationSubmissionService,
   createCaptchaService,
   createCommonCodesService,
   createCoverPageService,
@@ -124,11 +125,23 @@ const translationsService = new TranslationsService(config);
 const nologinTokenService = createNologinTokenService(config.nologin);
 const captchaService = createCaptchaService(config.captcha);
 
+const applicationSubmissionService = createApplicationSubmissionService({
+  applicationService,
+  applicationPdfService,
+  pdfFooter: {
+    envSlug: config.pdfFooterEnvSlug,
+    gitSha: config.gitSha,
+    monorepoGitSha: config.monorepoGitSha,
+    isDelingslenke: config.isDelingslenke,
+  },
+});
+
 export {
   activeTaskService,
   applicationActivitiesService,
   applicationPdfService,
   applicationService,
+  applicationSubmissionService,
   appMetrics,
   captchaService,
   commonCodesService,

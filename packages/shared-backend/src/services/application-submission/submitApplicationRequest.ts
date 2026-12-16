@@ -1,12 +1,4 @@
 import {
-  ApplicationPartyData,
-  Attachment,
-  mapPartyToApplication,
-  OpplastingsStatus,
-  resolveSubmissionAttachments,
-  SubmitApplicationRequest,
-} from '@navikt/skjemadigitalisering-shared-backend';
-import {
   Component,
   Form,
   I18nTranslationMap,
@@ -17,8 +9,12 @@ import {
   SubmissionMethod,
   TranslationLang,
 } from '@navikt/skjemadigitalisering-shared-domain';
-import { base64EncodeByteArray } from '../../../utils/base64';
-import { objectToByteArray } from './sendInn';
+import { resolveSubmissionAttachments } from '../../form-components/resolveSubmissionAttachments';
+import base64Util from '../../util/base64/base64Util';
+import type { ApplicationPartyData, Attachment, OpplastingsStatus, SubmitApplicationRequest } from '../application';
+import { mapPartyToApplication } from '../application';
+
+const { base64EncodeByteArray, objectToByteArray } = base64Util;
 
 const assembleSubmitApplicationRequest = (
   innsendingsId: string,

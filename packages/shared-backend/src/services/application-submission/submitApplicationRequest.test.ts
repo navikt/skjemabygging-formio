@@ -1,9 +1,8 @@
-import { errorHandler } from '@navikt/skjemadigitalisering-shared-backend';
 import { Form, Submission, SubmissionAttachment } from '@navikt/skjemadigitalisering-shared-domain';
+import type { Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
-import legacyErrorToResponseError from '../../../middleware/legacyErrorToResponseError';
-import { mockRequest, mockResponse } from '../../../test/testHelpers';
-import { assembleSubmitApplicationRequest } from './applicationUtils';
+import errorHandler from '../../middleware/error/errorHandler';
+import { assembleSubmitApplicationRequest } from './submitApplicationRequest';
 
 const attachmentComponent = {
   id: 'legacy-attachment-id',
@@ -59,11 +58,13 @@ describe('assembleSubmitApplicationRequest', () => {
   it.each(['digital', 'digitalnologin'] as const)(
     'preserves a specific missing-party diagnostic through error handling for %s without exposing submission values',
     (submissionMethod) => {
-      const request = mockRequest({});
-      const response = mockResponse();
-      response.contentType.mockReturnThis();
-      response.status.mockReturnThis();
-      const next = vi.fn();
+      const request = {} as Request;
+      const response = {
+        contentType: vi.fn().mockReturnThis(),
+        header: vi.fn(),
+        send: vi.fn(),
+        status: vi.fn().mockReturnThis(),
+      };
       let submissionError: unknown;
 
       try {
@@ -90,8 +91,7 @@ describe('assembleSubmitApplicationRequest', () => {
       }
 
       expect(submissionError).toBeInstanceOf(Error);
-      legacyErrorToResponseError(submissionError, request, response, next);
-      errorHandler(next.mock.calls[0][0], request, response, vi.fn());
+      errorHandler(submissionError, request, response as unknown as Response, vi.fn());
 
       expect(response.send).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
