@@ -1,5 +1,6 @@
 import { BodyShort, Label, VStack } from '@navikt/ds-react';
 import { ComponentValue, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { attachmentFieldPath } from '../../components/attachment/attachmentFieldPath';
 import FileUploader from '../../components/attachment/AttachmentItem';
@@ -20,9 +21,8 @@ import {
   useValidationFieldError,
 } from '../../context/validation/ValidationContext';
 import ValidationRegistration from '../../context/validation/ValidationRegistration';
-import { FormButtonRow, FormNextButton } from '../../form-flow/layout/FormButtonRow';
-import FormHeader from '../../form-flow/layout/FormHeader';
-import CancelAndDeleteButton from '../navigation/CancelAndDeleteButton';
+import { FormButtonRow, FormNextButton } from '../layout/FormButtonRow';
+import FormHeader from '../layout/FormHeader';
 import styles from './PersonalIdUploadContent.module.css';
 import PersonalIdUploadReadMore from './PersonalIdUploadReadMore';
 
@@ -36,7 +36,12 @@ const identityDocumentOptions: ComponentValue[] = [
   { value: 'driversLicenseEU', label: TEXTS.statiske.uploadId.driversLicenseEU, upload: true },
 ];
 
-const PersonalIdUploadContent = () => {
+interface Props {
+  cancelButton: ReactNode;
+  continuePathname: string;
+}
+
+const PersonalIdUploadContent = ({ cancelButton, continuePathname }: Props) => {
   const form = useFormDefinitionForm();
   const { translate } = useLanguage();
   const submissionMethod = useFormDefinitionSubmissionMethod();
@@ -70,7 +75,7 @@ const PersonalIdUploadContent = () => {
 
   const continueToForm = () => {
     if (!validatePage(PERSONAL_ID_ATTACHMENT_ID)) return;
-    navigate({ pathname: `/${form.path}`, search });
+    navigate({ pathname: continuePathname, search });
   };
 
   return (
@@ -123,7 +128,7 @@ const PersonalIdUploadContent = () => {
       </VStack>
       <FormErrorSummary pageKey={PERSONAL_ID_ATTACHMENT_ID} />
       <FormButtonRow
-        cancelButton={<CancelAndDeleteButton />}
+        cancelButton={cancelButton}
         nextButton={<FormNextButton label={translate(TEXTS.grensesnitt.navigation.next)} onClick={continueToForm} />}
       />
     </>
