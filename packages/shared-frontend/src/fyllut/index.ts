@@ -1,11 +1,6 @@
 import RenderForm from './RenderForm';
 
-export type {
-  IntegrationContextValue,
-  IntegrationEvent,
-  IntegrationHttp,
-  IntegrationHttpHeaders,
-} from './context/integration/IntegrationContext';
+export type { IntegrationContextValue, IntegrationEvent } from './context/integration/IntegrationContext';
 export { initializeDigitalDraft } from './draft/initializeDigitalDraft';
 export type { DigitalDraftInitialization } from './draft/initializeDigitalDraft';
 export { applyPrefillDataToForm, getFormPrefillKeys } from './prefill/formPrefill';

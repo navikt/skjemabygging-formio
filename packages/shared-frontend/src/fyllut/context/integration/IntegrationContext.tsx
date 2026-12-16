@@ -1,23 +1,5 @@
 import { createContext, ReactNode, useContext, useMemo } from 'react';
 
-interface IntegrationHttpHeaders {
-  NologinToken?: string;
-  'x-innsendingsid'?: string;
-  Accept?: string;
-}
-
-interface IntegrationHttp {
-  get: <T>(url: string, headers?: IntegrationHttpHeaders) => Promise<T>;
-  post: <T>(url: string, body: object, headers?: IntegrationHttpHeaders) => Promise<T>;
-  put: <T>(url: string, body: object, headers?: IntegrationHttpHeaders) => Promise<T>;
-  delete: <T>(url: string, body?: object, headers?: IntegrationHttpHeaders) => Promise<T>;
-  postFile: <T>(url: string, body: FormData, headers?: IntegrationHttpHeaders) => Promise<T>;
-  MimeType: {
-    PDF: string;
-  };
-  isAuthenticationError: (error: unknown) => boolean;
-}
-
 interface IntegrationEventData {
   type: string;
   tema: string;
@@ -88,4 +70,4 @@ const useIntegration = () => {
 };
 
 export { IntegrationProvider, useIntegration };
-export type { IntegrationContextValue, IntegrationEvent, IntegrationHttp, IntegrationHttpHeaders };
+export type { IntegrationContextValue, IntegrationEvent };

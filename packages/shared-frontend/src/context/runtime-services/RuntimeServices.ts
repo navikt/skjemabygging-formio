@@ -12,6 +12,24 @@ import type {
   UploadedFile,
 } from '@navikt/skjemadigitalisering-shared-domain';
 
+interface IntegrationHttpHeaders {
+  NologinToken?: string;
+  'x-innsendingsid'?: string;
+  Accept?: string;
+}
+
+interface IntegrationHttp {
+  get: <T>(url: string, headers?: IntegrationHttpHeaders) => Promise<T>;
+  post: <T>(url: string, body: object, headers?: IntegrationHttpHeaders) => Promise<T>;
+  put: <T>(url: string, body: object, headers?: IntegrationHttpHeaders) => Promise<T>;
+  delete: <T>(url: string, body?: object, headers?: IntegrationHttpHeaders) => Promise<T>;
+  postFile: <T>(url: string, body: FormData, headers?: IntegrationHttpHeaders) => Promise<T>;
+  MimeType: {
+    PDF: string;
+  };
+  isAuthenticationError: (error: unknown) => boolean;
+}
+
 type FormCodeList = 'areaCodes' | 'currencies';
 
 interface FormDataService {
@@ -136,6 +154,8 @@ export type {
   FormCodeList,
   FormDataService,
   FyllutRuntimeServices,
+  IntegrationHttp,
+  IntegrationHttpHeaders,
   SendinnRuntimeServices,
   SessionService,
   SubmissionApplication,
