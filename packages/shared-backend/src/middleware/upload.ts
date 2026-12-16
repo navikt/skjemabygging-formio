@@ -3,7 +3,7 @@ import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { logger } from '../../../logger';
+import { logger } from '../shared/logger/logger';
 
 // Allow files up to 150MB by default, can be overridden per route if needed
 const MAX_UPLOAD_FILE_SIZE_BYTES = 150 * 1024 * 1024;
@@ -83,4 +83,5 @@ const removeUploadedTempFile = async (file?: Express.Multer.File): Promise<void>
   }
 };
 
-export { MAX_UPLOAD_FILE_SIZE_BYTES, removeUploadedTempFile, uploadSingleFile };
+export { removeUploadedTempFile, uploadSingleFile };
+export type { UploadSingleFileOptions };

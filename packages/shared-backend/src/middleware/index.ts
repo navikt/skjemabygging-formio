@@ -13,6 +13,7 @@ import {
   getIdportenUser,
   getTokenxToken,
 } from './texas';
+import { removeUploadedTempFile, uploadSingleFile } from './upload';
 
 export type { CreateEntraIdHandlerOptions, EntraIdHandlerLogger } from './entraIdHandler';
 export type { CreateNologinTokenHandlerOptions, NologinContext } from './nologinTokenHandler';
@@ -23,6 +24,7 @@ export type {
   IdportenAuth,
   IdportenUser,
 } from './texas';
+export type { UploadSingleFileOptions } from './upload';
 export {
   correlator,
   createEntraIdM2mHandler,
@@ -39,4 +41,6 @@ export {
   jsonParseErrorHandler,
   paramValidation,
   rateLimiter,
+  removeUploadedTempFile,
+  uploadSingleFile,
 };

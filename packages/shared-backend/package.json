@@ -44,7 +44,9 @@
     "@types/express-correlation-id": "^3.0.0",
     "@types/jsonwebtoken": "9.0.10",
     "@types/multer": "^2.3.0",
+    "@types/supertest": "^7.2.1",
     "express": "^5.3.0",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "supertest": "^7.3.1"
   }
 }

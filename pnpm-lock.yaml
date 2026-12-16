@@ -904,12 +904,18 @@ importers:
       '@types/multer':
         specifier: ^2.3.0
         version: 2.3.0
+      '@types/supertest':
+        specifier: ^7.2.1
+        version: 7.2.1
       express:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@10.2.2)
       multer:
         specifier: ^2.5.0
         version: 2.5.0
+      supertest:
+        specifier: ^7.3.1
+        version: 7.3.1(supports-color@10.2.2)
 
   packages/shared-components:
     dependencies:

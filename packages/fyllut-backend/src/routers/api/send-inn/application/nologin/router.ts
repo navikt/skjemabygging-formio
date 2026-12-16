@@ -1,7 +1,6 @@
-import { paramValidation } from '@navikt/skjemadigitalisering-shared-backend';
+import { paramValidation, uploadSingleFile } from '@navikt/skjemadigitalisering-shared-backend';
 import express from 'express';
 import { initApiConfig } from '../../../api-helper';
-import { uploadSingleFile } from '../../../helpers/upload';
 import applicationEndpoints from './application';
 import attachmentsEndpoints from './attachments';
 
