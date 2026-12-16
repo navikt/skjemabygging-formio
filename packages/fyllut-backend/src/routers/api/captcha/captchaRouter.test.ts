@@ -1,12 +1,13 @@
+import { NOLOGIN_CAPTCHA_FAILURE_REASON } from '@navikt/skjemadigitalisering-shared-backend';
 import { CaptchaChallenge, SolvedCaptchaChallenge, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import crypto from 'crypto';
 import { Express } from 'express';
+import { Counter } from 'prom-client';
 import request from 'supertest';
 import { createApp } from '../../../app';
 import { config } from '../../../config/config';
 import { logger } from '../../../logger';
 import { appMetrics } from '../../../services';
-import { CAPTCHA_FAILURE_REASON } from './types';
 
 const solutionIsValid = (challenge: CaptchaChallenge, solution: string): boolean => {
   const digest = crypto.createHash('sha256').update(`${challenge.nonce}:${solution}`).digest();
@@ -97,7 +98,10 @@ describe('Captcha Handler Tests', () => {
 
     it('fails when the signature has been tampered with', async () => {
       const logInfo = vi.spyOn(logger, 'info');
-      const captchaFailuresCounterInc = vi.spyOn(appMetrics.nologinCaptchaFailuresCounter, 'inc');
+      const captchaFailuresCounter = appMetrics.register.getSingleMetric(
+        'fyllut_nologin_captcha_failures_total',
+      ) as Counter;
+      const captchaFailuresCounterInc = vi.spyOn(captchaFailuresCounter, 'inc');
       const tampered = solveChallenge({ ...challenge, difficulty: 1 });
       await request(app)
         .post('/fyllut/api/captcha')
@@ -107,9 +111,12 @@ describe('Captcha Handler Tests', () => {
         .expect(400);
 
       expect(logInfo).toHaveBeenCalledWith('Captcha validation failed', { reason: 'Invalid challenge signature' });
-      expect(captchaFailuresCounterInc).toHaveBeenCalledWith({
-        reason: CAPTCHA_FAILURE_REASON.INVALID_CHALLENGE_SIGNATURE,
-      });
+      expect(captchaFailuresCounterInc).toHaveBeenCalledWith(
+        {
+          reason: NOLOGIN_CAPTCHA_FAILURE_REASON.INVALID_CHALLENGE_SIGNATURE,
+        },
+        1,
+      );
       expect(JSON.stringify(logInfo.mock.calls)).not.toContain(tampered.nonce);
       expect(JSON.stringify(logInfo.mock.calls)).not.toContain(tampered.signature);
       expect(JSON.stringify(logInfo.mock.calls)).not.toContain(tampered.solution);
