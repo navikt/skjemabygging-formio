@@ -108,7 +108,7 @@ describe('Fyllut attachment authentication', () => {
     expect(exchangeToken).toHaveBeenCalledOnce();
     expect(fetchedUrls(fetchSpy)).toEqual([
       config.idporten!.idportenJwksUri,
-      `${config.sendInnConfig.host}/v1/application-digital/${innsendingsId}/attachments/${attachmentId}`,
+      `${config.innsendingApiConfig.url}/v1/application-digital/${innsendingsId}/attachments/${attachmentId}`,
     ]);
     expect(fetchedHeaders(fetchSpy, 1).get('authorization')).toBe('Bearer tokenx-access-token');
   });
@@ -128,7 +128,7 @@ describe('Fyllut attachment authentication', () => {
     expect(exchangeToken).not.toHaveBeenCalled();
     expect(fetchedUrls(fetchSpy)).toEqual([
       process.env.AZURE_OPENID_CONFIG_TOKEN_ENDPOINT,
-      `${config.sendInnConfig.host}/v1/application-nologin/${innsendingsId}/attachments/${attachmentId}`,
+      `${config.innsendingApiConfig.url}/v1/application-nologin/${innsendingsId}/attachments/${attachmentId}`,
     ]);
   });
 

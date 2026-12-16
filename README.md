@@ -125,9 +125,9 @@ du har hentet nye tokens. Med `MOCKS_ENABLED=true` bruker backend mock-serveren 
 
 Du kan kjøre en lokal instans av `innsending-api`, men pdf-generering trenger fortsatt token. Se
 [innsending-api](https://github.com/navikt/innsending-api) for instrukser om hvordan innsending-api kjøres opp lokalt.
-Legg til url til den lokale instansen av innsending-api i miljøvariabelen `SEND_INN_HOST` i fyllut sin .env-fil slik:
+Legg til url til den lokale instansen av innsending-api i miljøvariabelen `INNSENDING_API_URL` i fyllut sin .env-fil slik:
 
-    SEND_INN_HOST=http://127.0.0.1:9064
+    INNSENDING_API_URL=http://127.0.0.1:9064
 
 ### 🧩 Kjøre Bygger lokalt med integrasjon mot forms-api
 

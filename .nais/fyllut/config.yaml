@@ -111,10 +111,10 @@ spec:
       value: {{familie-pdf-generator-scope}}
     - name: MERGE_PDF_SCOPE
       value: {{merge-pdf-scope}}
-    - name: SEND_INN_TOKEN_X_CLIENT_ID
-      value: {{send-inn-token-x-client-id}}
-    - name: SEND_INN_HOST
-      value: {{send-inn-host}}
+    - name: INNSENDING_API_AUDIENCE
+      value: {{innsending-api-audience}}
+    - name: INNSENDING_API_URL
+      value: {{innsending-api-url}}
     - name: TILLEGGSSTONADER_TOKEN_X_CLIENT_ID
       value: {{tilleggsstonader-token-x-client-id}}
     - name: TILLEGGSSTONADER_HOST

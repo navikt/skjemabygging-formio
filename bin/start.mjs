@@ -118,7 +118,7 @@ const configs = {
                     AZURE_OPENID_CONFIG_TOKEN_ENDPOINT: `${mockUrl}/azure-openid/oauth2/v2.0/token`,
                     FORMIO_PROJECT_URL: `${mockUrl}/formio-api`,
                     MOCKS_ADMIN_PORT: String(mockAdminPort),
-                    SEND_INN_HOST: `${mockUrl}/send-inn`,
+                    INNSENDING_API_URL: `${mockUrl}/send-inn`,
                     TOKEN_X_WELL_KNOWN_URL: `${mockUrl}/tokenx/.well-known`,
                     BASE_URL: `http://127.0.0.1:${frontendPort}`,
                     FAMILIE_PDF_GENERATOR_URL: mockUrl,

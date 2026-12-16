@@ -7,7 +7,7 @@ import {
   DefaultConfig,
   FyllutBackendConfig,
   IdportenConfig,
-  SendInnConfig,
+  InnsendingApiConfig,
   ServiceConfig,
   TeamLogsConfig,
   TilleggsstonaderConfig,
@@ -37,9 +37,9 @@ const idporten: IdportenConfig = {
   idportenIssuer: process.env.IDPORTEN_ISSUER!,
 };
 
-const sendInnConfig: SendInnConfig = {
-  host: process.env.SEND_INN_HOST!,
-  tokenxClientId: process.env.SEND_INN_TOKEN_X_CLIENT_ID!,
+const innsendingApiConfig: InnsendingApiConfig = {
+  url: process.env.INNSENDING_API_URL!,
+  audience: process.env.INNSENDING_API_AUDIENCE!,
 };
 
 const tilleggsstonaderConfig: TilleggsstonaderConfig = {
@@ -116,12 +116,12 @@ const localDevelopmentConfig: DefaultConfig = {
       tokenx.wellKnownUrl || 'https://tokenx.dev-gcp.nav.cloud.nais.io/.well-known/oauth-authorization-server',
     fyllutClientId: tokenx.fyllutClientId || 'dev-gcp:skjemadigitalisering:fyllut',
   },
-  sendInnConfig: {
-    ...sendInnConfig,
+  innsendingApiConfig: {
+    ...innsendingApiConfig,
     devM2MToken: process.env.INNSENDING_API_M2M_ACCESS_TOKEN,
     devOBOToken: process.env.INNSENDING_API_OBO_ACCESS_TOKEN,
-    host: sendInnConfig.host || 'https://innsending-api-gcp.intern.dev.nav.no',
-    tokenxClientId: sendInnConfig.tokenxClientId || 'dev-gcp:soknad:send-inn',
+    url: innsendingApiConfig.url || 'https://innsending-api-gcp.intern.dev.nav.no',
+    audience: innsendingApiConfig.audience || 'dev-gcp:team-soknad:innsending-api',
   },
   tilleggsstonaderConfig: {
     // TODO løse lokal utvikling for tilleggsstonader
@@ -185,7 +185,7 @@ const defaultConfig: DefaultConfig = {
   translationDir: process.env.TRANSLATION_DIR!,
   noDecorator: false,
   tokenx,
-  sendInnConfig,
+  innsendingApiConfig,
   tilleggsstonaderConfig,
   kodeverk,
   norg2,

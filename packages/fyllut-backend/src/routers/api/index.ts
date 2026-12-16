@@ -27,7 +27,7 @@ import translations from './translations';
 
 const apiRouter = express.Router();
 
-const { azureM2MSkjemabyggingProxy, azureM2MSendInn, kodeverkToken, tokenxSendInn, nologinTokenHandler } =
+const { azureM2MSkjemabyggingProxy, azureM2MInnsendingApi, kodeverkToken, tokenxInnsendingApi, nologinTokenHandler } =
   initApiConfig();
 
 apiRouter.all('*path', rateLimiter(60000, 1000), idportenAuthHandler, envQualifier);
@@ -40,19 +40,19 @@ apiRouter.use('/documents', documentsRouter);
 apiRouter.get('/global-translations/:languageCode', tryCatch(globalTranslations.get));
 apiRouter.get('/translations/:form', tryCatch(translations.get));
 apiRouter.get('/recipients', tryCatch(recipients.get));
-apiRouter.get('/send-inn/aktive-opprettede-soknader/:skjemanummer', tokenxSendInn, tryCatch(activeTasks.get));
-apiRouter.get('/send-inn/soknad/:innsendingsId', tokenxSendInn, sendInnSoknad.get);
-apiRouter.delete('/send-inn/soknad/:innsendingsId', tokenxSendInn, sendInnSoknad.delete);
-apiRouter.post('/send-inn/soknad', tokenxSendInn, sendInnSoknad.post);
-apiRouter.put('/send-inn/soknad', tokenxSendInn, sendInnSoknad.put);
+apiRouter.get('/send-inn/aktive-opprettede-soknader/:skjemanummer', tokenxInnsendingApi, tryCatch(activeTasks.get));
+apiRouter.get('/send-inn/soknad/:innsendingsId', tokenxInnsendingApi, sendInnSoknad.get);
+apiRouter.delete('/send-inn/soknad/:innsendingsId', tokenxInnsendingApi, sendInnSoknad.delete);
+apiRouter.post('/send-inn/soknad', tokenxInnsendingApi, sendInnSoknad.post);
+apiRouter.put('/send-inn/soknad', tokenxInnsendingApi, sendInnSoknad.put);
 apiRouter.get('/common-codes/archive-subjects', kodeverkToken, tryCatch(commonCodes.getArchiveSubjects));
 apiRouter.get('/common-codes/currencies', kodeverkToken, tryCatch(commonCodes.getCurrencies));
 apiRouter.get('/common-codes/enhetstyper', kodeverkToken, tryCatch(commonCodes.getNavUnitTypes));
 apiRouter.get('/common-codes/area-codes', kodeverkToken, tryCatch(commonCodes.getAreaCodes));
 apiRouter.post('/log/:level', rateLimiter(60000, 60), log.post);
 apiRouter.get('/health/status', status.get);
-apiRouter.get('/send-inn/prefill-data', tokenxSendInn, prefillData.get);
-apiRouter.get('/send-inn/activities', tokenxSendInn, activities.get);
+apiRouter.get('/send-inn/prefill-data', tokenxInnsendingApi, prefillData.get);
+apiRouter.get('/send-inn/activities', tokenxInnsendingApi, activities.get);
 apiRouter.use('/register-data', registerDataRouter);
 
 const rateLimitHandler = rateLimiter(60000, appConfig.isTest || appConfig.mocksEnabled ? 1000 : 40);
@@ -60,9 +60,9 @@ apiRouter.use(
   '/send-inn/nologin-application',
   rateLimitHandler,
   nologinTokenHandler,
-  azureM2MSendInn,
+  azureM2MInnsendingApi,
   nologinApplicationRouter,
 );
-apiRouter.use('/send-inn/digital-application', tokenxSendInn, digitalApplicationRouter);
+apiRouter.use('/send-inn/digital-application', tokenxInnsendingApi, digitalApplicationRouter);
 
 export default apiRouter;
