@@ -18,6 +18,10 @@ import { logger } from '../logger';
 
 const metricsRegister = new Registry();
 collectDefaultMetrics({ register: metricsRegister });
+const metricsConfig = {
+  appName: 'sendinn',
+  registry: metricsRegister,
+};
 
 const contentService = createContentService({ baseUrl: config.formsApiUrl, source: config.contentSource });
 const sendinnFormService = createSendinnFormService({ contentService });
@@ -28,6 +32,7 @@ const sendinnCoverPageService = createSendinnCoverPageService({
   formService: sendinnFormService,
   coverPageService,
   recipientService,
+  metrics: metricsConfig,
 });
 
 const entraIdForSkjemabyggingProxy = createEntraIdTokenHandler({
