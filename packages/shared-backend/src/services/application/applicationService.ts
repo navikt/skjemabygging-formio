@@ -1,8 +1,9 @@
 import type { UploadedFile } from '@navikt/skjemadigitalisering-shared-domain';
 import type { LogMetadata } from '../../shared';
+import type { MetricServiceConfig } from '../metrics/metricService';
 import applicationClient from './applicationClient';
+import { createApplicationMetrics } from './applicationMetrics';
 import type {
-  ApplicationMetrics,
   ApplicationType,
   DownloadedAttachment,
   DraftResponse,
@@ -24,7 +25,7 @@ type ApplicationClient = Pick<
 
 interface CreateApplicationServiceProps {
   baseUrl: string;
-  metrics?: ApplicationMetrics;
+  metrics?: MetricServiceConfig;
   client?: ApplicationClient;
 }
 
@@ -87,9 +88,11 @@ type ApplicationService = {
 
 const createApplicationService = ({
   baseUrl,
-  metrics,
+  metrics: metricsConfig,
   client = applicationClient,
 }: CreateApplicationServiceProps): ApplicationService => {
+  const metrics = createApplicationMetrics(metricsConfig);
+
   const getApplication = async <T>(props: ApplicationBaseProps) =>
     await client.getApplication<T>({ ...props, baseUrl });
 
@@ -103,7 +106,7 @@ const createApplicationService = ({
     await client.deleteApplication({ ...props, baseUrl });
 
   const uploadAttachment = async (props: UploadAttachmentProps) => {
-    const stopTimer = metrics?.uploadDuration.startTimer({ type: props.type });
+    const timer = metrics.uploadDuration.start({ type: props.type });
     let uploadError = false;
     try {
       return await client.uploadAttachment({ ...props, baseUrl });
@@ -111,9 +114,12 @@ const createApplicationService = ({
       uploadError = true;
       throw error;
     } finally {
-      const errorLabel = String(uploadError);
-      metrics?.uploadFileSize.observe({ type: props.type, error: errorLabel }, props.fileBlob.size);
-      stopTimer?.({ error: errorLabel });
+      metrics.uploadFileSize.observe(props.fileBlob.size, { type: props.type, error: String(uploadError) });
+      if (uploadError) {
+        timer.failure();
+      } else {
+        timer.success();
+      }
     }
   };
 

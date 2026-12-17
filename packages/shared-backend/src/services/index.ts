@@ -2,7 +2,6 @@ export { createActiveTaskService } from './active-task';
 export type { ActiveTask, ActiveTaskService } from './active-task';
 export { createApplicationService, mapPartyToApplication } from './application';
 export type {
-  ApplicationMetrics,
   ApplicationPartyData,
   ApplicationService,
   ApplicationType,

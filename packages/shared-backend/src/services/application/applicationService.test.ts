@@ -1,4 +1,5 @@
 import { ResponseError, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
+import { Registry } from 'prom-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../../shared/logger/logger';
 import { createApplicationService } from './applicationService';
@@ -147,10 +148,7 @@ describe('createApplicationService', () => {
   });
 
   it('handles attachment operations and records upload metrics through the real service and client path', async () => {
-    const startTimer = vi.fn().mockReturnValue(vi.fn());
-    const observe = vi.fn();
-    const stopTimer = vi.fn();
-    startTimer.mockReturnValue(stopTimer);
+    const registry = new Registry();
     const stream = new ReadableStream<Uint8Array>({
       start: (controller) => {
         controller.enqueue(new Uint8Array([1, 2, 3]));
@@ -190,8 +188,8 @@ describe('createApplicationService', () => {
     const service = createApplicationService({
       baseUrl,
       metrics: {
-        uploadDuration: { startTimer } as any,
-        uploadFileSize: { observe } as any,
+        appName: 'fyllut',
+        registry,
       },
     });
 
@@ -271,12 +269,33 @@ describe('createApplicationService', () => {
       }),
     );
 
-    expect(startTimer).toHaveBeenNthCalledWith(1, { type: 'digital' });
-    expect(startTimer).toHaveBeenNthCalledWith(2, { type: 'nologin' });
-    expect(observe).toHaveBeenNthCalledWith(1, { type: 'digital', error: 'false' }, 4);
-    expect(observe).toHaveBeenNthCalledWith(2, { type: 'nologin', error: 'true' }, 4);
-    expect(stopTimer).toHaveBeenNthCalledWith(1, { error: 'false' });
-    expect(stopTimer).toHaveBeenNthCalledWith(2, { error: 'true' });
+    const metricsOutput = await registry.metrics();
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_file_size_bytes_count{type="digital",error="false"} 1',
+    );
+    expect(metricsOutput).toContain('fyllut_innsending_api_upload_file_size_bytes_sum{type="digital",error="false"} 4');
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_file_size_bytes_count{type="nologin",error="true"} 1',
+    );
+    expect(metricsOutput).toContain('fyllut_innsending_api_upload_file_size_bytes_sum{type="nologin",error="true"} 4');
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_file_size_bytes_count{type="digital",error="true"} 0',
+    );
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_file_size_bytes_count{type="nologin",error="false"} 0',
+    );
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_duration_seconds_count{type="digital",error="false"} 1',
+    );
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_duration_seconds_count{type="nologin",error="true"} 1',
+    );
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_duration_seconds_count{type="digital",error="true"} 0',
+    );
+    expect(metricsOutput).toContain(
+      'fyllut_innsending_api_upload_duration_seconds_count{type="nologin",error="false"} 0',
+    );
   });
 
   it('normalizes upload attachment too-many-pages errors in shared-backend', async () => {

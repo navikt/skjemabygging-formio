@@ -60,8 +60,8 @@ const activeTaskService = createActiveTaskService({
 const applicationService = createApplicationService({
   baseUrl: sendInnConfig.host,
   metrics: {
-    uploadDuration: appMetrics.innsendingApiUploadDuration,
-    uploadFileSize: appMetrics.innsendingApiUploadFileSize,
+    appName: 'fyllut',
+    registry: appMetrics.register,
   },
 });
 
