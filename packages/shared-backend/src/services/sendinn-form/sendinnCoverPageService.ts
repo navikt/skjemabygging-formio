@@ -6,7 +6,9 @@ import {
   submissionUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { coverPageMapper, CoverPageService } from '../cover-page';
+import type { MetricServiceConfig } from '../metrics/metricService';
 import { RecipientService } from '../recipient';
+import { createSendinnCoverPageMetrics } from './sendinnCoverPageMetrics';
 import { SendinnFormService } from './sendinnFormService';
 
 interface SendinnCoverPageService {
@@ -17,11 +19,15 @@ const createSendinnCoverPageService = ({
   formService,
   coverPageService,
   recipientService,
+  metrics: metricsConfig,
 }: {
   formService: SendinnFormService;
   coverPageService: CoverPageService;
   recipientService: Pick<RecipientService, 'getRecipient'>;
+  metrics?: MetricServiceConfig;
 }): SendinnCoverPageService => {
+  const metrics = createSendinnCoverPageMetrics(metricsConfig);
+
   const downloadCoverPage: SendinnCoverPageService['downloadCoverPage'] = async (request, accessToken) => {
     const { form, language, translations } = await formService.getForm({
       formPath: request.formPath,
@@ -46,6 +52,7 @@ const createSendinnCoverPageService = ({
       languageCode: language,
       translate,
     });
+    metrics.paperSubmissions.increment({ source: 'ettersending' });
     return { pdfBase64 };
   };
   return { downloadCoverPage };
