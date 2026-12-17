@@ -1,10 +1,12 @@
 import { Form, Submission, SubmissionMethod } from '@navikt/skjemadigitalisering-shared-domain';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 import { FormDefinitionProvider } from '../../context/form-definition/FormDefinitionContext';
+import { NologinTokenProvider } from '../../context/nologin-token/NologinTokenContext';
+import { useRuntimeServices } from '../../context/runtime-services/RuntimeServicesContext';
 import { SubmissionStateProvider } from '../../context/state/SubmissionStateContext';
 import FyllutFormActionsProvider from '../context/form-actions/FyllutFormActionsProvider';
-import { NologinTokenProvider } from '../context/nologin-token/NologinTokenContext';
+import { useIntegration } from '../context/integration/IntegrationContext';
 import FormLanguageSelector from '../language/FormLanguageSelector';
 import FormLayout from '../layout/FormLayout';
 import { resolveDefaultSubmissionMethod } from '../submission-method/submissionMethodResolution';
@@ -32,6 +34,8 @@ const FyllutFormFlow = ({
   currentLanguage,
 }: Props) => {
   const { search } = useLocation();
+  const { sessions } = useRuntimeServices();
+  const { logEvent } = useIntegration();
   const [receiptPdf, setReceiptPdf] = useState<Blob>();
   const hydratedInitialSubmission = useMemo(
     () =>
@@ -48,11 +52,26 @@ const FyllutFormFlow = ({
   const submissionMethod = submissionMethodFromUrl ?? defaultSubmissionMethod;
   const shouldRenderFormFlow = submissionMethod !== undefined || (form.properties.submissionTypes?.length ?? 0) === 0;
   const sessionExpiredPath = `/sesjon-utlopt?form_path=${form.path}&form_number=${form.properties.skjemanummer}`;
+  const handleSessionExpired = useCallback(() => {
+    void logEvent?.({
+      name: 'sesjon utløpt',
+      data: {
+        skjemaId: form.properties.skjemanummer,
+        skjemanavn: form.title,
+        tema: form.properties.tema,
+        submissionMethod,
+      },
+    });
+  }, [form.properties.skjemanummer, form.properties.tema, form.title, logEvent, submissionMethod]);
 
   return (
     <SubmissionStateProvider initialSubmission={hydratedInitialSubmission}>
       <FormDefinitionProvider form={form} submissionMethod={submissionMethod}>
-        <NologinTokenProvider form={form} sessionExpiredPath={sessionExpiredPath}>
+        <NologinTokenProvider
+          sessions={sessions}
+          sessionExpiredPath={sessionExpiredPath}
+          onSessionExpired={handleSessionExpired}
+        >
           <FyllutValidationProvider initialPagesWithErrors={initialPagesWithErrors}>
             <FyllutAttachmentProvider>
               <FyllutFormActionsProvider

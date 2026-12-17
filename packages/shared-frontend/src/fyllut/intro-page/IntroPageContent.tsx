@@ -4,10 +4,10 @@ import {
   useFormDefinitionSubmissionMethod,
 } from '../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../context/language/LanguageContext';
+import { useNologinToken } from '../../context/nologin-token/NologinTokenContext';
 import { useSubmissionState } from '../../context/state/SubmissionStateContext';
 import { useValidationActions, useValidationFieldError } from '../../context/validation/ValidationContext';
 import { useFormActions } from '../context/form-actions/FormActionsContext';
-import { useNologinToken } from '../context/nologin-token/NologinTokenContext';
 import { INTRO_KEY } from '../form-flow/constants';
 import FormActionError from '../layout/FormActionError';
 import IntroPageButtonRow from './IntroPageButtonRow';
