@@ -129,6 +129,31 @@ describe('http', () => {
     );
   });
 
+  it('propagates a timeoutMs abort while reading a multipart response body', async () => {
+    const controller = new AbortController();
+    const timeoutError = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+    const body = new ReadableStream({
+      start: (streamController) => {
+        controller.signal.addEventListener('abort', () => streamController.error(controller.signal.reason));
+      },
+    });
+    vi.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(body, { headers: { 'Content-Type': 'application/json' } }),
+    );
+
+    const request = http.postMultipart('https://example.test/upload', new FormData(), { timeoutMs: 290_000 });
+    await Promise.resolve();
+    controller.abort(timeoutError);
+
+    await expect(request).rejects.toBe(timeoutError);
+    expect(timeoutSpy).toHaveBeenCalledExactlyOnceWith(290_000);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://example.test/upload',
+      expect.objectContaining({ signal: controller.signal }),
+    );
+  });
+
   it('preserves binary merge responses even when the content type is incorrect', async () => {
     const pdf = Buffer.from('%PDF-1.7\nsample');
     const response = new Response(pdf, {

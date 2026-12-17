@@ -151,6 +151,7 @@ describe('createApplicationService', () => {
     const observe = vi.fn();
     const stopTimer = vi.fn();
     startTimer.mockReturnValue(stopTimer);
+    const timeoutSpy = vi.spyOn(AbortSignal, 'timeout');
     const stream = new ReadableStream<Uint8Array>({
       start: (controller) => {
         controller.enqueue(new Uint8Array([1, 2, 3]));
@@ -248,12 +249,14 @@ describe('createApplicationService', () => {
       ),
     );
 
+    expect(timeoutSpy).toHaveBeenCalledWith(290_000);
     expect(fetchSpy).toHaveBeenNthCalledWith(
       1,
       `${baseUrl}/v1/application-digital/${innsendingsId}/attachments/${attachmentId}`,
       expect.objectContaining({
         method: 'POST',
         body: expect.any(FormData),
+        signal: expect.any(AbortSignal),
       }),
     );
     expect(fetchSpy).toHaveBeenNthCalledWith(
@@ -335,6 +338,32 @@ describe('createApplicationService', () => {
         'NOLOGIN is not available',
         correlationId,
         TEXTS.statiske.nologin.temporarilyUnavailable,
+      ),
+    );
+  });
+
+  it('normalizes upload attachment timeout errors in shared-backend', async () => {
+    vi.spyOn(global, 'fetch').mockRejectedValue(
+      new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+    );
+    const service = createApplicationService({ baseUrl });
+
+    await expect(
+      service.uploadAttachment({
+        accessToken,
+        attachmentId,
+        correlationId,
+        fileBlob: new Blob(['test']),
+        fileName: 'test.txt',
+        innsendingsId,
+        type: 'digital',
+      }),
+    ).rejects.toEqual(
+      new ResponseError(
+        'INTERNAL_SERVER_ERROR',
+        'Request timed out',
+        undefined,
+        TEXTS.statiske.uploadFile.uploadFileError,
       ),
     );
   });

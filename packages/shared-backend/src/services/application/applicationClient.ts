@@ -26,6 +26,9 @@ import type {
   UploadAttachmentResponse,
 } from './applicationTypes';
 
+// Below HAProxy timeout-server (300s) with margin for virus scan (up to 100s), PDF conversion, and cleanup.
+const UPLOAD_ATTACHMENT_TIMEOUT_MS = 290_000;
+
 interface ApplicationBaseProps {
   baseUrl: string;
   accessToken: string;
@@ -158,6 +161,7 @@ const uploadAttachment = async (props: UploadAttachmentProps): Promise<UploadedF
     response = await http.postMultipart<UploadAttachmentResponse>(targetUrl, formData, {
       accessToken,
       headers: createHeaders({ correlationId, innsendingsId }),
+      timeoutMs: UPLOAD_ATTACHMENT_TIMEOUT_MS,
     });
   } catch (error) {
     const normalizedError = createUploadAttachmentError(normalizeApplicationError(error));

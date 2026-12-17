@@ -58,6 +58,9 @@ const getUpstreamErrorCode = (error: unknown): string | undefined => {
   return typeof errorCode === 'string' ? errorCode : undefined;
 };
 
+const isTimeoutError = (error: unknown): boolean =>
+  (error instanceof DOMException || error instanceof Error) && error.name === 'TimeoutError';
+
 const normalizeApplicationError = (error: unknown): ResponseError => {
   const correlationId = error instanceof ResponseError ? error.correlationId : undefined;
 
@@ -79,6 +82,10 @@ const normalizeApplicationError = (error: unknown): ResponseError => {
     default:
       if (error instanceof ResponseError) {
         return error;
+      }
+
+      if (isTimeoutError(error)) {
+        return new ResponseError('INTERNAL_SERVER_ERROR', 'Request timed out', correlationId);
       }
 
       return new ResponseError('INTERNAL_SERVER_ERROR', 'Internal Server Error', correlationId);

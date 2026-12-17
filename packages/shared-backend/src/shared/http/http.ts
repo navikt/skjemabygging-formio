@@ -135,14 +135,16 @@ async function postMultipart<T>(
   if (!options?.suppressTransportLogs) logger.debug(`POST multipart request to ${url}`);
   const multipartOptions = defaultOptions(options);
   const { contentType: _contentType, ...optionsWithoutContentType } = multipartOptions;
+  const signal = requestSignal(options);
   const response = await fetch(url, {
     method: 'POST',
     headers: createHeaders(optionsWithoutContentType),
     body,
-    signal: requestSignal(options),
+    signal,
   });
 
-  return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
+  return (await handleResponse<T>(response, url, signal ? { ...options, signal } : options)) as
+    T | HttpMetadataResponse<T>;
 }
 
 const createHeaders = (options?: HttpOptions): HeadersInit => {
