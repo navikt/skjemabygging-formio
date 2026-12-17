@@ -6,6 +6,7 @@ import {
   formProperties,
   getMockTranslationsFromForm,
   panel,
+  phoneNumber,
   surname,
   textArea,
   textField,
@@ -41,6 +42,17 @@ const supportedCharsFieldsForm = () =>
         key: 'email',
         title: 'E-post',
         components: [email({ label: 'E-post ikke påkrevd', validate: { required: false } })],
+      }),
+      panel({
+        key: 'phone',
+        title: 'Telefonnummer',
+        components: [
+          phoneNumber({
+            label: 'Telefonnummer ikke påkrevd',
+            showAreaCode: true,
+            validate: { required: false },
+          }),
+        ],
       }),
     ],
     properties: formProperties({ formNumber: 'SUPPORTED-CHARS-FIELDS', submissionTypes: ['PAPER'] }),

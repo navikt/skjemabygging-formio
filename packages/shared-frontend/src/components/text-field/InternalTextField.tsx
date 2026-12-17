@@ -93,7 +93,7 @@ const InternalTextField = ({
       const nextStateValue = toStateValue ? toStateValue(value) : toSubmissionFormat(value, formatKey);
       setDisplayValue((previousValue) => (previousValue === value ? previousValue : value));
       if (controlledOnChange) {
-        controlledOnChange(value);
+        controlledOnChange(typeof nextStateValue === 'string' ? nextStateValue : toSubmissionFormat(value, formatKey));
       } else if (!Object.is(stateValue, nextStateValue)) {
         setStateValue(nextStateValue);
       }

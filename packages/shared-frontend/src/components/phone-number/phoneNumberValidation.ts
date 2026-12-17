@@ -29,6 +29,7 @@ const toPhoneNumberRules = (
   validation: PhoneNumberValidation | undefined,
 ): FieldValidationProp => ({
   ...validation,
+  supportedCharacters: true,
   phoneNumber: showAreaCode ? { showAreaCode: true, countryCallingCode } : { showAreaCode: false },
 });
 

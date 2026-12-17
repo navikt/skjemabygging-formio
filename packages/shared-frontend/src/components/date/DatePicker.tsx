@@ -1,5 +1,5 @@
 import { DatePicker as AkselDatePicker, useDatepicker } from '@navikt/ds-react';
-import { dateUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { dateUtils, sanitizeTextInput } from '@navikt/skjemadigitalisering-shared-domain';
 import { ChangeEvent, useEffect } from 'react';
 import { useLanguage } from '../../context/language/LanguageContext';
 import { useFieldBinding } from '../../context/state/useFieldBinding';
@@ -71,8 +71,9 @@ const DatePicker = ({
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     inputProps.onChange?.(event);
-    const nextValue = event.target.value;
-    setStateValue(dateUtils.isValid(nextValue, 'input') ? dateUtils.toSubmissionDate(nextValue) : nextValue);
+    const nextValue = sanitizeTextInput(event.target.value);
+    const trimmedValue = nextValue.trim();
+    setStateValue(dateUtils.isValid(trimmedValue, 'input') ? dateUtils.toSubmissionDate(trimmedValue) : nextValue);
   };
 
   return (
@@ -96,10 +97,13 @@ const DatePicker = ({
           value={displayValue}
           onChange={handleChange}
           onBlur={(event) => {
-            if (event.target.value === '') {
-              setStateValue('');
-            } else if (dateUtils.isValid(event.target.value, 'input')) {
-              setStateValue(dateUtils.toSubmissionDate(event.target.value));
+            const cleanedValue = sanitizeTextInput(event.target.value).trim();
+            if (cleanedValue === '') {
+              setSelected(undefined);
+            } else if (dateUtils.isValid(cleanedValue, 'input')) {
+              setStateValue(dateUtils.toSubmissionDate(cleanedValue));
+            } else if (cleanedValue !== event.target.value) {
+              setStateValue(cleanedValue);
             }
           }}
         />

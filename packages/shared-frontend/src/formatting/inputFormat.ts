@@ -1,28 +1,28 @@
-import { numberUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import { numberUtils, sanitizeTextInput, SanitizeTextInputOptions } from '@navikt/skjemadigitalisering-shared-domain';
 import { Formatter, formatters, submissionFormatters } from './formatters';
 
 /**
  * input <-> submission formatting contract:
  *  - never reformat the *displayed* value while typing (the input keeps the user's raw keystrokes),
- *  - the value stored in state is trimmed and normalized to submission format on every change, so
- *    consumers (validation, conditionals, autosave) always see canonical data. Formatters are
- *    forgiving, so a partial/invalid value passes through ~unchanged until it becomes valid,
- *  - trim and reformat the displayed value to the component default on blur. Leaving an unanswered
- *    field empty stores nothing (see isValueChange),
+ *  - the value stored in state is sanitized, trimmed and normalized to submission format on every
+ *    change, so consumers (validation, conditionals, autosave) always see canonical data. Formatters
+ *    are forgiving, so a partial/invalid value passes through ~unchanged until it becomes valid,
+ *  - sanitize, trim and reformat the displayed value to the component default on blur. Leaving an
+ *    unanswered field empty stores nothing (see isValueChange),
  *  - convert submission value to input format when a field first shows on a page.
  *
  * Input and submission format are the same default string today, so a missing formatter is
  * identity. Components with their own format (number/decimal/identity/phone) provide a formatter.
  */
-const toInputFormat = (value: unknown, formatKey?: string): string => {
+const toInputFormat = (value: unknown, formatKey?: string, options?: SanitizeTextInputOptions): string => {
   if (value === undefined || value === null) return '';
-  const stringValue = String(value).trim();
+  const stringValue = sanitizeTextInput(String(value), options).trim();
   const formatter = formatKey ? formatters[formatKey] : undefined;
   return formatter ? formatter(stringValue) : stringValue;
 };
 
-const toSubmissionFormat = (value: string, formatKey?: string): string => {
-  const trimmedValue = value.trim();
+const toSubmissionFormat = (value: string, formatKey?: string, options?: SanitizeTextInputOptions): string => {
+  const trimmedValue = sanitizeTextInput(value, options).trim();
   const formatter: Formatter | undefined = formatKey
     ? (submissionFormatters[formatKey] ?? formatters[formatKey])
     : undefined;
