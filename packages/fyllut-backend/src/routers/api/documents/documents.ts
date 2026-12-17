@@ -73,7 +73,7 @@ const application: RequestHandler = async (req, res, next) => {
       applicationPdfBase64,
       'Failed to decode generated application PDF',
     );
-    appMetrics.paperSubmissionsCounter.inc({ source: 'ingen' });
+    appMetrics.paperSubmissionsCounter.increment({ source: 'ingen' });
     res.contentType('application/pdf');
     res.setHeader('Content-Disposition', `inline; filename=${encodeURIComponent(`${form.path}.pdf`)}`);
     res.send(fileBuffer);
@@ -153,7 +153,7 @@ const coverPageAndApplication: RequestHandler = async (req, res, next) => {
       mergedPdfBase64,
       'Failed to decode merged cover page and application PDF',
     );
-    appMetrics.paperSubmissionsCounter.inc({ source: 'fyllUt' });
+    appMetrics.paperSubmissionsCounter.increment({ source: 'fyllUt' });
     res.contentType('application/pdf');
     res.setHeader('Content-Disposition', `inline; filename=${encodeURIComponent(`${form.path}.pdf`)}`);
     res.send(fileBuffer);

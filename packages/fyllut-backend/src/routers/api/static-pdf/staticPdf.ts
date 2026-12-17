@@ -118,7 +118,7 @@ const staticPdf = {
         });
       }
 
-      appMetrics.paperSubmissionsCounter.inc({ source: isSubsequentSubmission ? 'ettersending' : 'statiskpdf' });
+      appMetrics.paperSubmissionsCounter.increment({ source: isSubsequentSubmission ? 'ettersending' : 'statiskpdf' });
       res.json({ pdfBase64: pdf });
     } catch (error: any) {
       next(error);

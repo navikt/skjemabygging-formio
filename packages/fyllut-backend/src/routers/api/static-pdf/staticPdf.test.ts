@@ -23,7 +23,7 @@ vi.mock('@navikt/skjemadigitalisering-shared-backend', () => ({
 vi.mock('../../../services', () => ({
   appMetrics: {
     paperSubmissionsCounter: {
-      inc: vi.fn(),
+      increment: vi.fn(),
     },
   },
   coverPageService: {
@@ -80,7 +80,7 @@ describe('[endpoint] staticPdf', () => {
 
       await staticPdf.downloadPdf(req, res, next);
 
-      expect(appMetrics.paperSubmissionsCounter.inc).toHaveBeenCalledExactlyOnceWith({ source });
+      expect(appMetrics.paperSubmissionsCounter.increment).toHaveBeenCalledExactlyOnceWith({ source });
       expect(res.json).toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
@@ -101,7 +101,7 @@ describe('[endpoint] staticPdf', () => {
 
       await staticPdf.downloadPdf(req, res, next);
 
-      expect(appMetrics.paperSubmissionsCounter.inc).not.toHaveBeenCalled();
+      expect(appMetrics.paperSubmissionsCounter.increment).not.toHaveBeenCalled();
       expect(res.json).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(error);
     });
