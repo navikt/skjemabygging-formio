@@ -5,3 +5,7 @@
 .background {
   background-color: var(--ax-bg-brand-blue-moderate);
 }
+
+.content.background {
+  padding-block-end: var(--ax-space-24);
+}
