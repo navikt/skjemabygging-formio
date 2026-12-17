@@ -24,7 +24,8 @@ NologinTokenContext.displayName = 'NologinTokenContext';
 
 interface Props {
   children: ReactNode;
-  form: Pick<Form, 'path' | 'properties' | 'title'>;
+  form: Pick<Form, 'properties' | 'title'>;
+  sessionExpiredPath: string;
 }
 
 const getTokenExpiration = (token: string) => {
@@ -41,7 +42,7 @@ const getTokenExpiration = (token: string) => {
   }
 };
 
-const NologinTokenProvider = ({ children, form }: Props) => {
+const NologinTokenProvider = ({ children, form, sessionExpiredPath }: Props) => {
   const { logger } = useApplication();
   const { sessions } = useRuntimeServices();
   const { logEvent } = useIntegration();
@@ -103,8 +104,8 @@ const NologinTokenProvider = ({ children, form }: Props) => {
       },
     });
     clearNologinToken();
-    navigate(`/sesjon-utlopt?form_path=${form.path}&form_number=${form.properties.skjemanummer}`);
-  }, [clearNologinToken, form, logEvent, logger, navigate, submissionMethod]);
+    navigate(sessionExpiredPath);
+  }, [clearNologinToken, form, logEvent, logger, navigate, sessionExpiredPath, submissionMethod]);
 
   useEffect(() => {
     if (!tokenExpiration) {

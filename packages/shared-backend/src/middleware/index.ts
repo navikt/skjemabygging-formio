@@ -3,6 +3,7 @@ import { createEntraIdM2mHandler, createEntraIdOboHandler } from './entraIdHandl
 import errorHandler from './error/errorHandler';
 import paramValidation from './error/paramValidation';
 import { jsonParseErrorHandler } from './jsonParseErrorHandler';
+import { createNologinTokenHandler, getNologinContext } from './nologinTokenHandler';
 import { rateLimiter } from './rateLimiter';
 import {
   createEntraIdTokenHandler,
@@ -14,6 +15,7 @@ import {
 } from './texas';
 
 export type { CreateEntraIdHandlerOptions, EntraIdHandlerLogger } from './entraIdHandler';
+export type { CreateNologinTokenHandlerOptions, NologinContext } from './nologinTokenHandler';
 export type {
   CreateEntraIdTokenHandlerOptions,
   CreateIdportenAuthOptions,
@@ -27,10 +29,12 @@ export {
   createEntraIdOboHandler,
   createEntraIdTokenHandler,
   createIdportenAuth,
+  createNologinTokenHandler,
   createTokenxHandler,
   errorHandler,
   getEntraIdToken,
   getIdportenUser,
+  getNologinContext,
   getTokenxToken,
   jsonParseErrorHandler,
   paramValidation,

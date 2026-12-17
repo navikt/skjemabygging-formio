@@ -1,5 +1,5 @@
+import { NologinContext } from '@navikt/skjemadigitalisering-shared-backend';
 import { validatorUtils } from '@navikt/skjemadigitalisering-shared-domain';
-import { NologinContext } from '../../../../../types/nologin';
 
 const validateNologinContext = (context: NologinContext | undefined): NologinContext => {
   if (!context) {

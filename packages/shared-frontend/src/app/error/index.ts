@@ -7,6 +7,7 @@ import { ErrorPageLayout } from './ErrorPageLayout';
 import { navUrls } from './navUrls';
 import { NotFoundContent } from './NotFoundContent';
 import { ServerErrorContent } from './ServerErrorContent';
+import { SessionExpiredContent } from './SessionExpiredContent';
 import { SessionExpiredMessage } from './SessionExpiredMessage';
 import { UnavailablePage } from './UnavailablePage';
 
@@ -21,6 +22,7 @@ export {
   NotFoundContent,
   ReportBugLink,
   ServerErrorContent,
+  SessionExpiredContent,
   SessionExpiredMessage,
   UnavailablePage,
 };

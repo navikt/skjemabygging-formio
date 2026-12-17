@@ -1,4 +1,4 @@
-import { fileUtil, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import { fileUtil, getNologinContext, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
 import { NextFunction, Request, Response } from 'express';
 import { logger } from '../../../../../logger';
 import { applicationService } from '../../../../../services';
@@ -9,7 +9,7 @@ const post = async (req: Request, res: Response, next: NextFunction) => {
   const attachmentId = requestUtil.getStringParam(req, 'attachmentId')!;
   const file = requestUtil.getFile(req);
   try {
-    const noLoginContext = validateNologinContext(req.getNologinContext());
+    const noLoginContext = validateNologinContext(getNologinContext(res));
     const innsendingsId = noLoginContext.innsendingsId;
     const accessToken = requestUtil.getAzureAccessToken(req);
     const logMeta = {
@@ -38,7 +38,7 @@ const post = async (req: Request, res: Response, next: NextFunction) => {
     });
     res.status(201).json(result);
   } catch (error) {
-    const innsendingsId = req.getNologinContext()?.innsendingsId;
+    const innsendingsId = getNologinContext(res)?.innsendingsId;
     const logMeta = {
       attachmentId,
       innsendingsId,
@@ -56,7 +56,7 @@ const post = async (req: Request, res: Response, next: NextFunction) => {
 
 const deleteAttachment = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const nologinContext = validateNologinContext(req.getNologinContext());
+    const nologinContext = validateNologinContext(getNologinContext(res));
     const innsendingsId = nologinContext.innsendingsId;
     const attachmentId = requestUtil.getStringParam(req, 'attachmentId')!;
     const fileId = Array.isArray(req.params.fileId) ? req.params.fileId.join('/') : req.params.fileId;

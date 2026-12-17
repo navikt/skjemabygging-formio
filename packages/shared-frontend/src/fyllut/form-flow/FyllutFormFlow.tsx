@@ -47,11 +47,12 @@ const FyllutFormFlow = ({
   const submissionMethodFromUrl = new URLSearchParams(search).has('sub') ? requestedSubmissionMethod : undefined;
   const submissionMethod = submissionMethodFromUrl ?? defaultSubmissionMethod;
   const shouldRenderFormFlow = submissionMethod !== undefined || (form.properties.submissionTypes?.length ?? 0) === 0;
+  const sessionExpiredPath = `/sesjon-utlopt?form_path=${form.path}&form_number=${form.properties.skjemanummer}`;
 
   return (
     <SubmissionStateProvider initialSubmission={hydratedInitialSubmission}>
       <FormDefinitionProvider form={form} submissionMethod={submissionMethod}>
-        <NologinTokenProvider form={form}>
+        <NologinTokenProvider form={form} sessionExpiredPath={sessionExpiredPath}>
           <FyllutValidationProvider initialPagesWithErrors={initialPagesWithErrors}>
             <FyllutAttachmentProvider>
               <FyllutFormActionsProvider
