@@ -1,4 +1,10 @@
-import { coverPageMapper, renderApplicationPdf, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  base64Util,
+  coverPageMapper,
+  createPdfFooterVersion,
+  renderApplicationPdf,
+  requestUtil,
+} from '@navikt/skjemadigitalisering-shared-backend';
 import {
   formsApiTranslationUtils,
   SubmissionMethod,
@@ -16,8 +22,6 @@ import {
   recipientService,
   translationService,
 } from '../../../services';
-import { requireBase64Decode } from '../../../utils/base64';
-import { createPdfFooterVersion } from '../../../utils/pdfFooterVersion';
 
 const getCoverPageTitle = (
   form: { title: string; properties: { skjemanummer: string } },
@@ -65,7 +69,10 @@ const application: RequestHandler = async (req, res, next) => {
       accessToken: pdfGeneratorToken,
       pdfFormData,
     });
-    const fileBuffer = requireBase64Decode(applicationPdfBase64, 'Failed to decode generated application PDF');
+    const fileBuffer = base64Util.requireBase64Decode(
+      applicationPdfBase64,
+      'Failed to decode generated application PDF',
+    );
     appMetrics.paperSubmissionsCounter.inc({ source: 'ingen' });
     res.contentType('application/pdf');
     res.setHeader('Content-Disposition', `inline; filename=${encodeURIComponent(`${form.path}.pdf`)}`);
@@ -142,7 +149,10 @@ const coverPageAndApplication: RequestHandler = async (req, res, next) => {
         files: [coverPagePdfBase64, applicationPdfBase64],
       },
     });
-    const fileBuffer = requireBase64Decode(mergedPdfBase64, 'Failed to decode merged cover page and application PDF');
+    const fileBuffer = base64Util.requireBase64Decode(
+      mergedPdfBase64,
+      'Failed to decode merged cover page and application PDF',
+    );
     appMetrics.paperSubmissionsCounter.inc({ source: 'fyllUt' });
     res.contentType('application/pdf');
     res.setHeader('Content-Disposition', `inline; filename=${encodeURIComponent(`${form.path}.pdf`)}`);

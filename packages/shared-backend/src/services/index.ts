@@ -17,8 +17,15 @@ export type {
 } from './application';
 export { createApplicationActivitiesService } from './application-activities';
 export type { ApplicationActivitiesService } from './application-activities';
-export { createApplicationPdfService } from './application-pdf';
-export type { ApplicationPdfService } from './application-pdf';
+export { createApplicationPdfService, createPdfFooterVersion } from './application-pdf';
+export type { ApplicationPdfService, PdfFooterVersionOptions } from './application-pdf';
+export { createApplicationSubmissionService } from './application-submission';
+export type {
+  ApplicationSubmissionProps,
+  ApplicationSubmissionResult,
+  ApplicationSubmissionService,
+  CreateApplicationSubmissionServiceProps,
+} from './application-submission';
 export { CAPTCHA_FAILURE_REASON, createCaptchaService } from './captcha';
 export type { CaptchaFailureReason, CaptchaService, CreateCaptchaServiceProps } from './captcha';
 export { createCommonCodesService } from './common-codes';

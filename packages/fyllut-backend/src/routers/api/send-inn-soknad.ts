@@ -1,10 +1,9 @@
-import { requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import { base64Util, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
 import { SendInnApplication } from '@navikt/skjemadigitalisering-shared-domain';
 import { NextFunction, Request, Response } from 'express';
 import { logger } from '../../logger';
 import { getIdportenPid, getTokenxAccessToken } from '../../security/tokenHelper';
 import { applicationService, formService, translationService } from '../../services';
-import { base64Decode } from '../../utils/base64';
 import {
   assembleSendInnSoknadBody,
   byteArrayToObject,
@@ -44,7 +43,7 @@ const sendInnSoknad = {
         hoveddokumentVariant: {
           ...json.hoveddokumentVariant,
           ...(json.hoveddokumentVariant.document && {
-            document: byteArrayToObject(base64Decode(json.hoveddokumentVariant.document)),
+            document: byteArrayToObject(base64Util.base64Decode(json.hoveddokumentVariant.document)),
           }),
         },
       };

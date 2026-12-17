@@ -12,6 +12,8 @@ const base64Decode = (data: string | null) => {
   return data ? Buffer.from(data, 'base64') : undefined;
 };
 
+const objectToByteArray = (obj: object) => Array.from(new TextEncoder().encode(JSON.stringify(obj)));
+
 const requireBase64Decode = (data: string | null | undefined, errorMessage: string) => {
   const decoded = base64Decode(data ?? null);
   if (!decoded) {
@@ -21,4 +23,6 @@ const requireBase64Decode = (data: string | null | undefined, errorMessage: stri
   return decoded;
 };
 
-export { base64Decode, base64Encode, base64EncodeByteArray, requireBase64Decode };
+const base64Util = { base64Decode, base64Encode, base64EncodeByteArray, objectToByteArray, requireBase64Decode };
+
+export default base64Util;

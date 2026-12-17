@@ -21,3 +21,4 @@ const createPdfFooterVersion = (
 };
 
 export { createPdfFooterVersion };
+export type { PdfFooterVersionOptions };

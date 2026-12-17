@@ -1,5 +1,7 @@
 import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
-import { base64Encode, requireBase64Decode } from './base64';
+import base64Util from './base64Util';
+
+const { base64Encode, requireBase64Decode } = base64Util;
 
 describe('base64 utils', () => {
   it('returns decoded buffer when input exists', () => {
