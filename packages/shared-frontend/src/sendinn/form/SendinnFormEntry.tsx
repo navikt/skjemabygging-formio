@@ -5,17 +5,15 @@ import {
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { useMemo } from 'react';
 import { useLocation } from 'react-router';
-import { useAppConfig } from '../../app/config/AppConfigProvider';
 import { NavUnitsProvider } from '../../components/nav-unit-select/NavUnitsProvider';
 import { ApplicationProvider } from '../../context/application/ApplicationContext';
-import { FormDefinitionProvider } from '../../context/form-definition/FormDefinitionContext';
 import { SendinnRuntimeServices } from '../../context/runtime-services/RuntimeServices';
 import { RuntimeServicesProvider } from '../../context/runtime-services/RuntimeServicesContext';
 import { SubmissionStateProvider } from '../../context/state/SubmissionStateContext';
-import FormValidationProvider from '../../form-components/page-validation/FormValidationProvider';
-import { SendinnFormRouter } from '../journey/SendinnFormRouter';
 import { LoadSendinnForm } from '../SendinnServices';
-import { SendinnFormProvider, useSendinnForm } from './SendinnFormProvider';
+import { useSendinnAppConfig } from '../useSendinnAppConfig';
+import { SendinnFormFlow } from './SendinnFormFlow';
+import { SendinnFormProvider } from './SendinnFormProvider';
 
 interface Props {
   formPath: string;
@@ -24,20 +22,9 @@ interface Props {
   onLoadError: (error: unknown) => void;
 }
 
-const LoadedForm = () => {
-  const { form } = useSendinnForm();
-  return (
-    <FormDefinitionProvider form={form} submissionMethod="paper">
-      <FormValidationProvider>
-        <SendinnFormRouter />
-      </FormValidationProvider>
-    </FormDefinitionProvider>
-  );
-};
-
 const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: Props) => {
   const { pathname, search } = useLocation();
-  const { config, logger } = useAppConfig();
+  const { config, logger } = useSendinnAppConfig();
   const params = new URLSearchParams(search);
   const language = sendinnLanguageUtils.getSelectedLanguage(params);
   const revision = params.get('revision') ? parseInt(params.get('revision')!) : undefined;
@@ -64,7 +51,7 @@ const SendinnFormEntry = ({ formPath, loadForm, runtimeServices, onLoadError }: 
               onLoadError={onLoadError}
               loginUrl={loginUrl}
             >
-              <LoadedForm />
+              <SendinnFormFlow />
             </SendinnFormProvider>
           </SubmissionStateProvider>
         </NavUnitsProvider>

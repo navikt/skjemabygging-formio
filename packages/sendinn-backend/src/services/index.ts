@@ -20,7 +20,10 @@ const metricsRegister = new Registry();
 collectDefaultMetrics({ register: metricsRegister });
 
 const contentService = createContentService({ baseUrl: config.formsApiUrl, source: config.contentSource });
-const sendinnFormService = createSendinnFormService({ contentService });
+const sendinnFormService = createSendinnFormService({
+  contentService,
+  enabledSubmissionMethods: config.submissionMethods,
+});
 const navUnitService = createNavUnitService({ baseUrl: config.norg2Url, consumerId: 'sendinn' });
 const coverPageService = createCoverPageService({ baseUrl: config.skjemabyggingProxyUrl });
 const recipientService = createRecipientService({ baseUrl: config.formsApiUrl });

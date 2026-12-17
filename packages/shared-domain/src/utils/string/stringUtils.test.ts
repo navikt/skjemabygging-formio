@@ -62,4 +62,17 @@ describe('stringUtils', () => {
       expect(stringUtils.normalizeUnicode(input)).toBe(expected);
     });
   });
+
+  describe('trimTrailingSlashes', () => {
+    it.each([
+      ['https://www.nav.no/fyllut-ettersending///', 'https://www.nav.no/fyllut-ettersending'],
+      ['pdf/', 'pdf'],
+      ['a//b/', 'a//b'],
+      ['pdf', 'pdf'],
+      ['///', ''],
+      ['', ''],
+    ])('trims %s to %s', (input, expected) => {
+      expect(stringUtils.trimTrailingSlashes(input)).toBe(expected);
+    });
+  });
 });

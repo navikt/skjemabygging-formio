@@ -1,41 +1,14 @@
-import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
 import dotenv from 'dotenv';
-import { logger } from '../logger';
+import { env, getNodeEnv, readContentSource, readFyllutEttersendingUrl, readSubmissionMethods } from './envParsers';
 
 if (process.env.NODE_ENV !== 'test') {
   dotenv.config({ quiet: true });
 }
 
-const nodeEnv = process.env.NODE_ENV ?? 'development';
+const nodeEnv = getNodeEnv();
 const isDevelopment = nodeEnv === 'development';
 const isTest = nodeEnv === 'test';
 const isProduction = nodeEnv === 'production';
-
-const failConfiguration = (message: string): never => {
-  logger.error(message);
-  throw new Error(message);
-};
-
-const env = (name: string, developmentValue?: string) => {
-  const value = process.env[name] ?? (isDevelopment || isTest ? developmentValue : undefined);
-
-  if (!value) {
-    return failConfiguration(`Missing required environment variable: ${name}`);
-  }
-
-  return value;
-};
-
-const readContentSource = (): ContentSource => {
-  const source = env('SENDINN_CONTENT_SOURCE', 'latest');
-  if (!isContentSource(source)) {
-    return failConfiguration("SENDINN_CONTENT_SOURCE must be 'published' or 'latest'");
-  }
-  if (process.env.NAIS_CLUSTER_NAME === 'prod-gcp' && source !== 'published') {
-    return failConfiguration("SENDINN_CONTENT_SOURCE must be 'published' in prod-gcp");
-  }
-  return source;
-};
 
 const config = {
   port: parseInt(process.env.PORT || '8083'),
@@ -49,6 +22,8 @@ const config = {
   formsApiUrl: env('FORMS_API_URL', 'https://forms-api.intern.dev.nav.no'),
   norg2Url: env('NORG2_URL', 'https://norg2.dev.intern.nav.no'),
   contentSource: readContentSource(),
+  submissionMethods: readSubmissionMethods(),
+  fyllutEttersendingUrl: readFyllutEttersendingUrl(),
   skjemabyggingProxyUrl: env('SKJEMABYGGING_PROXY_URL', 'https://skjemabygging-proxy.dev-fss-pub.nais.io'),
   skjemabyggingProxyTarget: `api://${env('SKJEMABYGGING_PROXY_CLIENT_ID', '95170319-b4d7-4190-8271-118ed19bafbf')}/.default`,
   // Mock runs ignore a pre-generated token from .env and get the token from the Texas mock instead.

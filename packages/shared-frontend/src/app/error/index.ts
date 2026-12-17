@@ -4,6 +4,8 @@ import { ReportBugLink } from './actions/ReportBugLink';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ErrorPage } from './ErrorPage';
 import { ErrorPageLayout } from './ErrorPageLayout';
+import { MethodUnavailableContent } from './MethodUnavailableContent';
+import { MethodUnavailablePage } from './MethodUnavailablePage';
 import { navUrls } from './navUrls';
 import { NotFoundContent } from './NotFoundContent';
 import { ServerErrorContent } from './ServerErrorContent';
@@ -16,6 +18,8 @@ export {
   ErrorPage,
   ErrorPageLayout,
   FrontPageButton,
+  MethodUnavailableContent,
+  MethodUnavailablePage,
   MyPageLink,
   navUrls,
   NotFoundContent,

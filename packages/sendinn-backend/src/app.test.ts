@@ -49,6 +49,7 @@ describe('sendinn-backend app', () => {
       expect(response.body).toEqual({
         FEATURE_TOGGLES: {},
         featureToggles: {},
+        fyllutEttersendingUrl: 'https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending',
         isDevelopment: false,
         isProdGcp: false,
         loggerConfig: { enabled: true, logLevel: 'info', browserOnly: false },

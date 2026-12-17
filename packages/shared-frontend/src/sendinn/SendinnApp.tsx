@@ -1,14 +1,14 @@
 import { ResponseError } from '@navikt/skjemadigitalisering-shared-domain';
 import { ErrorInfo, useCallback } from 'react';
-import { useAppConfig } from '../app/config/AppConfigProvider';
 import { ErrorBoundary } from '../app/error/ErrorBoundary';
 import { FormContainer } from '../app/layout/FormContainer';
 import { SendinnRoutes } from './SendinnRoutes';
 import { SendinnServices } from './SendinnServices';
 import { SendinnTranslationProvider } from './SendinnTranslationProvider';
+import { useSendinnAppConfig } from './useSendinnAppConfig';
 
 const SendinnApp = ({ services }: { services: SendinnServices }) => {
-  const { logger } = useAppConfig();
+  const { logger } = useSendinnAppConfig();
   const logFormLoadError = useCallback(
     (error: unknown) =>
       logger.error('Failed to load Sendinn form', {

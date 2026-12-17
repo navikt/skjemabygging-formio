@@ -3,6 +3,8 @@ import {
   ResponseError,
   SendinnFormRequest,
   SendinnFormResult,
+  SendinnSubmissionMethod,
+  sendinnSubmissionMethodUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
 import { ContentService } from '../content';
 import { addTranslationDefaults } from '../translation/translationMapper';
@@ -13,18 +15,22 @@ interface SendinnFormService {
 
 const createSendinnFormService = ({
   contentService,
+  enabledSubmissionMethods,
 }: {
   contentService: Pick<ContentService, 'getForm' | 'getTranslations'>;
+  enabledSubmissionMethods: readonly SendinnSubmissionMethod[];
 }): SendinnFormService => {
   const getForm: SendinnFormService['getForm'] = async ({ formPath, revision, language, attachmentFilter }) => {
     const source = await contentService.getForm({ formPath, revision });
     if (source.path !== formPath) {
       throw new ResponseError('SERVICE_UNAVAILABLE', 'Invalid form identity');
     }
-    const subsequentSubmissionTypes = source.properties.subsequentSubmissionTypes;
-    if (!Array.isArray(subsequentSubmissionTypes) || !subsequentSubmissionTypes.includes('PAPER')) {
-      throw new ResponseError('NOT_FOUND', 'Paper subsequent submission is unavailable');
+    const { allSendinnMethods, resolveAvailableMethods } = sendinnSubmissionMethodUtils;
+    const { subsequentSubmissionTypes } = source.properties;
+    if (resolveAvailableMethods(subsequentSubmissionTypes, allSendinnMethods).length === 0) {
+      throw new ResponseError('NOT_FOUND', 'Subsequent submission is unavailable');
     }
+    const submissionMethods = resolveAvailableMethods(subsequentSubmissionTypes, enabledSubmissionMethods);
 
     const languages = source.languages;
     if (!languages?.includes('nb')) {
@@ -49,6 +55,7 @@ const createSendinnFormService = ({
       language: selectedLanguage,
       translations: addTranslationDefaults(formTranslations),
       attachmentFilter: [...attachmentFilter],
+      submissionMethods,
     };
   };
 

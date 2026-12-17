@@ -70,7 +70,7 @@ test.describe('Paper cover-page download', () => {
     expectMockRequest,
   }) => {
     await mockEndpoint('formsApi.form', 'forced-unit');
-    await page.goto('/sendinn/download?lang=en&filter=%20N1,%20&filter=N1&sub=digital');
+    await page.goto('/sendinn/download?lang=en&filter=%20N1,%20&filter=N1&sub=paper');
     await chooseUnit(page.getByRole('combobox'), 'Nav Alpha');
     await nextStep(page);
     await page.getByRole('checkbox').check();
@@ -116,7 +116,7 @@ test.describe('Paper cover-page download', () => {
     await expectMockRequest('proxy.foersteside', expectedUnitCoverPage, { strict: true });
     await expect(page.getByText('The download is complete.')).toBeVisible();
     await expect(page).toHaveURL(
-      (url) => url.searchParams.get('lang') === 'en' && url.searchParams.get('sub') === 'digital',
+      (url) => url.searchParams.get('lang') === 'en' && url.searchParams.get('sub') === 'paper',
     );
   });
 
