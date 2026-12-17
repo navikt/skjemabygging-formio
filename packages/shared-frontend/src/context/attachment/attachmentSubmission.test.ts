@@ -62,6 +62,7 @@ describe('attachmentSubmission', () => {
     const { actions, getSubmission } = createActions({
       data: { documentation: { ...attachment, title: 'Existing title', additionalDocumentation: 'Explanation' } },
     });
+
     actions.addFileToSubmission(uploadedFile, 'documentation');
     actions.changeAttachmentValue(attachment, { title: 'Edited title' }, 'documentation');
     actions.addFileToSubmission({ ...uploadedFile, fileId: 'file-2' }, 'documentation');

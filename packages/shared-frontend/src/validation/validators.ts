@@ -33,6 +33,12 @@ interface NotEqualRule {
   comparison: 'strict' | 'string';
 }
 
+interface MinAnsweredRule {
+  count: number;
+  /** Authored message; without it the group gets the standard required message. */
+  message?: string;
+}
+
 interface ValidationRules {
   required?: boolean;
   /** Replaces the standard required message, for a field whose own wording says what is missing. */
@@ -75,6 +81,8 @@ interface ValidationRules {
   /** At least one uploaded file is required (attachment upload controls). */
   requiredFiles?: boolean;
   requiredFilesMessage?: string;
+  /** A group needs this many answered children. The value is the number of answered children. */
+  minAnswered?: MinAnsweredRule;
 }
 
 interface RuleViolation {
@@ -161,6 +169,11 @@ const validateValue = (
     return rules.requiredMessage === undefined
       ? ruleViolation('required', { field })
       : { textKey: rules.requiredMessage, params: { field } };
+  }
+  if (rules.minAnswered && (typeof value !== 'number' || value < rules.minAnswered.count)) {
+    return rules.minAnswered.message === undefined
+      ? ruleViolation('required', { field })
+      : { textKey: rules.minAnswered.message, params: { field, count: rules.minAnswered.count } };
   }
   if (validatorUtils.isEmpty(value)) {
     return undefined;
@@ -303,4 +316,4 @@ const validateValue = (
 };
 
 export { validateValue };
-export type { NotEqualRule, PatternRule, RuleViolation, ValidationOptions, ValidationRules };
+export type { MinAnsweredRule, NotEqualRule, PatternRule, RuleViolation, ValidationOptions, ValidationRules };

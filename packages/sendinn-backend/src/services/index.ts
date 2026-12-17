@@ -1,8 +1,14 @@
 import { fetchDecoratorHtml } from '@navikt/nav-dekoratoren-moduler/ssr';
 import {
+  createContentService,
+  createCoverPageService,
   createDecorator,
+  createEntraIdTokenHandler,
   createIdportenAuth,
-  createPublishedTranslationService,
+  createNavUnitService,
+  createRecipientService,
+  createSendinnCoverPageService,
+  createSendinnFormService,
   createTokenxHandler,
 } from '@navikt/skjemadigitalisering-shared-backend';
 import { sendinnLanguageUtils } from '@navikt/skjemadigitalisering-shared-domain';
@@ -13,7 +19,23 @@ import { logger } from '../logger';
 const metricsRegister = new Registry();
 collectDefaultMetrics({ register: metricsRegister });
 
-const publishedTranslationService = createPublishedTranslationService({ baseUrl: config.formsApiUrl });
+const contentService = createContentService({ baseUrl: config.formsApiUrl, source: config.contentSource });
+const sendinnFormService = createSendinnFormService({ contentService });
+const navUnitService = createNavUnitService({ baseUrl: config.norg2Url, consumerId: 'sendinn' });
+const coverPageService = createCoverPageService({ baseUrl: config.skjemabyggingProxyUrl });
+const recipientService = createRecipientService({ baseUrl: config.formsApiUrl });
+const sendinnCoverPageService = createSendinnCoverPageService({
+  formService: sendinnFormService,
+  coverPageService,
+  recipientService,
+});
+
+const entraIdForSkjemabyggingProxy = createEntraIdTokenHandler({
+  tokenEndpoint: config.texas.tokenEndpoint,
+  target: config.skjemabyggingProxyTarget,
+  devToken: config.skjemabyggingProxyDevToken,
+  logger,
+});
 
 const idportenAuth = createIdportenAuth({ introspectionEndpoint: config.texas.introspectionEndpoint, logger });
 
@@ -33,9 +55,18 @@ const decorator = createDecorator({
     level: 'Level4',
     simple: true,
     logoutWarning: true,
-    // The SPA updates lang when the user selects a language in the decorator's menu.
     availableLanguages: sendinnLanguageUtils.languages.map((locale) => ({ locale, handleInApp: true })),
   },
 });
 
-export { decorator, idportenAuth, metricsRegister, publishedTranslationService, tokenxForInnsendingApi };
+export {
+  contentService,
+  decorator,
+  entraIdForSkjemabyggingProxy,
+  idportenAuth,
+  metricsRegister,
+  navUnitService,
+  sendinnCoverPageService,
+  sendinnFormService,
+  tokenxForInnsendingApi,
+};

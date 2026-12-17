@@ -10,7 +10,7 @@ More specific, advanced, or workflow/package-specific guidance belongs in skills
 
 ## Code style
 
-- Keep code DRY. Reuse or extract shared logic instead of duplicating it.
+- Keep code DRY. Before you write a helper, type, hook or component, search `shared-domain`, `shared-backend` and `shared-frontend` for one that does the same, and reuse or extend it. When two apps need the same code, extract it to the shared package instead of copying it. `shared-components` is legacy.
 - Avoid large files when practical. Prefer splitting code by responsibility before files become hard to navigate.
 - Prefer arrow functions over `function` declarations in new code.
 - Prefer exports at end of file

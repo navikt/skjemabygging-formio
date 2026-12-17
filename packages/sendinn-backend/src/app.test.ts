@@ -11,8 +11,9 @@ vi.mock('./services', async () => {
   return {
     decorator: { getDecorator: getDecoratorMock },
     idportenAuth: { authenticate: vi.fn() },
+    entraIdForSkjemabyggingProxy: vi.fn(),
     metricsRegister: new Registry(),
-    publishedTranslationService: { getGlobalTranslations: getGlobalTranslationsMock },
+    contentService: { getGlobalTranslations: getGlobalTranslationsMock },
   };
 });
 

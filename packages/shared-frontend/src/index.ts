@@ -53,6 +53,7 @@ import {
 } from './fyllut/draft/draftFailureUtils';
 import { resolveDefaultSubmissionMethod } from './fyllut/submission-method/submissionMethodResolution';
 import { SendinnApp } from './sendinn';
+import { b64toBlob } from './utils/blob';
 
 const sharedFrontendPackageName = '@navikt/skjemadigitalisering-shared-frontend';
 
@@ -73,12 +74,14 @@ export type {
   ApplicationService,
   AttachmentApplication,
   AttachmentService,
+  CommonRuntimeServices,
   CreateDraftResult,
   Draft,
   DraftRequest,
   FormCodeList,
   FormDataService,
-  RuntimeServices,
+  FyllutRuntimeServices,
+  SendinnRuntimeServices,
   SessionService,
   SubmissionApplication,
   SubmissionService,
@@ -101,9 +104,11 @@ export type {
   IntegrationHttpHeaders,
   RenderFormProps,
 } from './fyllut';
+export type { LoadSendinnForm, SendinnServices } from './sendinn';
 export {
   AppConfigProvider,
   ApplicationProvider,
+  b64toBlob,
   applyInitialValuesToSubmission,
   applyPrefillDataToForm,
   CountrySelect,

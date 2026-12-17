@@ -5,6 +5,7 @@ import { logger } from '../logger/logger';
 import { fetchWithOptionalSocketRetry } from './socketRetry';
 
 type MimeType =
+  | 'application/x-www-form-urlencoded'
   | 'application/json'
   | 'application/pdf'
   | 'application/octet-stream'
@@ -20,6 +21,7 @@ interface HttpOptions {
   headers?: Record<string, string>;
   responseType?: 'metadata' | 'stream';
   signal?: AbortSignal;
+  timeoutMs?: number;
   suppressTransportLogs?: boolean;
 }
 
@@ -39,6 +41,9 @@ type HttpStreamResponse = {
   body: ReadableStream<Uint8Array>;
 };
 
+const requestSignal = (options?: HttpOptions) =>
+  options?.signal ?? (options?.timeoutMs === undefined ? undefined : AbortSignal.timeout(options.timeoutMs));
+
 function get(url: string, options: HttpOptions & { responseType: 'stream' }): Promise<HttpStreamResponse>;
 function get<T>(url: string, options: HttpOptions & { responseType: 'metadata' }): Promise<HttpMetadataResponse<T>>;
 function get<T>(url: string, options?: HttpOptions): Promise<T>;
@@ -49,7 +54,7 @@ async function get<T>(url: string, options?: HttpOptions): Promise<T | HttpMetad
     {
       method: 'GET',
       headers: createHeaders(defaultOptions(options)),
-      signal: options?.signal,
+      signal: requestSignal(options),
     },
     true,
   );
@@ -69,7 +74,7 @@ async function post<T>(url: string, body?: object, options?: HttpOptions): Promi
     method: 'POST',
     headers: createHeaders(defaultOptions(options)),
     body: createBody(body, defaultOptions(options)),
-    signal: options?.signal,
+    signal: requestSignal(options),
   });
 
   return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
@@ -90,7 +95,7 @@ async function put<T>(url: string, body?: object, options?: PutHttpOptions): Pro
       method: 'PUT',
       headers: createHeaders(resolvedOptions),
       body: createBody(body, resolvedOptions),
-      signal: options?.signal,
+      signal: requestSignal(options),
     },
     options?.retryOnSocketError === true,
   );
@@ -110,7 +115,7 @@ async function httpDelete<T>(url: string, body?: object, options?: HttpOptions):
     method: 'DELETE',
     headers: createHeaders(defaultOptions(options)),
     body: createBody(body, defaultOptions(options)),
-    signal: options?.signal,
+    signal: requestSignal(options),
   });
 
   return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;
@@ -134,7 +139,7 @@ async function postMultipart<T>(
     method: 'POST',
     headers: createHeaders(optionsWithoutContentType),
     body,
-    signal: options?.signal,
+    signal: requestSignal(options),
   });
 
   return (await handleResponse<T>(response, url, options)) as T | HttpMetadataResponse<T>;

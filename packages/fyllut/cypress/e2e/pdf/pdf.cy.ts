@@ -659,7 +659,7 @@ describe('Pdf', () => {
       // Playwright: packages/fyllut/playwright/e2e/pdf/pdf.spec.ts | PDF > Generation failures > shows error message when cover page generation fails
       it('shows error message when cover page generation fails', () => {
         cy.mocksUseRouteVariant('foersteside:failure');
-        fillFormAndDownloadPdf(500);
+        fillFormAndDownloadPdf(503);
         cy.findByText(TEXTS.statiske.prepareLetterPage.downloadError).should('exist');
       });
 

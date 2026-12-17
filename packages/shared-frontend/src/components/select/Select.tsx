@@ -25,6 +25,8 @@ interface SelectProps extends BaseFieldProps {
   error?: ReactNode;
   onlyAvailableOptions?: boolean;
   validation?: ChoiceValidation;
+  // Only the combobox can show a loading state.
+  loading?: boolean;
 }
 
 const Select = ({
@@ -46,6 +48,7 @@ const Select = ({
   error: controlledError,
   onlyAvailableOptions,
   validation,
+  loading,
 }: SelectProps) => {
   const { translate } = useLanguage();
   const fieldValidation = toChoiceFieldValidation(
@@ -145,6 +148,7 @@ const Select = ({
           error={currentError}
           readOnly={readOnly}
           isMultiSelect={false}
+          isLoading={loading}
           shouldAutocomplete
           placeholder={selectText ? translate(selectText) : undefined}
         />

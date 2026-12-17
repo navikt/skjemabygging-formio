@@ -549,12 +549,21 @@ test.describe('PDF', () => {
   });
 
   test.describe('Generation failures', () => {
-    for (const { title, endpoint } of [
-      { title: 'shows error message when application PDF generation fails', endpoint: 'familiePdf.createPdf' as const },
-      { title: 'shows error message when cover page generation fails', endpoint: 'proxy.foersteside' as const },
+    for (const { title, endpoint, status } of [
+      {
+        title: 'shows error message when application PDF generation fails',
+        endpoint: 'familiePdf.createPdf' as const,
+        status: 500,
+      },
+      {
+        title: 'shows error message when cover page generation fails',
+        endpoint: 'proxy.foersteside' as const,
+        status: 503,
+      },
       {
         title: 'shows error message when merging application and cover page fails',
         endpoint: 'innsending.mergeFiles' as const,
+        status: 500,
       },
     ]) {
       test(title, async ({ page, mockEndpoint }) => {
@@ -567,7 +576,7 @@ test.describe('PDF', () => {
             response.url().includes('/fyllut/api/documents/cover-page-and-application'),
         );
         await page.getByRole('button', { name: 'Last ned skjema', exact: true }).click();
-        expect((await download).status()).toBe(500);
+        expect((await download).status()).toBe(status);
         await expect(page.getByText(DOWNLOAD_ERROR, { exact: true })).toBeVisible();
       });
     }

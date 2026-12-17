@@ -20,8 +20,8 @@ import {
   useValidationFieldError,
 } from '../../context/validation/ValidationContext';
 import ValidationRegistration from '../../context/validation/ValidationRegistration';
-import { FormButtonRow, FormNextButton } from '../layout/FormButtonRow';
-import FormHeader from '../layout/FormHeader';
+import { FormButtonRow, FormNextButton } from '../../form-flow/layout/FormButtonRow';
+import FormHeader from '../../form-flow/layout/FormHeader';
 import CancelAndDeleteButton from '../navigation/CancelAndDeleteButton';
 import styles from './PersonalIdUploadContent.module.css';
 import PersonalIdUploadReadMore from './PersonalIdUploadReadMore';
