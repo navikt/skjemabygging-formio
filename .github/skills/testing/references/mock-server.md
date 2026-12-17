@@ -17,6 +17,7 @@ packages/fyllut/playwright/e2e/your-information/
   your-information.spec.ts
   forms/
     yourinformation.ts   one file per form, named after its form path
+    shared.ts            shared form builders for this spec (optional)
   mocks.ts               forms, drafts and named endpoint variants for this spec
   expected.ts            large expected upstream request payloads (optional)
 ```
@@ -99,12 +100,7 @@ export default defineSpecMocks({
   data without starting servers.
 
 An automatic fixture restores seeded forms and drafts and clears endpoint
-overrides and recorded requests before each test. A test does not clean up
-after itself.
-
-Use `page.route` only to change a response between the browser and the app's
-own backend that no upstream response can produce. Prefer an upstream
-response, so the test covers the backend too.
+overrides and recorded requests before each test.
 
 ## Upstream request assertions
 

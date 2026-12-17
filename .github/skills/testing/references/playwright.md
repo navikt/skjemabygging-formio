@@ -1,13 +1,13 @@
 # Playwright
 
-Rules for writing, migrating, reviewing and running Playwright specs. Read
-[the testing skill](../SKILL.md) first. It decides whether a change needs a
-test. An app can have a guide in `packages/<app>/playwright/README.md` with
-the rules and helpers that apply only to that app. Read it as well.
+Details for writing, migrating, reviewing and running Playwright specs. Read
+[the testing skill](../SKILL.md) and
+[docs/testing.md](../../../../docs/testing.md#playwright) first. An app can
+have a guide in `packages/<app>/playwright/README.md` with the rules and
+helpers that apply only to that app. Read it as well.
 
 ## Core rules
 
-- Find elements the way users perceive them. See [Locators](#locators).
 - Use assertions that wait for the expected state, such as `toBeVisible`,
   `toHaveText` and `toHaveValue`. Do not use `waitForTimeout`, `networkidle`
   or a one-time check such as `expect(await locator.isVisible()).toBe(true)`.
@@ -23,11 +23,6 @@ the rules and helpers that apply only to that app. Read it as well.
 - Do not assert only pre-existing state after an action. For example, before
   asserting that a submit request was not sent, assert that the error summary
   became visible after clicking submit.
-- Each test is independent of other tests. See [Parallel tests](#parallel-tests).
-- Fixtures set up the state a test needs. Import `test`, `expect`, and
-  Playwright types from `@test`, not from `@playwright/test` or a relative
-  path. `@test` maps to the app's `playwright/fixtures/test.ts`, and ESLint
-  enforces this.
 
 ## Locators
 
@@ -44,33 +39,24 @@ Use the first locator in this list that identifies the element:
 - Add `exact: true` when one name is the start of another.
 - Narrow a search with `filter({ has })`, `filter({ hasText })` or by
   chaining from a container found by role, such as a dialog or a group.
-- Only shared helpers in `playwright/helpers/` may find elements by CSS. A
-  function inside a spec file is not a shared helper. Name the helper after
-  what it finds, and add a comment that says why no user-facing locator works.
-- Never use XPath, not even in a helper.
+- A function inside a spec file is not a shared helper. Name each helper in
+  `playwright/helpers/` after what it finds.
 - Lint fails when a spec calls `locator()`, an element handle such as `$`,
   `waitForSelector` or a page action with a selector. `eslint.config.mjs`
   lists the specs the rule applies to.
 
 ## What browser tests do not check
 
-Browser tests check what a user can see and do. They do not check:
-
-- CSS values such as spacing, sizes and colours
-- class names
-- behavior that a unit test or another browser test already covers
-
-Visual details are dropped. They do not move to screenshot tests.
+Browser tests check what a user can see and do. Follow "Do not test" in
+[docs/testing.md](../../../../docs/testing.md#do-not-test). Visual details are
+dropped; they do not move to screenshot tests.
 
 ## Speed
 
 Every test adds to the CI run, and the slowest steps are page loads and
 clicks through earlier pages. Follow these rules:
 
-- Load the page once per test. Do not visit a page in `beforeEach` when the
-  test then visits it again.
-- Start at the page under test. Open a later step by its URL instead of
-  clicking through earlier steps, unless those steps are what the test checks.
+- Do not visit a page in `beforeEach` when the test then visits it again.
 - Test HTTP status codes and server routing with the `request` fixture. It
   sends the request without opening a browser page.
 - Keep several assertions in one test when they share the same setup. Do not
@@ -83,9 +69,8 @@ clicks through earlier pages. Follow these rules:
 
 ## Parallel tests
 
-Tests run in parallel, also tests in the same file. Each Playwright worker
-starts its own mock server and app backend, and runs one test at a time. The
-rules:
+Each Playwright worker starts its own mock server and app backend, and runs
+one test at a time. The rules:
 
 1. Every test can run alone, in any order and at the same time as any other
    test in the same app.
@@ -128,18 +113,14 @@ and do not retry.
 
 ## Folders
 
-Specs are in `packages/<app>/playwright/e2e/`.
-
-- There are no group folders. Each spec is named after the component or the
-  flow it tests, in kebab-case, such as `date-picker` or
-  `resumed-draft-prefill`. A component has one spec.
-- Each spec has its own folder: `e2e/date-picker/date-picker.spec.ts`. A spec
-  with mock data has `mocks.ts` in the same folder, and `forms/` when it loads
-  forms. The rules for
-  mock data are in [mock-server.md](mock-server.md).
+- There are no group folders under `packages/<app>/playwright/e2e/`. Name each
+  spec folder in kebab-case after the component or flow it tests, such as
+  `date-picker` or `resumed-draft-prefill`. A component has one spec.
+- See [mock-server.md](mock-server.md) for the rules on `mocks.ts` and
+  `forms/`.
 - To run several related specs together, list their folders or use `--grep`.
 - Shared helpers are in `playwright/helpers/` and fixtures in
-  `playwright/fixtures/`.
+  `playwright/fixtures/` (`@test` maps to `playwright/fixtures/test.ts`).
 
 ## Test names
 
