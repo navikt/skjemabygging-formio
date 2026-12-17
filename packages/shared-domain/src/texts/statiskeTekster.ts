@@ -406,7 +406,6 @@ export const statiske = {
       formTitle: 'Ettersend dokumentasjon til {{title}}',
       formWithTask: 'Send inn etterspurt dokumentasjon til skjema',
       task: 'Send inn etterspurt dokumentasjon',
-      taskLink: 'Send inn etterspurt dokumentasjon fra varsel',
     },
   },
 };

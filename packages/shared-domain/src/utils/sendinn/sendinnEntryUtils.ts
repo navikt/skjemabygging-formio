@@ -4,16 +4,38 @@ import { submissionUtils } from '../submission/submissionUtils';
 const BASE_PATH = '/sendinn';
 const LOGIN_PATH = `${BASE_PATH}/oauth2/login`;
 const NOT_FOUND_PATH = '/404';
+const LEGACY_PREFIXES = ['nb', 'nn', 'en', 'ettersending', 'dokumentinnsending'];
+const RELEASABLE_JOURNEYS = ['standalone', 'task', 'formWithTask'] as const;
+
+type ReleasableJourney = (typeof RELEASABLE_JOURNEYS)[number];
+type LegacyRedirectTarget = 'sendInnFrontend' | 'fyllutEttersending';
 
 type SendinnEntry =
   | { journey: 'standalone' }
   | { journey: 'form'; formPath: string }
   | { journey: 'formWithTask'; formPath: string; submissionId: string }
   | { journey: 'task'; submissionId: string }
-  | { journey: 'taskLink'; submissionId: string }
+  | { journey: 'legacyRedirect'; target: LegacyRedirectTarget; path: string }
   | { journey: 'unavailable' };
 
 const unavailable: SendinnEntry = { journey: 'unavailable' };
+
+const toSendInnFrontend = (path: string): SendinnEntry => ({
+  journey: 'legacyRedirect',
+  target: 'sendInnFrontend',
+  path,
+});
+
+const resolveLegacyEntry = (segments: string[]): SendinnEntry | undefined => {
+  const submissionId = segments[segments.length - 1];
+  if (!submissionId || !validatorUtils.isValidUuid(submissionId)) {
+    return undefined;
+  }
+  if (segments.length === 1 || (segments.length === 2 && LEGACY_PREFIXES.includes(segments[0]))) {
+    return toSendInnFrontend(`/${segments.join('/')}`);
+  }
+  return undefined;
+};
 
 const resolveTask = (searchParams: URLSearchParams): SendinnEntry => {
   const submissionId = submissionUtils.getValidSubmissionId(searchParams);
@@ -41,6 +63,10 @@ const resolveForm = (formPath: string, searchParams: URLSearchParams): SendinnEn
 
 const resolveEntry = (path: string, searchParams: URLSearchParams): SendinnEntry => {
   const segments = path.replace(/\/$/, '').split('/').slice(1);
+  const legacyEntry = resolveLegacyEntry(segments);
+  if (legacyEntry) {
+    return legacyEntry;
+  }
   if (segments.length === 2 && segments[1]) {
     const entry = resolveEntry(`/${segments[0]}`, searchParams);
     return entry.journey === 'form' ? entry : unavailable;
@@ -60,10 +86,25 @@ const resolveEntry = (path: string, searchParams: URLSearchParams): SendinnEntry
       // The app's own not found page. Without this case, 404 would pass as a form path.
       return unavailable;
     default:
-      if (validatorUtils.isValidUuid(segment)) {
-        return { journey: 'taskLink', submissionId: segment };
-      }
       return resolveForm(segment, searchParams);
+  }
+};
+
+const isReleasableJourney = (value: string): value is ReleasableJourney =>
+  RELEASABLE_JOURNEYS.includes(value as ReleasableJourney);
+
+const redirectUnreleased = (entry: SendinnEntry, releasedJourneys: ReleasableJourney[]): SendinnEntry => {
+  if (isReleasableJourney(entry.journey) && releasedJourneys.includes(entry.journey)) {
+    return entry;
+  }
+  switch (entry.journey) {
+    case 'standalone':
+      return { journey: 'legacyRedirect', target: 'fyllutEttersending', path: '/lospost' };
+    case 'task':
+    case 'formWithTask':
+      return toSendInnFrontend(`/${entry.submissionId}`);
+    default:
+      return entry;
   }
 };
 
@@ -75,8 +116,7 @@ const createNotFoundPath = (searchParams: URLSearchParams): string => {
   return `${NOT_FOUND_PATH}?${new URLSearchParams({ lang: language })}`;
 };
 
-const requiresLogin = (entry: SendinnEntry): boolean =>
-  entry.journey === 'formWithTask' || entry.journey === 'task' || entry.journey === 'taskLink';
+const requiresLogin = (entry: SendinnEntry): boolean => entry.journey === 'formWithTask' || entry.journey === 'task';
 
 const isSendinnPath = (path: string) =>
   (path === BASE_PATH || path.startsWith(`${BASE_PATH}/`) || path.startsWith(`${BASE_PATH}?`)) && !path.includes('\\');
@@ -94,9 +134,12 @@ const sendinnEntryUtils = {
   basePath: BASE_PATH,
   createLoginUrl,
   createNotFoundPath,
+  isReleasableJourney,
+  redirectUnreleased,
+  releasableJourneys: RELEASABLE_JOURNEYS,
   resolveEntry,
   requiresLogin,
 };
 
 export { sendinnEntryUtils };
-export type { SendinnEntry };
+export type { LegacyRedirectTarget, ReleasableJourney, SendinnEntry };

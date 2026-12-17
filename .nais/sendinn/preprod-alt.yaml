@@ -1,5 +1,8 @@
 app-name: sendinn-preprod-alt
 content-source: latest
+sendinn-journeys: standalone,task,formWithTask
+send-inn-frontend-url: https://www.intern.dev.nav.no/sendinn-dokumenter-alt
+fyllut-ettersending-url: https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending
 skjemabygging-proxy-url: https://skjemabygging-proxy.dev-fss-pub.nais.io
 skjemabygging-proxy-client-id: 95170319-b4d7-4190-8271-118ed19bafbf
 azure:

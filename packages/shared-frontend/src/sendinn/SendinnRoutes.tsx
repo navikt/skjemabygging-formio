@@ -15,7 +15,8 @@ const SendinnRoutes = ({ services, onLoadError }: Props) => {
   const searchParams = new URLSearchParams(search);
   const entry = sendinnEntryUtils.resolveEntry(pathname, searchParams);
 
-  if (entry.journey === 'unavailable') {
+  // sendinn-backend redirects legacy entries before the app loads, so the app only sees them in Vite development.
+  if (entry.journey === 'unavailable' || entry.journey === 'legacyRedirect') {
     const notFoundPath = sendinnEntryUtils.createNotFoundPath(searchParams);
     return `${pathname}${search}` === notFoundPath ? <UnavailablePage /> : <Navigate to={notFoundPath} replace />;
   }

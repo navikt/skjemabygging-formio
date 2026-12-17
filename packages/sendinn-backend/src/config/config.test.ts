@@ -81,6 +81,9 @@ describe('Sendinn configuration', () => {
         NAIS_TOKEN_EXCHANGE_ENDPOINT: 'https://texas.example.com/exchange',
         NAIS_TOKEN_ENDPOINT: 'https://texas.example.com/token',
         INNSENDING_API_AUDIENCE: 'test-audience',
+        SENDINN_JOURNEYS: '',
+        SEND_INN_FRONTEND_URL: 'https://send-inn-frontend.example.com/sendinn-dokumenter',
+        FYLLUT_ETTERSENDING_URL: 'https://fyllut-ettersending.example.com/fyllut-ettersending',
       }).forEach(([name, value]) => vi.stubEnv(name, value));
 
       const { config } = await import('./config');
@@ -97,5 +100,42 @@ describe('Sendinn configuration', () => {
     const { config } = await import('./config');
 
     expect(config.skjemabyggingProxyDevToken).toBeUndefined();
+  });
+
+  it.each([
+    ['', []],
+    ['task', ['task']],
+    ['task, standalone, task', ['task', 'standalone']],
+  ])('parses SENDINN_JOURNEYS=%j as %j', async (value, expected) => {
+    vi.stubEnv('SENDINN_JOURNEYS', value);
+    const { config } = await import('./config');
+
+    expect(config.journeys).toEqual(expected);
+  });
+
+  it.each(['form', 'Task'])('rejects unknown SENDINN_JOURNEYS %j', async (value) => {
+    vi.stubEnv('SENDINN_JOURNEYS', value);
+
+    await expect(import('./config')).rejects.toThrow(/SENDINN_JOURNEYS/);
+  });
+
+  it('requires SENDINN_JOURNEYS outside development and test', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('FORMS_API_URL', 'https://forms-api.example.com');
+    vi.stubEnv('NORG2_URL', 'https://norg2.example.com');
+    vi.stubEnv('SENDINN_CONTENT_SOURCE', 'published');
+    vi.stubEnv('SENDINN_JOURNEYS', undefined);
+
+    await expect(import('./config')).rejects.toThrow('Missing required environment variable: SENDINN_JOURNEYS');
+  });
+
+  it('normalizes trailing slashes on SEND_INN_FRONTEND_URL and rejects non-http URLs', async () => {
+    vi.stubEnv('SEND_INN_FRONTEND_URL', 'https://www.nav.no/sendinn-dokumenter///');
+    const { config } = await import('./config');
+    expect(config.sendInnFrontendUrl).toBe('https://www.nav.no/sendinn-dokumenter');
+
+    vi.resetModules();
+    vi.stubEnv('SEND_INN_FRONTEND_URL', 'javascript:alert(1)');
+    await expect(import('./config')).rejects.toThrow(/SEND_INN_FRONTEND_URL/);
   });
 });

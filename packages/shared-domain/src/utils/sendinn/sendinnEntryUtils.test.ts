@@ -103,20 +103,16 @@ describe('sendinnEntryUtils', () => {
       });
     });
 
-    describe('taskLink', () => {
-      it('resolves a UUID segment to a task link', () => {
-        expect(resolveEntry(`/${submissionId}`, query())).toEqual({ journey: 'taskLink', submissionId });
-      });
+    describe('legacyRedirect', () => {
+      it.each([`/${submissionId}/extra`, `/nb/${submissionId}/extra`, `/ettersending/${submissionId}/extra`])(
+        'returns unavailable for a legacy URL with an extra segment %s',
+        (path) => {
+          expect(resolveEntry(path, query())).toEqual({ journey: 'unavailable' });
+        },
+      );
 
-      it('ignores innsendingsId', () => {
-        expect(resolveEntry(`/${submissionId}`, query('innsendingsId=invalid'))).toEqual({
-          journey: 'taskLink',
-          submissionId,
-        });
-      });
-
-      it('returns unavailable for more than one segment', () => {
-        expect(resolveEntry(`/${submissionId}/extra`, query())).toEqual({ journey: 'unavailable' });
+      it('treats a locale without a UUID as a form path', () => {
+        expect(resolveEntry('/nb/vedlegg', query())).toEqual({ journey: 'form', formPath: 'nb' });
       });
     });
 
@@ -156,6 +152,16 @@ describe('sendinnEntryUtils', () => {
     });
   });
 
+  describe('redirectUnreleased', () => {
+    it('redirects an unreleased task to send-inn-frontend', () => {
+      expect(sendinnEntryUtils.redirectUnreleased({ journey: 'task', submissionId }, ['standalone'])).toEqual({
+        journey: 'legacyRedirect',
+        target: 'sendInnFrontend',
+        path: `/${submissionId}`,
+      });
+    });
+  });
+
   describe('createNotFoundPath', () => {
     it('returns the not found path without query parameters', () => {
       expect(createNotFoundPath(query())).toBe('/404');
@@ -178,7 +184,6 @@ describe('sendinnEntryUtils', () => {
     it.each([
       [{ journey: 'formWithTask', formPath: 'nav123456', submissionId } as const, true],
       [{ journey: 'task', submissionId } as const, true],
-      [{ journey: 'taskLink', submissionId } as const, true],
       [{ journey: 'form', formPath: 'nav123456' } as const, false],
       [{ journey: 'standalone' } as const, false],
       [{ journey: 'unavailable' } as const, false],

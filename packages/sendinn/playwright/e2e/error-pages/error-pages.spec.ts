@@ -31,7 +31,7 @@ test.describe('Error pages', () => {
   test.describe('Error page', () => {
     test('shows content, title and focuses the heading when config fails to load', async ({ page }) => {
       await page.route('**/sendinn/api/config', (route) => route.fulfill({ status: 500 }));
-      await page.goto('/sendinn/lospost');
+      await page.goto('/sendinn/routing');
 
       await expect(page.getByRole('heading', { level: 1, name: 'Beklager, det oppsto en feil' })).toBeFocused();
       await expect(page).toHaveTitle('Beklager, det oppsto en feil');
@@ -42,12 +42,12 @@ test.describe('Error pages', () => {
   test.describe('Session expired', () => {
     test('shows a login link back to the current page when the session has expired', async ({ page }) => {
       await page.route('**/sendinn/api/global-translations/en', (route) => route.fulfill({ status: 401 }));
-      await page.goto('/sendinn/lospost?lang=en');
+      await page.goto('/sendinn/routing?lang=en');
 
       await expect(page.getByRole('heading', { name: 'Du er logget ut' })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Logg inn på nytt' })).toHaveAttribute(
         'href',
-        `/sendinn/oauth2/login?redirect=${encodeURIComponent('/sendinn/lospost?lang=en')}`,
+        `/sendinn/oauth2/login?redirect=${encodeURIComponent('/sendinn/routing?lang=en')}`,
       );
     });
   });

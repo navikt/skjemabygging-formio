@@ -13,6 +13,11 @@ const createSendinnServerConfig = (options) =>
       MOCKS_ENABLED: 'true',
       FORMS_API_URL: `${mockURL}/forms-api`,
       SENDINN_CONTENT_SOURCE: 'latest',
+      // Keeps an entry that requires sign-in for the sign-in tests. The other journeys redirect to the legacy apps.
+      SENDINN_JOURNEYS: 'task',
+      FYLLUT_ETTERSENDING_URL:
+        process.env.FYLLUT_ETTERSENDING_URL ?? 'https://fyllut-ettersending.test/fyllut-ettersending',
+      SEND_INN_FRONTEND_URL: 'https://send-inn-frontend.test/sendinn-dokumenter',
       NORG2_URL: mockURL,
       SKJEMABYGGING_PROXY_URL: `${mockURL}/skjemabygging-proxy`,
       SKJEMABYGGING_PROXY_CLIENT_ID: 'mock-proxy',

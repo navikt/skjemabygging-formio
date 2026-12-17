@@ -3,7 +3,7 @@ import { SendinnEntry, TEXTS } from '@navikt/skjemadigitalisering-shared-domain'
 import { useEffect } from 'react';
 import { useLanguage } from '../context/language/LanguageContext';
 
-type Journey = Exclude<SendinnEntry['journey'], 'unavailable'>;
+type Journey = Exclude<SendinnEntry['journey'], 'unavailable' | 'legacyRedirect'>;
 
 interface Props {
   journey: Journey;
