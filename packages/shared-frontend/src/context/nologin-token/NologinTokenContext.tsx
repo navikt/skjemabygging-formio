@@ -1,10 +1,8 @@
-import { Form } from '@navikt/skjemadigitalisering-shared-domain';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useApplication } from '../../../context/application/ApplicationContext';
-import { useFormDefinitionSubmissionMethod } from '../../../context/form-definition/FormDefinitionContext';
-import { useRuntimeServices } from '../../../context/runtime-services/RuntimeServicesContext';
-import { useIntegration } from '../integration/IntegrationContext';
+import { useApplication } from '../application/ApplicationContext';
+import { useFormDefinitionSubmissionMethod } from '../form-definition/FormDefinitionContext';
+import { SessionService } from '../runtime-services/RuntimeServices';
 import styles from './NologinTokenContext.module.css';
 
 interface NologinTokenContextType {
@@ -24,8 +22,9 @@ NologinTokenContext.displayName = 'NologinTokenContext';
 
 interface Props {
   children: ReactNode;
-  form: Pick<Form, 'properties' | 'title'>;
+  sessions: SessionService;
   sessionExpiredPath: string;
+  onSessionExpired?: () => void;
 }
 
 const getTokenExpiration = (token: string) => {
@@ -42,10 +41,8 @@ const getTokenExpiration = (token: string) => {
   }
 };
 
-const NologinTokenProvider = ({ children, form, sessionExpiredPath }: Props) => {
+const NologinTokenProvider = ({ children, sessions, sessionExpiredPath, onSessionExpired }: Props) => {
   const { logger } = useApplication();
-  const { sessions } = useRuntimeServices();
-  const { logEvent } = useIntegration();
   const submissionMethod = useFormDefinitionSubmissionMethod();
   const navigate = useNavigate();
   const tokenRef = useRef<string>();
@@ -94,18 +91,10 @@ const NologinTokenProvider = ({ children, form, sessionExpiredPath }: Props) => 
 
   const handleSessionExpired = useCallback(() => {
     logger?.debug?.('Session has expired, redirecting to session expired page');
-    void logEvent?.({
-      name: 'sesjon utløpt',
-      data: {
-        skjemaId: form.properties.skjemanummer,
-        skjemanavn: form.title,
-        tema: form.properties.tema,
-        submissionMethod,
-      },
-    });
+    onSessionExpired?.();
     clearNologinToken();
     navigate(sessionExpiredPath);
-  }, [clearNologinToken, form, logEvent, logger, navigate, sessionExpiredPath, submissionMethod]);
+  }, [clearNologinToken, logger, navigate, onSessionExpired, sessionExpiredPath]);
 
   useEffect(() => {
     if (!tokenExpiration) {

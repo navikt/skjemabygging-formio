@@ -4,12 +4,12 @@ import { useLocation, useNavigate } from 'react-router';
 import { useApplication } from '../../../context/application/ApplicationContext';
 import { useFormDefinitionSubmissionMethod } from '../../../context/form-definition/FormDefinitionContext';
 import { useLanguage } from '../../../context/language/LanguageContext';
+import { useNologinToken } from '../../../context/nologin-token/NologinTokenContext';
 import { useRuntimeServices } from '../../../context/runtime-services/RuntimeServicesContext';
 import { b64toBlob } from '../../../utils/blob';
 import { RECEIPT_KEY } from '../../form-flow/constants';
 import prepareSubmissionForTransport from '../../submission/prepareSubmissionForTransport';
 import { useIntegration } from '../integration/IntegrationContext';
-import { useNologinToken } from '../nologin-token/NologinTokenContext';
 
 const createSubmissionError = (cause: unknown, userMessage: string) => ({ cause, userMessage });
 
