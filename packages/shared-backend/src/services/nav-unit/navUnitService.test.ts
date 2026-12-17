@@ -68,6 +68,17 @@ describe('createNavUnitService', () => {
     const createServiceWithUnits = (units: Enhet[]) =>
       createNavUnitService({ baseUrl, consumerId, client: { getNavUnits: vi.fn().mockResolvedValue(units) } });
 
+    it('only includes units that handle tasks', async () => {
+      const units: Enhet[] = [
+        { ...enheter[0], enhetNr: '4448', type: 'YTA', oppgavebehandler: false },
+        { ...enheter[0], enhetNr: '4488', type: 'KO', oppgavebehandler: true },
+      ];
+
+      const supported = await createServiceWithUnits(units).getSupportedNavUnits();
+
+      expect(supported.map((unit) => unit.enhetNr)).toEqual(['4488']);
+    });
+
     it('filters nav units with unsupported type or enhetNr 0000', async () => {
       expect(enheter.some((enhet) => !supportedEnhetstyper.includes(enhet.type))).toBe(true);
       expect(enheter.some((enhet) => enhet.enhetNr === '0000')).toBe(true);

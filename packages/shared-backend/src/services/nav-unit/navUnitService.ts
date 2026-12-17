@@ -17,7 +17,7 @@ interface CreateNavUnitServiceProps {
 }
 
 const isSupportedNavUnit = (navUnit: Enhet) =>
-  navUnit.enhetNr !== '0000' && supportedEnhetstyper.includes(navUnit.type);
+  navUnit.oppgavebehandler === true && navUnit.enhetNr !== '0000' && supportedEnhetstyper.includes(navUnit.type);
 
 const pickRelevantProps = ({ enhetId, navn, enhetNr, type }: Enhet): SupportedNavUnit => ({
   enhetId,

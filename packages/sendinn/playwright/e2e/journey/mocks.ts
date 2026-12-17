@@ -16,9 +16,9 @@ export default defineSpecMocks({
     'norg2.navUnits': {
       'no-matching-types': {
         json: [
-          { enhetNr: '0303', navn: 'Nav Gamma', type: 'YTA' },
-          { enhetNr: '2990', navn: 'Nav IT-avdelingen', type: 'IT' },
-          { enhetNr: '0000', navn: 'Nav ukjent', type: 'LOKAL' },
+          { enhetNr: '0303', navn: 'Nav Gamma', type: 'YTA', oppgavebehandler: true },
+          { enhetNr: '2990', navn: 'Nav IT-avdelingen', type: 'IT', oppgavebehandler: true },
+          { enhetNr: '0000', navn: 'Nav ukjent', type: 'LOKAL', oppgavebehandler: true },
         ],
       },
       unavailable: {
