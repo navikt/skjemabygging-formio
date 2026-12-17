@@ -8,6 +8,14 @@ og disse dataene vil så deployes sammen med fyllut.
 
 Se [Norwegian-to-English terminology](docs/terminology.md) for foretrukne engelske navn på norske fagtermer i kode.
 
+## Regler for utvikling
+
+- [Backend](docs/backend.md)
+- [Frontend](docs/frontend.md)
+- [Skjemainteraksjon og validering](docs/form-interaction.md)
+- [Testing](docs/testing.md)
+- [Systemoversikt](docs/system-overview.md)
+
 ## 🚀 Utvikling
 
 ## Installere pakker lokalt

@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Keep only repo-wide guidance here that helps avoid confusion across the codebase.
-More specific, advanced, or workflow/package-specific guidance belongs in skills under `.github/skills/`.
+Repository rules for developers live in `docs/`. Agent-specific workflows, routing, and commands belong in skills under `.github/skills/`.
 
 ## Language and naming
 
@@ -20,12 +20,12 @@ More specific, advanced, or workflow/package-specific guidance belongs in skills
 ALWAYS invoke the `backend-development` skill before changing or reviewing
 backend code. This includes server-side TypeScript, API routes, middleware,
 services, external clients, authentication, backend configuration, logging,
-and metrics in `shared-backend`, `fyllut-backend`, `bygger-backend`,
-`form-spec-api`, or another server package. Do not use the file extension as
-the only signal.
+and metrics in `shared-backend`, `fyllut-backend`, `sendinn-backend`,
+`bygger-backend`, `form-spec-api`, or another server package. Do not use the
+file extension as the only signal.
 
-The skill is the source of truth for backend package direction, API and error
-handling defaults, specialist routing, observability, and security.
+Repository backend rules live in `docs/backend.md`. The skill adds specialist
+routing, observability, and agent workflow.
 
 ## Frontend
 
@@ -34,15 +34,17 @@ frontend code. This includes `.tsx` and `.jsx` files, browser-facing `.ts` and
 `.js`, styles, UI components, hooks, state, form behavior, validation, and
 focus. Do not use the file extension as the only signal.
 
-The skill is the source of truth for frontend package direction, Aksel and
-accessibility routing, and form interaction defaults.
+Repository frontend rules live in `docs/frontend.md` and
+`docs/form-interaction.md`. The skill adds Aksel and accessibility routing and
+agent workflow.
 
 ## Testing
 
 ALWAYS invoke the `testing` skill before writing, changing, reviewing,
 running, or deleting a test, and before deciding whether a change needs one.
-It decides the test type and how many tests a change gets. Its rules take
-precedence over general testing instructions, such as coverage targets.
+Repository testing rules live in `docs/testing.md`. The skill adds commands
+and agent workflow, and takes precedence over general testing instructions,
+such as coverage targets.
 Cypress is legacy. Never add a Cypress test.
 
 ## Starting dev servers (sub-agents)

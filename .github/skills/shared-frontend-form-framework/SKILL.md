@@ -159,9 +159,10 @@ Only the headless rebuild knows about form definitions. Generic components,
   mounted page (hidden conditional, removed data grid row) unregisters itself.
 - **Reusable components own their intrinsic rules** (a valid email, account
   number, date, phone number, ...) with a narrow component-specific
-  `validation` type — see `frontend-development`'s Forms section for that
-  contract (narrow types, `required` always direct, `TextField`'s approved
-  constraints). There is no way to opt a rendered field out of validation.
+  `validation` type — see [docs/frontend.md](../../../docs/frontend.md#forms)
+  for that contract (narrow types, `required` always direct, `TextField`'s
+  approved constraints). There is no way to opt a rendered field out of
+  validation.
 - **The message names the field after its visible label** (or legend). There is
   no separate validation label - if a message should read differently, change
   what the user sees. `PhoneNumber` therefore gives its number input the
@@ -188,8 +189,7 @@ row paths. Do not put form definitions on generic controls or the validation sco
 
 The behavioral contract (when a page enters/leaves error state, when the error
 summary shows/hides/focuses, navigation and focus rules) is defined once in
-`frontend-development`'s
-[form-interaction-and-validation.md](../frontend-development/references/form-interaction-and-validation.md)
+[docs/form-interaction.md](../../../docs/form-interaction.md)
 and applies here unchanged. This section only maps that contract onto this
 framework's code, plus one implementation-only invariant the reference doc does
 not cover.
@@ -231,8 +231,8 @@ Code mapping:
 
 The behavioral contract (never reformat onChange, reformat on blur, convert to
 input format on entering a page, keep representations separate, idempotent
-formatters) is defined once in `frontend-development`'s
-[form-interaction-and-validation.md](../frontend-development/references/form-interaction-and-validation.md)
+formatters) is defined once in
+[docs/form-interaction.md](../../../docs/form-interaction.md)
 and applies here unchanged; the per-component formats (identity number, date,
 integer, decimal, phone) are listed there too.
 
