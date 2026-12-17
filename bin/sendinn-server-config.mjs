@@ -13,6 +13,9 @@ const createSendinnServerConfig = (options) =>
       MOCKS_ENABLED: 'true',
       FORMS_API_URL: `${mockURL}/forms-api`,
       SENDINN_CONTENT_SOURCE: 'latest',
+      SUBMISSION_METHODS: process.env.SUBMISSION_METHODS ?? 'paper',
+      FYLLUT_ETTERSENDING_URL:
+        process.env.FYLLUT_ETTERSENDING_URL ?? 'https://fyllut-ettersending.test/fyllut-ettersending',
       NORG2_URL: mockURL,
       SKJEMABYGGING_PROXY_URL: `${mockURL}/skjemabygging-proxy`,
       SKJEMABYGGING_PROXY_CLIENT_ID: 'mock-proxy',

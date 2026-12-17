@@ -1,5 +1,7 @@
 app-name: sendinn-preprod
 content-source: latest
+submission-methods: paper
+fyllut-ettersending-url: https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending
 skjemabygging-proxy-url: https://skjemabygging-proxy.dev-fss-pub.nais.io
 skjemabygging-proxy-client-id: 95170319-b4d7-4190-8271-118ed19bafbf
 azure:
