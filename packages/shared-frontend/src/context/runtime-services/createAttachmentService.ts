@@ -1,13 +1,13 @@
-import { UploadedFile } from '@navikt/skjemadigitalisering-shared-domain';
-import {
+import type { UploadedFile } from '@navikt/skjemadigitalisering-shared-domain';
+import type {
   AttachmentApplication,
   AttachmentService,
   IntegrationHttp,
   IntegrationHttpHeaders,
-} from '@navikt/skjemadigitalisering-shared-frontend';
+} from './RuntimeServices';
 
-interface Props {
-  http: IntegrationHttp;
+interface CreateAttachmentServiceProps {
+  http: Pick<IntegrationHttp, 'get' | 'delete' | 'postFile'>;
   backendBaseUrl: string;
 }
 
@@ -19,7 +19,7 @@ const getApplicationUrl = (backendBaseUrl: string, application: AttachmentApplic
 const getHeaders = (application: AttachmentApplication): IntegrationHttpHeaders | undefined =>
   application.type === 'noLogin' && application.token ? { NologinToken: application.token } : undefined;
 
-const createAttachmentService = ({ http, backendBaseUrl }: Props): AttachmentService => ({
+const createAttachmentService = ({ http, backendBaseUrl }: CreateAttachmentServiceProps): AttachmentService => ({
   uploadFile: ({ application, attachmentId, file }) => {
     const formData = new FormData();
     formData.append('filinnhold', file);
@@ -53,4 +53,5 @@ const createAttachmentService = ({ http, backendBaseUrl }: Props): AttachmentSer
   },
 });
 
-export default createAttachmentService;
+export { createAttachmentService };
+export type { CreateAttachmentServiceProps };

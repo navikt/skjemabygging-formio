@@ -1,8 +1,12 @@
-import { fileUtil, getNologinContext, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  fileUtil,
+  getNologinContext,
+  removeUploadedTempFile,
+  requestUtil,
+} from '@navikt/skjemadigitalisering-shared-backend';
 import { NextFunction, Request, Response } from 'express';
 import { logger } from '../../../../../logger';
 import { applicationService } from '../../../../../services';
-import { removeUploadedTempFile } from '../../../helpers/upload';
 import { validateNologinContext } from './context';
 
 const post = async (req: Request, res: Response, next: NextFunction) => {

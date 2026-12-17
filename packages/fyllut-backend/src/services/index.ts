@@ -10,6 +10,7 @@ import {
   createFormService,
   createMergeFileService,
   createNavUnitService,
+  createNologinCaptchaService,
   createNologinTokenService,
   createPrefillService,
   createRecipientService,
@@ -19,6 +20,7 @@ import {
   createTranslationService,
 } from '@navikt/skjemadigitalisering-shared-backend';
 import { config } from '../config/config';
+import { logger } from '../logger';
 import AppMetrics from './AppMetrics';
 import TranslationsService from './TranslationsService';
 
@@ -124,6 +126,15 @@ const translationsService = new TranslationsService(config);
 
 const nologinTokenService = createNologinTokenService(config.nologin);
 const captchaService = createCaptchaService(config.captcha);
+const nologinCaptchaService = createNologinCaptchaService({
+  captchaService,
+  nologinTokenService,
+  logger,
+  metrics: {
+    appName: 'fyllut',
+    registry: appMetrics.register,
+  },
+});
 
 const applicationSubmissionService = createApplicationSubmissionService({
   applicationService,
@@ -143,12 +154,12 @@ export {
   applicationService,
   applicationSubmissionService,
   appMetrics,
-  captchaService,
   commonCodesService,
   coverPageService,
   formService,
   mergeFileService,
   navUnitService,
+  nologinCaptchaService,
   nologinTokenService,
   prefillService,
   recipientService,

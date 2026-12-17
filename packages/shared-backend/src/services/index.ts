@@ -49,8 +49,19 @@ export type {
 } from './metrics';
 export { createNavUnitService } from './nav-unit';
 export type { NavUnitService } from './nav-unit';
-export { createNologinTokenService } from './nologin';
-export type { CreateNologinTokenServiceProps, NologinTokenService } from './nologin';
+export {
+  NOLOGIN_CAPTCHA_FAILURE_REASON,
+  NOLOGIN_CAPTCHA_FAILURE_REASON_TEXT,
+  createNologinCaptchaService,
+  createNologinTokenService,
+} from './nologin';
+export type {
+  CreateNologinCaptchaServiceProps,
+  CreateNologinTokenServiceProps,
+  NologinCaptchaFailureReason,
+  NologinCaptchaService,
+  NologinTokenService,
+} from './nologin';
 export { createPrefillService } from './prefill';
 export type { PrefillService } from './prefill';
 export { createRecipientService } from './recipient';

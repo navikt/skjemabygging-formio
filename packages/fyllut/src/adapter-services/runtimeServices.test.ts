@@ -1,7 +1,10 @@
-import { IntegrationHttp, IntegrationHttpHeaders } from '@navikt/skjemadigitalisering-shared-frontend';
+import {
+  createAttachmentService,
+  createSessionService,
+  IntegrationHttp,
+  IntegrationHttpHeaders,
+} from '@navikt/skjemadigitalisering-shared-frontend';
 import { describe, expect, it } from 'vitest';
-import createAttachmentService from './createAttachmentService';
-import createSessionService from './createSessionService';
 import createSubmissionService from './createSubmissionService';
 
 interface Request {

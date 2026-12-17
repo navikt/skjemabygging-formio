@@ -1,11 +1,10 @@
-import { fileUtil, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
+import { fileUtil, removeUploadedTempFile, requestUtil } from '@navikt/skjemadigitalisering-shared-backend';
 import { NextFunction, Request, Response } from 'express';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import { logger } from '../../../../../logger';
 import { applicationService } from '../../../../../services';
-import { removeUploadedTempFile } from '../../../helpers/upload';
 
 const post = async (req: Request, res: Response, next: NextFunction) => {
   const innsendingsId = requestUtil.getStringParam(req, 'innsendingsId')!;

@@ -41,6 +41,8 @@ import {
 import { applyInitialValuesToSubmission } from './context/form-definition/initialSubmissionValues';
 import { LanguageProvider, useLanguage } from './context/language/LanguageContext';
 import { RuntimeServicesProvider, useRuntimeServices } from './context/runtime-services/RuntimeServicesContext';
+import { createAttachmentService } from './context/runtime-services/createAttachmentService';
+import { createSessionService } from './context/runtime-services/createSessionService';
 import { solvePow } from './context/runtime-services/powWorker';
 import { StateStoreProvider } from './context/state/StateContext';
 import { SubmissionStateProvider, useSubmissionState } from './context/state/SubmissionStateContext';
@@ -82,11 +84,15 @@ export type {
   FormCodeList,
   FormDataService,
   FyllutRuntimeServices,
+  IntegrationHttp,
+  IntegrationHttpHeaders,
   SendinnRuntimeServices,
   SessionService,
   SubmissionApplication,
   SubmissionService,
 } from './context/runtime-services/RuntimeServices';
+export type { CreateAttachmentServiceProps } from './context/runtime-services/createAttachmentService';
+export type { CreateSessionServiceProps } from './context/runtime-services/createSessionService';
 export type { FieldStateStore } from './context/state/StateContext';
 export type { FieldError, ValidationContextType } from './context/validation/ValidationContext';
 export type {
@@ -97,14 +103,7 @@ export type {
   SummaryRendererAppConfig,
   SummaryRendererConfig,
 } from './form-components';
-export type {
-  DigitalDraftInitialization,
-  IntegrationContextValue,
-  IntegrationEvent,
-  IntegrationHttp,
-  IntegrationHttpHeaders,
-  RenderFormProps,
-} from './fyllut';
+export type { DigitalDraftInitialization, IntegrationContextValue, IntegrationEvent, RenderFormProps } from './fyllut';
 export type { LoadSendinnForm, SendinnServices } from './sendinn';
 export {
   AppConfigProvider,
@@ -113,6 +112,8 @@ export {
   applyPrefillDataToForm,
   b64toBlob,
   CountrySelect,
+  createAttachmentService,
+  createSessionService,
   CurrencySelect,
   ErrorBoundary,
   ErrorPage,

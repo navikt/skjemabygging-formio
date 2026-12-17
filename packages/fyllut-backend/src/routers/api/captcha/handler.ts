@@ -1,10 +1,9 @@
 import { RequestHandler } from 'express';
-import { appMetrics, captchaService, nologinTokenService } from '../../../services';
-import { CAPTCHA_FAILURE_REASON, CaptchaError } from './types';
+import { nologinCaptchaService } from '../../../services';
 
 const getChallenge: RequestHandler = async (_req, res, next) => {
   try {
-    res.json(captchaService.createChallenge());
+    res.json(nologinCaptchaService.createChallenge());
   } catch (err) {
     next(err);
   }
@@ -12,19 +11,7 @@ const getChallenge: RequestHandler = async (_req, res, next) => {
 
 const post: RequestHandler = async (req, res, next) => {
   try {
-    appMetrics.nologinCaptchaRequestsCounter.inc();
-    const { firstName } = req.body;
-
-    if (firstName) {
-      return next(new CaptchaError(CAPTCHA_FAILURE_REASON.HONEYPOT_FILLED));
-    }
-
-    const result = captchaService.verifySolution(req.body);
-    if (!result.valid) {
-      return next(new CaptchaError(result.reason));
-    }
-
-    const token = nologinTokenService.generateToken();
+    const token = nologinCaptchaService.createToken(req.body);
     res.json({ success: true, access_token: token });
   } catch (err) {
     next(err);

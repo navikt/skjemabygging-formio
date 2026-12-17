@@ -1,18 +1,13 @@
-import { IntegrationHttp, SessionService, solvePow } from '@navikt/skjemadigitalisering-shared-frontend';
+import type { CaptchaChallenge } from '@navikt/skjemadigitalisering-shared-domain';
+import { solvePow } from './powWorker';
+import type { IntegrationHttp, SessionService } from './RuntimeServices';
 
-interface Props {
-  http: IntegrationHttp;
+interface CreateSessionServiceProps {
+  http: Pick<IntegrationHttp, 'get' | 'post' | 'isAuthenticationError'>;
   backendBaseUrl: string;
 }
 
-interface CaptchaChallenge {
-  nonce: string;
-  difficulty: number;
-  expiresAt: number;
-  signature: string;
-}
-
-const createSessionService = ({ http, backendBaseUrl }: Props): SessionService => ({
+const createSessionService = ({ http, backendBaseUrl }: CreateSessionServiceProps): SessionService => ({
   createNoLoginToken: async ({ honeypot } = {}) => {
     const challenge = await http.get<CaptchaChallenge>(`${backendBaseUrl}/api/captcha/challenge`);
     const solution = await solvePow(challenge.nonce, challenge.difficulty);
@@ -26,4 +21,5 @@ const createSessionService = ({ http, backendBaseUrl }: Props): SessionService =
   isAuthenticationError: (error) => http.isAuthenticationError(error),
 });
 
-export default createSessionService;
+export { createSessionService };
+export type { CreateSessionServiceProps };

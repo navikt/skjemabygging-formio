@@ -1,7 +1,7 @@
-import { errorHandler } from '@navikt/skjemadigitalisering-shared-backend';
 import { TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import express from 'express';
 import request from 'supertest';
+import errorHandler from './error/errorHandler';
 import { removeUploadedTempFile, uploadSingleFile } from './upload';
 
 const createUploadApp = (maxFileSizeBytes?: number) => {
