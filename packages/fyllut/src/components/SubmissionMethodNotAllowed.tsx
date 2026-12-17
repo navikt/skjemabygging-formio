@@ -1,23 +1,12 @@
-import { makeStyles } from '@navikt/skjemadigitalisering-shared-components';
+import { BodyLong, Box, Heading, VStack } from '@navikt/ds-react';
 import { SubmissionMethod } from '@navikt/skjemadigitalisering-shared-domain';
+import styles from './SubmissionMethodNotAllowed.module.css';
 
 interface Props {
   submissionMethod: SubmissionMethod;
 }
 
-const useStyles = makeStyles({
-  content: {
-    display: 'flex',
-    flexDirection: 'column',
-    maxWidth: '50rem',
-    margin: '0 auto',
-    padding: '1.5rem',
-    background: '#fff',
-    borderRadius: '0.25rem',
-  },
-});
-
-const getDescription = (submissionMethod) => {
+const getDescription = (submissionMethod: SubmissionMethod) => {
   if (submissionMethod === 'digital') {
     return 'digtalt';
   }
@@ -29,14 +18,16 @@ const getDescription = (submissionMethod) => {
 
 const SubmissionMethodNotAllowed = ({ submissionMethod }: Props) => {
   const submissionMethodDescription = getDescription(submissionMethod);
-  const styles = useStyles();
+
   return (
-    <>
-      <div className={styles.content}>
-        <h1>Ugyldig innsendingsvalg</h1>
-        <p>Det er dessverre ikke mulig å sende inn dette skjemaet {submissionMethodDescription}.</p>
-      </div>
-    </>
+    <Box background="default" padding="space-24" borderRadius="4" className={styles.content}>
+      <VStack gap="space-16">
+        <Heading level="1" size="large">
+          Ugyldig innsendingsvalg
+        </Heading>
+        <BodyLong>Det er dessverre ikke mulig å sende inn dette skjemaet {submissionMethodDescription}.</BodyLong>
+      </VStack>
+    </Box>
   );
 };
 

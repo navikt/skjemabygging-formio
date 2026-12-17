@@ -5,6 +5,8 @@ import {
   SubmissionType,
   submissionTypesUtils,
 } from '@navikt/skjemadigitalisering-shared-domain';
+import { updateSearch } from '@navikt/skjemadigitalisering-shared-frontend';
+import { useLocation } from 'react-router';
 
 interface FormRowProps {
   form: FormsResponseForm;
@@ -18,13 +20,9 @@ const useStyles = makeStyles({
   },
 });
 
-const toSubParam = (submissionType: SubmissionType): string => {
-  const sub = submissionTypesUtils.asMethod(submissionType);
-  return sub ? `?sub=${sub}` : '';
-};
-
 const FormsPageRow = ({ form }: FormRowProps) => {
   const { config, baseUrl } = useAppConfig();
+  const { search } = useLocation();
   const styles = useStyles();
   const paper = navFormUtils.isSubmissionMethodAllowed('paper', form);
   const digital = navFormUtils.isSubmissionMethodAllowed('digital', form);
@@ -34,13 +32,19 @@ const FormsPageRow = ({ form }: FormRowProps) => {
   const noDigitalLoginOnly = submissionTypesUtils.isDigitalNoLoginSubmissionOnly(form.properties.submissionTypes);
   const isDevelopment = config?.isDevelopment;
   const staticPdfOnly = submissionTypesUtils.isStaticPdfOnly(form.properties.submissionTypes);
+  const withSub = (submissionType?: SubmissionType) => {
+    const sub = submissionType ? submissionTypesUtils.asMethod(submissionType) : undefined;
+    return updateSearch(search, { sub });
+  };
   let skjemaPath = `${baseUrl}/${form.path}`;
   if (staticPdfOnly) {
-    skjemaPath += '/pdf';
+    skjemaPath += `/pdf${search}`;
   } else if (noDigitalLoginOnly) {
-    skjemaPath += `/legitimasjon?${toSubParam('DIGITAL_NO_LOGIN')}`;
+    skjemaPath += `/legitimasjon${withSub('DIGITAL_NO_LOGIN')}`;
   } else if (form.properties.submissionTypes?.length === 1) {
-    skjemaPath += `${toSubParam(form.properties.submissionTypes[0])}`;
+    skjemaPath += withSub(form.properties.submissionTypes[0]);
+  } else {
+    skjemaPath += search;
   }
 
   return (
@@ -56,35 +60,43 @@ const FormsPageRow = ({ form }: FormRowProps) => {
           <td>
             {paper && (
               <span>
-                [<a href={`/fyllut/${form.path}?sub=paper`}>papir</a>]
+                [<a href={`/fyllut/${form.path}${updateSearch(search, { sub: 'paper' })}`}>papir</a>]
               </span>
             )}
           </td>
           <td>
             {digital && (
               <span>
-                [<a href={`/fyllut/${form.path}?sub=digital`}>digital</a>]
+                [<a href={`/fyllut/${form.path}${updateSearch(search, { sub: 'digital' })}`}>digital</a>]
               </span>
             )}
           </td>
           <td>
             {noDigitalLogin && (
               <span>
-                [<a href={`/fyllut/${form.path}/legitimasjon?sub=digitalnologin`}>uinnlogget</a>]
+                [
+                <a href={`/fyllut/${form.path}/legitimasjon${updateSearch(search, { sub: 'digitalnologin' })}`}>
+                  uinnlogget
+                </a>
+                ]
               </span>
             )}
           </td>
           <td>
             {paperNoCoverPage && (
               <span>
-                [<a href={`/fyllut/${form.path}?sub=papernocoverpage`}>papir (u/førsteside)</a>]
+                [
+                <a href={`/fyllut/${form.path}${updateSearch(search, { sub: 'papernocoverpage' })}`}>
+                  papir (u/førsteside)
+                </a>
+                ]
               </span>
             )}
           </td>
           <td>
             {staticPdf && (
               <span>
-                [<a href={`/fyllut/${form.path}/pdf`}>pdf</a>]
+                [<a href={`/fyllut/${form.path}/pdf${search}`}>pdf</a>]
               </span>
             )}
           </td>

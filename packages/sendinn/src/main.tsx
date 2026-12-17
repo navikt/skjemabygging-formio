@@ -1,8 +1,7 @@
-import '@navikt/ds-css/dist/index.css';
-import { Theme } from '@navikt/ds-react';
 import { SharedFrontendConfig } from '@navikt/skjemadigitalisering-shared-domain';
 import {
   AppConfigProvider,
+  AppTheme,
   ErrorPage,
   http,
   LanguageProvider,
@@ -22,25 +21,27 @@ const root = createRoot(document.getElementById('root')!);
 const renderApp = (config: SharedFrontendConfig) =>
   root.render(
     <StrictMode>
-      <Theme theme="light">
-        <BrowserRouter basename={baseUrl}>
+      <BrowserRouter basename={baseUrl}>
+        <AppTheme>
           <DecoratorLanguageSync />
           <AppConfigProvider baseUrl={baseUrl} config={config}>
             <SendinnApp services={services} />
           </AppConfigProvider>
-        </BrowserRouter>
-      </Theme>
+        </AppTheme>
+      </BrowserRouter>
     </StrictMode>,
   );
 
 const renderBootstrapError = () =>
   root.render(
     <StrictMode>
-      <Theme theme="light">
-        <LanguageProvider translations={{}} currentLanguage="nb" availableLanguages={['nb']}>
-          <ErrorPage />
-        </LanguageProvider>
-      </Theme>
+      <BrowserRouter basename={baseUrl}>
+        <AppTheme>
+          <LanguageProvider translations={{}} currentLanguage="nb" availableLanguages={['nb']}>
+            <ErrorPage />
+          </LanguageProvider>
+        </AppTheme>
+      </BrowserRouter>
     </StrictMode>,
   );
 

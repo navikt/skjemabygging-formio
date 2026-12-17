@@ -3,6 +3,15 @@
     <head>
         <meta charset="utf-8" />
         <link rel="icon" href="/favicon.ico" />
+        <link rel="stylesheet" href="/src/theme.css" />
+        <script>
+            try {
+                var theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('fyllut-theme');
+                document.documentElement.classList.add(theme === 'dark' ? 'dark' : 'light');
+            } catch (e) {
+                document.documentElement.classList.add('light');
+            }
+        </script>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#000000" />
         <meta name="robots" content="noindex" />

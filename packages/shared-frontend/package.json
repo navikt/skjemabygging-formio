@@ -10,8 +10,13 @@
   },
   "type": "module",
   "main": "dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./theme.css": "./src/app/theme/theme.css"
+  },
   "files": [
-    "dist"
+    "dist",
+    "src/app/theme/theme.css"
   ],
   "license": "SEE LICENSE IN LICENSE.md",
   "scripts": {

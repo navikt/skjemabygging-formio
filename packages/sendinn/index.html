@@ -6,6 +6,15 @@
         <meta name="robots" content="noindex" />
         <title>Send inn - www.nav.no</title>
         <link rel="icon" href="/sendinn/favicon.ico" />
+        <link rel="stylesheet" href="/src/theme.css" />
+        <script>
+            try {
+                var theme = new URLSearchParams(location.search).get('theme') || localStorage.getItem('fyllut-theme');
+                document.documentElement.classList.add(theme === 'dark' ? 'dark' : 'light');
+            } catch (e) {
+                document.documentElement.classList.add('light');
+            }
+        </script>
         <% if (process.env.NODE_ENV !== 'development') { %> {{{DECORATOR_HEAD_ASSETS}}} {{{DECORATOR_STYLES}}} <% } %>
     </head>
     <body>

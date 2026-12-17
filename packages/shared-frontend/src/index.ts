@@ -1,5 +1,6 @@
 import {
   AppConfigProvider,
+  AppTheme,
   ErrorBoundary,
   ErrorPage,
   ErrorPageLayout,
@@ -54,10 +55,11 @@ import {
 import { resolveDefaultSubmissionMethod } from './fyllut/submission-method/submissionMethodResolution';
 import { SendinnApp } from './sendinn';
 import { b64toBlob } from './utils/blob';
+import { updateSearch } from './utils/searchParams';
 
 const sharedFrontendPackageName = '@navikt/skjemadigitalisering-shared-frontend';
 
-export type { AppConfigContextValue, ErrorContentProps, FetchHeader, LoggerConfig } from './app';
+export type { AppConfigContextValue, AppThemeProps, ErrorContentProps, FetchHeader, LoggerConfig } from './app';
 export type { CountrySelectProps } from './components/country-select/CountrySelect';
 export type { CurrencySelectProps } from './components/currency-select/CurrencySelect';
 export type { NavUnitSelectProps } from './components/nav-unit-select/NavUnitSelect';
@@ -108,9 +110,10 @@ export type { LoadSendinnForm, SendinnServices } from './sendinn';
 export {
   AppConfigProvider,
   ApplicationProvider,
-  b64toBlob,
   applyInitialValuesToSubmission,
   applyPrefillDataToForm,
+  AppTheme,
+  b64toBlob,
   CountrySelect,
   CurrencySelect,
   ErrorBoundary,
@@ -151,6 +154,7 @@ export {
   StateStoreProvider,
   SubmissionStateProvider,
   UnavailablePage,
+  updateSearch,
   useAppConfig,
   useApplication,
   useFormDefinition,

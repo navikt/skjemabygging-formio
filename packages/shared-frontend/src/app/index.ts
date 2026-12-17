@@ -18,13 +18,16 @@ import { getAvailableLanguages, getCurrentLanguage, resolveActiveLanguage } from
 import { FormContainer } from './layout/FormContainer';
 import SkeletonList from './loading/SkeletonList';
 import FrontendLogger from './logger/FrontendLogger';
+import { AppTheme } from './theme/AppTheme';
 
 export type { AppConfigContextValue } from './config/AppConfigProvider';
 export type { ErrorContentProps } from './error';
 export type { FetchHeader } from './http/http';
 export type { LoggerConfig } from './logger/FrontendLogger';
+export type { AppThemeProps } from './theme/AppTheme';
 export {
   AppConfigProvider,
+  AppTheme,
   ErrorBoundary,
   ErrorPage,
   ErrorPageLayout,
