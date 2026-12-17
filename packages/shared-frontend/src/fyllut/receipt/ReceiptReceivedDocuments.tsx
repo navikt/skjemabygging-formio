@@ -1,16 +1,15 @@
 import { CheckmarkCircleFillIcon, DownloadIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, HStack, Link, List } from '@navikt/ds-react';
+import { BodyShort, Box, Button, HStack, List } from '@navikt/ds-react';
 import { dateUtils, ReceiptSummary, TEXTS } from '@navikt/skjemadigitalisering-shared-domain';
 import { useLanguage } from '../../context/language/LanguageContext';
 import styles from './ReceiptPage.module.css';
 
 interface Props {
   receipt: ReceiptSummary;
-  pdfUrl?: string;
-  onDownload: () => void;
+  onDownload?: () => void;
 }
 
-const ReceiptReceivedDocuments = ({ receipt, pdfUrl, onDownload }: Props) => {
+const ReceiptReceivedDocuments = ({ receipt, onDownload }: Props) => {
   const { translate } = useLanguage();
 
   return (
@@ -25,20 +24,19 @@ const ReceiptReceivedDocuments = ({ receipt, pdfUrl, onDownload }: Props) => {
       <Box marginBlock="space-16" asChild>
         <List className={styles.printList}>
           <List.Item icon={<CheckmarkCircleFillIcon className={styles.successIcon} fontSize="1.5rem" aria-hidden />}>
-            <HStack gap="space-8">
+            <HStack gap="space-8" align="center">
               {receipt.title}
-              {pdfUrl && (
-                <Link
-                  className={`${styles.downloadLink} ${styles.hideOnPrint}`}
-                  href={pdfUrl}
-                  underline={false}
-                  target="_blank"
+              {onDownload && (
+                <Button
+                  type="button"
+                  variant="tertiary"
+                  size="small"
+                  icon={<DownloadIcon aria-hidden />}
                   onClick={onDownload}
-                  rel="noopener noreferrer"
+                  className={styles.hideOnPrint}
                 >
-                  <DownloadIcon aria-hidden className={styles.downloadLinkIcon} />
-                  <span>{translate(TEXTS.statiske.receipt.downloadLinkLabel)}</span>
-                </Link>
+                  {translate(TEXTS.statiske.receipt.downloadLinkLabel)}
+                </Button>
               )}
             </HStack>
           </List.Item>

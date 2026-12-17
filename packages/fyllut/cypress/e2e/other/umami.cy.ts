@@ -75,7 +75,7 @@ describe('Umami', () => {
       cy.findByRole('button', { name: 'Vis alle steg' }).should('not.exist');
       cy.findByRole('button', { name: 'Skjul alle steg' }).should('not.exist');
 
-      cy.findByRole('link', { name: 'Last ned kopi' }).should('exist').click();
+      cy.findByRole('button', { name: 'Last ned kopi' }).should('exist').click();
 
       cy.get('@umamiEvent.all')
         .should('have.length', 6)

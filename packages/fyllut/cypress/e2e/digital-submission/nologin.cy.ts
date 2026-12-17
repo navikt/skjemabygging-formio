@@ -99,7 +99,7 @@ describe('Digital submission without user login', () => {
       assertPageHeader(TEXTS.statiske.receipt.title);
       cy.findByRole('button', { name: TEXTS.statiske.receipt.printFriendlyVersion }).should('be.visible');
       cy.findByRole('link', { name: TEXTS.statiske.error.goToMyPage }).should('not.exist');
-      cy.findByRole('link', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
+      cy.findByRole('button', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
       cy.findByRole('button', { name: 'Vis alle steg' }).should('not.exist');
       cy.findByRole('button', { name: 'Skjul alle steg' }).should('not.exist');
       cy.window().then((window) => {
@@ -126,7 +126,7 @@ describe('Digital submission without user login', () => {
       cy.clickSendNav();
 
       cy.findByText(TEXTS.statiske.receipt.title).should('exist');
-      cy.findByRole('link', { name: TEXTS.statiske.receipt.downloadLinkLabel }).should('exist');
+      cy.findByRole('button', { name: TEXTS.statiske.receipt.downloadLinkLabel }).should('exist');
       cy.contains('b', 'Vi har mottatt følgende dokumenter')
         .parents('section')
         .within(() => {
@@ -570,7 +570,7 @@ describe('Digital submission without user login', () => {
       cy.clickNextStep();
       cy.clickSendNav();
       cy.url({ timeout: 20000 }).should('include', '/kvittering');
-      cy.findByRole('link', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
+      cy.findByRole('button', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
       cy.contains('b', 'Vi har mottatt følgende dokumenter')
         .parents('section')
         .within(() => {
@@ -642,7 +642,7 @@ describe('Digital submission without user login', () => {
       cy.clickNextStep();
       cy.clickSendNav();
       cy.url({ timeout: 20000 }).should('include', '/kvittering');
-      cy.findByRole('link', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
+      cy.findByRole('button', { name: TEXTS.statiske.receipt.downloadLinkLabel, timeout: 20000 }).should('exist');
       cy.contains('b', 'Vi har mottatt følgende dokumenter')
         .parents('section')
         .within(() => {
