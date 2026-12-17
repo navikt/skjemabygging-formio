@@ -38,6 +38,7 @@ export { createFormService } from './form';
 export type { FormService } from './form';
 export { createMergeFileService } from './merge-file';
 export type { MergeFileService } from './merge-file';
+export { createCounterMetric, createDurationMetric, createHistogramMetric, createMetricsRegistry } from './metrics';
 export type {
   CounterMetric,
   DurationMetric,

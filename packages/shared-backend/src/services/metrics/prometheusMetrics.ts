@@ -1,6 +1,12 @@
-import { Counter, Histogram, Registry } from 'prom-client';
+import { collectDefaultMetrics, Counter, Histogram, Registry } from 'prom-client';
 
 const DEFAULT_OUTGOING_DURATION_BUCKETS = [0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0, 5.0, 15.0];
+
+const createMetricsRegistry = (): Registry => {
+  const registry = new Registry();
+  collectDefaultMetrics({ register: registry });
+  return registry;
+};
 
 interface PrometheusMetricsConfig {
   appName: string;
@@ -54,5 +60,11 @@ const getOrCreateHistogram = <TLabel extends string = string>(
 
 const createMetricName = (appName: string, suffix: string) => `${appName}_${suffix}`;
 
-export { createMetricName, DEFAULT_OUTGOING_DURATION_BUCKETS, getOrCreateCounter, getOrCreateHistogram };
+export {
+  createMetricName,
+  createMetricsRegistry,
+  DEFAULT_OUTGOING_DURATION_BUCKETS,
+  getOrCreateCounter,
+  getOrCreateHistogram,
+};
 export type { PrometheusMetricsConfig };

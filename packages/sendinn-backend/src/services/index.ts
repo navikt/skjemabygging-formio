@@ -5,6 +5,7 @@ import {
   createDecorator,
   createEntraIdTokenHandler,
   createIdportenAuth,
+  createMetricsRegistry,
   createNavUnitService,
   createRecipientService,
   createSendinnCoverPageService,
@@ -12,12 +13,10 @@ import {
   createTokenxHandler,
 } from '@navikt/skjemadigitalisering-shared-backend';
 import { sendinnLanguageUtils } from '@navikt/skjemadigitalisering-shared-domain';
-import { collectDefaultMetrics, Registry } from 'prom-client';
 import { config } from '../config/config';
 import { logger } from '../logger';
 
-const metricsRegister = new Registry();
-collectDefaultMetrics({ register: metricsRegister });
+const metricsRegister = createMetricsRegistry();
 
 const contentService = createContentService({ baseUrl: config.formsApiUrl, source: config.contentSource });
 const sendinnFormService = createSendinnFormService({
