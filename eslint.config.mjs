@@ -211,7 +211,7 @@ export default tseslint.config(
     },
   },
   {
-    // See .github/skills/testing/references/playwright.md. CSS selectors belong in shared helpers, not in specs.
+    // See docs/testing.md#playwright. CSS selectors belong in shared helpers, not in specs.
     files: ['packages/fyllut/playwright/e2e/**/*.spec.ts', 'packages/sendinn/playwright/e2e/**/*.spec.ts'],
     ...pluginPlaywright.configs['flat/recommended'],
     rules: {

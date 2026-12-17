@@ -3,8 +3,9 @@
 End-to-end tests for FyllUt's new renderer, using the real backend and the
 mock server. The Cypress specs are legacy and move here in migration slices.
 
-Follow the repository skill [testing](../../../.github/skills/testing/SKILL.md)
-and its [Playwright](../../../.github/skills/testing/references/playwright.md)
+Follow the rules in [docs/testing.md](../../../docs/testing.md), the
+repository skill [testing](../../../.github/skills/testing/SKILL.md) and its
+[Playwright](../../../.github/skills/testing/references/playwright.md)
 and [mock server](../../../.github/skills/testing/references/mock-server.md)
 references for writing, migrating and running tests, parallel tests, servers
 and reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
@@ -31,5 +32,7 @@ and reports. Use `fyllut` as `<app>`. The rules below apply only to FyllUt.
 | File                                             | Purpose                                                                 |
 | ------------------------------------------------ | ----------------------------------------------------------------------- |
 | [fixtures/test.ts](fixtures/test.ts)             | Shared fixtures and `@playwright/test` re-exports, imported as `@test`. |
-| [helpers/form.ts](helpers/form.ts)               | Shared form actions and network assertions.                             |
+| [helpers/alert.ts](helpers/alert.ts)             | Assert an Aksel alert by text and variant.                              |
 | [helpers/date-picker.ts](helpers/date-picker.ts) | Open the date picker for a labelled date field.                         |
+| [helpers/draft.ts](helpers/draft.ts)             | Decode the base64 draft document from an upstream request body.         |
+| [helpers/form.ts](helpers/form.ts)               | Shared form actions and network assertions.                             |

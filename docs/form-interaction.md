@@ -82,5 +82,5 @@ display format.
 
 ## Maintenance
 
-When a default changes, update the implementation, tests, and this reference
+When a default changes, update the implementation, tests, and this doc
 together. Do not add proposed behavior before it is approved and implemented.
