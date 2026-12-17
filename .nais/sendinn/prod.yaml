@@ -1,0 +1,29 @@
+app-name: sendinn
+content-source: published
+skjemabygging-proxy-url: https://skjemabygging-proxy.prod-fss-pub.nais.io
+skjemabygging-proxy-client-id: 031863f2-9881-44af-ace5-6b5ab52afeb1
+azure:
+  application:
+    tenant: nav.no
+ingresses:
+  - 'https://sendinn.intern.nav.no/sendinn'
+replicas-min: 2
+replicas-max: 4
+innsending-api-audience: prod-gcp:team-soknad:innsending-api
+accessPolicy:
+  outbound:
+    rules:
+      - application: forms-api
+        namespace: fyllut-sendinn
+        cluster: prod-gcp
+      - application: innsending-api
+        namespace: team-soknad
+        cluster: prod-gcp
+      - application: nav-dekoratoren
+        namespace: personbruker
+        cluster: prod-gcp
+      - application: skjemabygging-proxy
+        namespace: skjemadigitalisering
+        cluster: prod-fss
+    external:
+      - host: skjemabygging-proxy.prod-fss-pub.nais.io

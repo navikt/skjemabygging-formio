@@ -148,10 +148,25 @@ jobs:
           pull: true
           tag: ${{ github.sha }}
 
+  # Sendinn deploys before bygger so bygger never publishes a form version sendinn cannot serve.
+  deploy-sendinn-to-prod:
+    name: 'Sendinn'
+    if: github.ref == 'refs/heads/main'
+    needs: [build-and-test]
+    uses: ./.github/workflows/deploy-sendinn.yaml
+    with:
+      git_sha: ${{ github.sha }}
+      environment: 'prod'
+    secrets: inherit
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+      packages: 'read'
+
   deploy-bygger-to-prod:
     name: 'Deploy bygger to prod'
     if: github.ref == 'refs/heads/main'
-    needs: [build-and-test, package-and-push-bygger, package-and-push-fyllut-base]
+    needs: [build-and-test, package-and-push-bygger, package-and-push-fyllut-base, deploy-sendinn-to-prod]
     runs-on: ubuntu-latest
     permissions:
       id-token: 'write'
