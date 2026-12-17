@@ -51,7 +51,7 @@ const SubmissionFields = ({ onChange, diff, form, errors }: SubmissionFieldsProp
         value={subsequentSubmissionTypes}
         error={errors?.subsequentSubmissionTypes}
         readonly={isLockedForm}
-        hideTypes={['DIGITAL_NO_LOGIN', 'STATIC_PDF', 'PAPER_NO_COVER_PAGE']}
+        hideTypes={['STATIC_PDF', 'PAPER_NO_COVER_PAGE']}
         onChange={(data) =>
           onChange({
             ...form,
