@@ -21,10 +21,14 @@ import {
 } from '@navikt/skjemadigitalisering-shared-backend';
 import { config } from '../config/config';
 import { logger } from '../logger';
-import AppMetrics from './AppMetrics';
+import { createAppMetrics } from './appMetrics';
 import TranslationsService from './TranslationsService';
 
-const appMetrics: AppMetrics = new AppMetrics();
+const appMetrics = createAppMetrics();
+const metricsConfig = {
+  appName: 'fyllut',
+  registry: appMetrics.register,
+};
 const {
   familiePdfGeneratorUrl,
   formsApiUrl,
@@ -46,10 +50,7 @@ const teamLogger = createTeamLogger(teamLogsConfig);
 
 const applicationPdfService = createApplicationPdfService({
   baseUrl: familiePdfGeneratorUrl,
-  metrics: {
-    appName: 'fyllut',
-    registry: appMetrics.register,
-  },
+  metrics: metricsConfig,
   teamLogger,
 });
 
@@ -59,10 +60,7 @@ const activeTaskService = createActiveTaskService({
 
 const applicationService = createApplicationService({
   baseUrl: sendInnConfig.host,
-  metrics: {
-    uploadDuration: appMetrics.innsendingApiUploadDuration,
-    uploadFileSize: appMetrics.innsendingApiUploadFileSize,
-  },
+  metrics: metricsConfig,
 });
 
 const coverPageService = createCoverPageService({
@@ -79,10 +77,7 @@ const formService = createFormService({
   formsApiStaging: useFormsApiStaging,
   formsLocation: skjemaDir,
   mocksEnabled,
-  metrics: {
-    appName: 'fyllut',
-    registry: appMetrics.register,
-  },
+  metrics: metricsConfig,
 });
 
 const mergeFileService = createMergeFileService({
@@ -130,10 +125,7 @@ const nologinCaptchaService = createNologinCaptchaService({
   captchaService,
   nologinTokenService,
   logger,
-  metrics: {
-    appName: 'fyllut',
-    registry: appMetrics.register,
-  },
+  metrics: metricsConfig,
 });
 
 const applicationSubmissionService = createApplicationSubmissionService({

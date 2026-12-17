@@ -1,21 +1,14 @@
 import { TranslationLang, UploadedFile } from '@navikt/skjemadigitalisering-shared-domain';
-import type { Histogram } from 'prom-client';
 
 export type BrukerDto = { id: string; idType: 'FNR' };
 export type AvsenderId = { navn?: string; id?: string; idType?: 'FNR' | 'ORGNR' };
 export type ApplicationType = 'nologin' | 'digital';
-export type ApplicationMetricLabel = 'type' | 'error';
 
 export interface DownloadedAttachment {
   body: ReadableStream<Uint8Array>;
   contentType: string;
   contentDisposition?: string;
   contentLength?: string;
-}
-
-export interface ApplicationMetrics {
-  uploadDuration: Histogram<ApplicationMetricLabel>;
-  uploadFileSize: Histogram<ApplicationMetricLabel>;
 }
 
 export interface UploadAttachmentResponse {

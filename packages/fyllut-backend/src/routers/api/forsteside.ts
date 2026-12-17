@@ -28,7 +28,7 @@ const forsteside = {
       logForsteside(requestBody, response, {
         fyllutRequestPath: req.path,
       });
-      appMetrics.paperSubmissionsCounter.inc({ source: resolveSource(requestBody.foerstesidetype) });
+      appMetrics.paperSubmissionsCounter.increment({ source: resolveSource(requestBody.foerstesidetype) });
       res.contentType('application/json');
       res.send(response);
     } catch (e) {
