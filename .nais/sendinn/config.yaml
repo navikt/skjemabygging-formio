@@ -74,6 +74,12 @@ spec:
   env:
     - name: SENDINN_CONTENT_SOURCE
       value: {{content-source}}
+    - name: SENDINN_JOURNEYS
+      value: '{{sendinn-journeys}}'
+    - name: SEND_INN_FRONTEND_URL
+      value: {{send-inn-frontend-url}}
+    - name: FYLLUT_ETTERSENDING_URL
+      value: {{fyllut-ettersending-url}}
     - name: FORMS_API_URL
       value: http://forms-api.fyllut-sendinn
     - name: NORG2_URL

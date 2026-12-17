@@ -41,6 +41,14 @@ const capitalize = (str) => str[0].toUpperCase() + str.slice(1);
 
 const normalizeUnicode = (str: string) => str.normalize('NFC');
 
+const trimTrailingSlashes = (value: string) => {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') {
+    end--;
+  }
+  return value.slice(0, end);
+};
+
 const stringUtils = {
   camelCase,
   toPascalCase,
@@ -48,5 +56,6 @@ const stringUtils = {
   truncate,
   capitalize,
   normalizeUnicode,
+  trimTrailingSlashes,
 };
 export { stringUtils };

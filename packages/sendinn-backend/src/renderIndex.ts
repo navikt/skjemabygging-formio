@@ -1,5 +1,9 @@
 import { renderIndexHtml } from '@navikt/skjemadigitalisering-shared-backend';
-import { sendinnEntryUtils, sendinnLanguageUtils } from '@navikt/skjemadigitalisering-shared-domain';
+import {
+  type LegacyRedirectTarget,
+  sendinnEntryUtils,
+  sendinnLanguageUtils,
+} from '@navikt/skjemadigitalisering-shared-domain';
 import { NextFunction, Request, Response } from 'express';
 import { config } from './config/config';
 import { decorator, idportenAuth } from './services';
@@ -12,11 +16,23 @@ const getQuery = (url: string) => {
 const getPublicUrl = (req: Request, returnPath: string) =>
   config.isDevelopment ? `http://localhost:${config.port}${returnPath}` : `https://${req.get('host')}${returnPath}`;
 
+const legacyTargetUrls: Record<LegacyRedirectTarget, string> = {
+  sendInnFrontend: config.sendInnFrontendUrl,
+  fyllutEttersending: config.fyllutEttersendingUrl,
+};
+
 const renderIndex = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = getQuery(req.url);
     const searchParams = new URLSearchParams(query);
-    const entry = sendinnEntryUtils.resolveEntry(req.path, searchParams);
+    const entry = sendinnEntryUtils.redirectUnreleased(
+      sendinnEntryUtils.resolveEntry(req.path, searchParams),
+      config.journeys,
+    );
+    if (entry.journey === 'legacyRedirect') {
+      return res.redirect(307, `${legacyTargetUrls[entry.target]}${entry.path}${query}`);
+    }
+
     const returnPath = `${config.basePath}${req.path === '/' ? '' : req.path}${query}`;
 
     if (sendinnEntryUtils.requiresLogin(entry) && !(await idportenAuth.authenticate(req))) {

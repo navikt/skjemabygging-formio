@@ -7,22 +7,11 @@ test.describe('Entry routing', () => {
   });
 
   const journeys = [
-    { name: 'standalone', url: '/sendinn/lospost', heading: 'Send dokumenter til Nav' },
     { name: 'form', url: '/sendinn/routing', heading: 'Ettersend dokumentasjon til Sendinn routing' },
-    {
-      name: 'form with a task',
-      url: `/sendinn/routing?innsendingsId=${submissionId}`,
-      heading: 'Send inn etterspurt dokumentasjon til skjema',
-    },
     {
       name: 'task',
       url: `/sendinn/oppgave?innsendingsId=${submissionId}`,
       heading: 'Send inn etterspurt dokumentasjon',
-    },
-    {
-      name: 'task link',
-      url: `/sendinn/${submissionId}`,
-      heading: 'Send inn etterspurt dokumentasjon fra varsel',
     },
   ];
 
@@ -64,8 +53,8 @@ test.describe('Entry routing', () => {
   });
 
   test('replaces the original URL in the history', async ({ page }) => {
-    await page.goto('/sendinn/lospost');
-    await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();
+    await page.goto(`/sendinn/oppgave?innsendingsId=${submissionId}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Send inn etterspurt dokumentasjon' })).toBeVisible();
     await page.evaluate(() => {
       window.history.pushState({}, '', '/sendinn/oppgave');
       window.dispatchEvent(new PopStateEvent('popstate'));
@@ -73,7 +62,7 @@ test.describe('Entry routing', () => {
     await expect(page).toHaveURL((url) => url.pathname === '/sendinn/404');
 
     await page.goBack();
-    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/lospost');
-    await expect(page.getByRole('heading', { level: 1, name: 'Send dokumenter til Nav' })).toBeVisible();
+    await expect(page).toHaveURL((url) => url.pathname === '/sendinn/oppgave');
+    await expect(page.getByRole('heading', { level: 1, name: 'Send inn etterspurt dokumentasjon' })).toBeVisible();
   });
 });

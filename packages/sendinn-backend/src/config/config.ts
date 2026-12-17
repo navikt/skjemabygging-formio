@@ -1,4 +1,10 @@
 import { type ContentSource, isContentSource } from '@navikt/skjemadigitalisering-shared-backend';
+import {
+  featureUtils,
+  type ReleasableJourney,
+  sendinnEntryUtils,
+  stringUtils,
+} from '@navikt/skjemadigitalisering-shared-domain';
 import dotenv from 'dotenv';
 import { logger } from '../logger';
 
@@ -16,10 +22,14 @@ const failConfiguration = (message: string): never => {
   throw new Error(message);
 };
 
-const env = (name: string, developmentValue?: string) => {
+interface EnvOptions {
+  allowEmpty?: boolean;
+}
+
+const env = (name: string, developmentValue?: string, { allowEmpty = false }: EnvOptions = {}) => {
   const value = process.env[name] ?? (isDevelopment || isTest ? developmentValue : undefined);
 
-  if (!value) {
+  if (value === undefined || (!allowEmpty && !value)) {
     return failConfiguration(`Missing required environment variable: ${name}`);
   }
 
@@ -37,6 +47,34 @@ const readContentSource = (): ContentSource => {
   return source;
 };
 
+const readHttpUrl = (name: string, developmentValue: string): string => {
+  const value = env(name, developmentValue);
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return failConfiguration(`${name} must be an http or https URL`);
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return failConfiguration(`${name} must be an http or https URL`);
+  }
+  return stringUtils.trimTrailingSlashes(value);
+};
+
+const readJourneys = (): ReleasableJourney[] => {
+  const raw = env('SENDINN_JOURNEYS', sendinnEntryUtils.releasableJourneys.join(','), { allowEmpty: true });
+  const journeys: ReleasableJourney[] = [];
+  for (const journey of new Set(featureUtils.splitCommaSeparated(raw))) {
+    if (!sendinnEntryUtils.isReleasableJourney(journey)) {
+      return failConfiguration(
+        `SENDINN_JOURNEYS must contain only ${sendinnEntryUtils.releasableJourneys.map((j) => `'${j}'`).join(', ')}`,
+      );
+    }
+    journeys.push(journey);
+  }
+  return journeys;
+};
+
 const config = {
   port: parseInt(process.env.PORT || '8083'),
   basePath: '/sendinn',
@@ -49,6 +87,12 @@ const config = {
   formsApiUrl: env('FORMS_API_URL', 'https://forms-api.intern.dev.nav.no'),
   norg2Url: env('NORG2_URL', 'https://norg2.dev.intern.nav.no'),
   contentSource: readContentSource(),
+  journeys: readJourneys(),
+  sendInnFrontendUrl: readHttpUrl('SEND_INN_FRONTEND_URL', 'https://www.intern.dev.nav.no/sendinn-dokumenter'),
+  fyllutEttersendingUrl: readHttpUrl(
+    'FYLLUT_ETTERSENDING_URL',
+    'https://fyllut-ettersending.intern.dev.nav.no/fyllut-ettersending',
+  ),
   skjemabyggingProxyUrl: env('SKJEMABYGGING_PROXY_URL', 'https://skjemabygging-proxy.dev-fss-pub.nais.io'),
   skjemabyggingProxyTarget: `api://${env('SKJEMABYGGING_PROXY_CLIENT_ID', '95170319-b4d7-4190-8271-118ed19bafbf')}/.default`,
   // Mock runs ignore a pre-generated token from .env and get the token from the Texas mock instead.
