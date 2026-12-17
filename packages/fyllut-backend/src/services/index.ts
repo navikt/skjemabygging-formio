@@ -25,7 +25,7 @@ const appMetrics: AppMetrics = new AppMetrics();
 const {
   familiePdfGeneratorUrl,
   formsApiUrl,
-  sendInnConfig,
+  innsendingApiConfig,
   skjemabyggingProxyUrl,
   useFormsApiStaging,
   skjemaDir,
@@ -51,11 +51,11 @@ const applicationPdfService = createApplicationPdfService({
 });
 
 const activeTaskService = createActiveTaskService({
-  baseUrl: sendInnConfig.host,
+  baseUrl: innsendingApiConfig.url,
 });
 
 const applicationService = createApplicationService({
-  baseUrl: sendInnConfig.host,
+  baseUrl: innsendingApiConfig.url,
   metrics: {
     uploadDuration: appMetrics.innsendingApiUploadDuration,
     uploadFileSize: appMetrics.innsendingApiUploadFileSize,
@@ -83,11 +83,11 @@ const formService = createFormService({
 });
 
 const mergeFileService = createMergeFileService({
-  baseUrl: sendInnConfig.host,
+  baseUrl: innsendingApiConfig.url,
 });
 
 const prefillService = createPrefillService({
-  baseUrl: sendInnConfig.host,
+  baseUrl: innsendingApiConfig.url,
 });
 
 const registerDataService = createRegisterDataService({
@@ -95,7 +95,7 @@ const registerDataService = createRegisterDataService({
 });
 
 const applicationActivitiesService = createApplicationActivitiesService({
-  baseUrl: sendInnConfig.host,
+  baseUrl: innsendingApiConfig.url,
 });
 
 const navUnitService = createNavUnitService({

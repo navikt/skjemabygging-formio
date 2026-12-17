@@ -44,7 +44,7 @@ export default defineConfig({
       AZURE_OPENID_CONFIG_TOKEN_ENDPOINT: `${mockBaseUrl}/azure-openid/oauth2/v2.0/token`,
       FORMIO_PROJECT_URL: `${mockBaseUrl}/formio-api`,
       MOCKS_ADMIN_PORT: mockAdminPort,
-      SEND_INN_HOST: `${mockBaseUrl}/send-inn`,
+      INNSENDING_API_URL: `${mockBaseUrl}/send-inn`,
       TOKEN_X_WELL_KNOWN_URL: `${mockBaseUrl}/tokenx/.well-known`,
       BASE_URL: baseUrl,
       FAMILIE_PDF_GENERATOR_URL: mockBaseUrl,

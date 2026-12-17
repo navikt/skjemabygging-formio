@@ -6,9 +6,9 @@ export type TokenxConfig = {
   wellKnownUrl: string;
 };
 
-export type SendInnConfig = {
-  host: string;
-  tokenxClientId: string;
+export type InnsendingApiConfig = {
+  url: string;
+  audience: string;
   devM2MToken?: string;
   devOBOToken?: string;
 };
@@ -72,7 +72,7 @@ export type DefaultConfig = {
   resourcesDir?: string;
   translationDir?: string;
   tokenx: TokenxConfig;
-  sendInnConfig: SendInnConfig;
+  innsendingApiConfig: InnsendingApiConfig;
   tilleggsstonaderConfig: TilleggsstonaderConfig;
   kodeverk: ServiceConfig;
   norg2: ServiceConfig;

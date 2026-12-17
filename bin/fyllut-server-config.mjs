@@ -17,7 +17,7 @@ const createFyllutServerConfig = ({ testMode = false, mockServer, ...options }) 
       SKJEMABYGGING_PROXY_URL: `${mockURL}/skjemabygging-proxy`,
       AZURE_OPENID_CONFIG_TOKEN_ENDPOINT: `${mockURL}/azure-openid/oauth2/v2.0/token`,
       FORMS_API_URL: `${mockURL}/forms-api`,
-      SEND_INN_HOST: `${mockURL}/send-inn`,
+      INNSENDING_API_URL: `${mockURL}/send-inn`,
       TILLEGGSSTONADER_HOST: `${mockURL}/register-data`,
       KODEVERK_URL: `${mockURL}/kodeverk`,
       TOKEN_X_WELL_KNOWN_URL: `${mockURL}/tokenx/.well-known`,

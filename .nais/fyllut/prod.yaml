@@ -12,8 +12,8 @@ skjemabygging-proxy-url: https://skjemabygging-proxy.prod-fss-pub.nais.io
 familie-pdf-generator-url: http://familie-pdf.teamfamilie
 familie-pdf-generator-scope: prod-gcp.teamfamilie.familie-pdf
 merge-pdf-scope: prod-gcp.team-soknad.innsending-api
-send-inn-token-x-client-id: prod-gcp:team-soknad:innsending-api
-send-inn-host: http://innsending-api.team-soknad
+innsending-api-audience: prod-gcp:team-soknad:innsending-api
+innsending-api-url: http://innsending-api.team-soknad
 tilleggsstonader-token-x-client-id: prod-gcp:tilleggsstonader:tilleggsstonader-integrasjoner
 tilleggsstonader-integrasjoner-host: http://tilleggsstonader-integrasjoner.tilleggsstonader
 kodeverk:

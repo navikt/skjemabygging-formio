@@ -4,8 +4,8 @@ import azureTokenHandler from '../../security/azureTokenHandler';
 import tokenxHandler from '../../security/tokenxHandler';
 
 const {
+  innsendingApiConfig,
   kodeverk,
-  sendInnConfig,
   skjemabyggingProxyClientId,
   skjemabyggingProxyDevToken,
   tilleggsstonaderConfig,
@@ -20,12 +20,12 @@ const initApiConfig = () => {
     azureM2MSkjemabyggingProxy: azureTokenHandler(skjemabyggingProxyClientId!, 'AzureAccessToken', {
       token: skjemabyggingProxyDevToken,
     }),
-    azureM2MSendInn: azureTokenHandler(`${naisClusterName}.team-soknad.innsending-api`, 'AzureAccessToken', {
-      token: sendInnConfig.devM2MToken,
+    azureM2MInnsendingApi: azureTokenHandler(`${naisClusterName}.team-soknad.innsending-api`, 'AzureAccessToken', {
+      token: innsendingApiConfig.devM2MToken,
     }),
     kodeverkToken: azureTokenHandler(kodeverk.scope!, 'AzureAccessToken', { skip: true }),
-    tokenxSendInn: tokenxHandler(sendInnConfig?.tokenxClientId, {
-      token: sendInnConfig.devOBOToken,
+    tokenxInnsendingApi: tokenxHandler(innsendingApiConfig.audience, {
+      token: innsendingApiConfig.devOBOToken,
     }),
     tokenxTilleggsstonader: tokenxHandler(tilleggsstonaderConfig.tokenxClientId),
     azurePdfGeneratorToken: azureTokenHandler(familiePdfGeneratorScope, 'PdfAccessToken', {
@@ -33,7 +33,7 @@ const initApiConfig = () => {
     }),
     azureMergePdfToken: azureTokenHandler(mergePdfScope, 'MergePdfToken', {
       // PDF merging is served by innsending-api, so the local innsending-api token applies
-      token: sendInnConfig.devM2MToken,
+      token: innsendingApiConfig.devM2MToken,
     }),
     nologinTokenHandler,
   };
